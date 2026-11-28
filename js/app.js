@@ -231,12 +231,6 @@
     const pUploadBtn = document.getElementById('btnUploadPatientPhoto');
     const pRemoveBtn = document.getElementById('btnRemovePatientPhoto');
 
-    const tFrame = document.getElementById('tonguePhotoFrame');
-    const tImg = document.getElementById('tonguePhotoImg');
-    const tInput = document.getElementById('inputTonguePhoto');
-    const tUploadBtn = document.getElementById('btnUploadTonguePhoto');
-    const tRemoveBtn = document.getElementById('btnRemoveTonguePhoto');
-
     const lightbox = document.getElementById('lightboxModal');
     const lightboxImg = document.getElementById('lightboxImg');
 
@@ -247,63 +241,41 @@
     };
     lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
 
-    pUploadBtn.addEventListener('click', () => pInput.click());
-    pFrame.addEventListener('click', () => {
+    pUploadBtn?.addEventListener('click', () => pInput.click());
+    pFrame?.addEventListener('click', () => {
       if (patientPhotoDataUrl) openLightbox(patientPhotoDataUrl);
       else pInput.click();
     });
-    pInput.addEventListener('change', async () => {
+    pInput?.addEventListener('change', async () => {
       if (pInput.files?.[0]) {
         patientPhotoDataUrl = await compressImageFile(pInput.files[0], 750, 0.84);
-        updatePhotoUI('patient', patientPhotoDataUrl);
+        updatePhotoUI(patientPhotoDataUrl);
         markDirty();
       }
       pInput.value = '';
     });
-    pRemoveBtn.addEventListener('click', () => {
+    pRemoveBtn?.addEventListener('click', () => {
       patientPhotoDataUrl = '';
-      updatePhotoUI('patient', '');
+      updatePhotoUI('');
       markDirty();
     });
 
-    tUploadBtn.addEventListener('click', () => tInput.click());
-    tFrame.addEventListener('click', () => {
-      if (tonguePhotoDataUrl) openLightbox(tonguePhotoDataUrl);
-      else tInput.click();
-    });
-    tInput.addEventListener('change', async () => {
-      if (tInput.files?.[0]) {
-        tonguePhotoDataUrl = await compressImageFile(tInput.files[0], 1050, 0.88);
-        updatePhotoUI('tongue', tonguePhotoDataUrl);
-        markDirty();
-      }
-      tInput.value = '';
-    });
-    tRemoveBtn.addEventListener('click', () => {
-      tonguePhotoDataUrl = '';
-      updatePhotoUI('tongue', '');
-      markDirty();
-    });
-
-    window._setPhotosState = (pUrl, tUrl) => {
+    window._setPhotosState = (pUrl) => {
       patientPhotoDataUrl = pUrl || '';
-      tonguePhotoDataUrl = tUrl || '';
-      updatePhotoUI('patient', patientPhotoDataUrl);
-      updatePhotoUI('tongue', tonguePhotoDataUrl);
+      tonguePhotoDataUrl = '';
+      updatePhotoUI(patientPhotoDataUrl);
     };
 
-    function updatePhotoUI(kind, url) {
-      const frame = kind === 'patient' ? pFrame : tFrame;
-      const img = kind === 'patient' ? pImg : tImg;
-      const rmBtn = kind === 'patient' ? pRemoveBtn : tRemoveBtn;
+    function updatePhotoUI(url) {
+      if (!pFrame || !pImg || !pRemoveBtn) return;
       if (url) {
-        img.src = url;
-        frame.classList.add('has-image');
-        rmBtn.hidden = false;
+        pImg.src = url;
+        pFrame.classList.add('has-image');
+        pRemoveBtn.hidden = false;
       } else {
-        img.removeAttribute('src');
-        frame.classList.remove('has-image');
-        rmBtn.hidden = true;
+        pImg.removeAttribute('src');
+        pFrame.classList.remove('has-image');
+        pRemoveBtn.hidden = true;
       }
     }
   }
