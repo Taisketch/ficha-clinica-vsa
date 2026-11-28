@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -409,12 +409,98 @@
               <!-- Columna derecha: Topografía por Zona + Foto de la Lengua -->
               <div>
                 <div class="sub-block">
-                  <h4 class="sub-block-title">Observaciones por Zona Topográfica</h4>
-                  <div class="form-group" style="gap:0.55rem;">
-                    <input type="text" id="zonaPunta" placeholder="Punta (Corazón / Pulmón)" />
-                    <input type="text" id="zonaBordes" placeholder="Bordes (Hígado / Vesícula Biliar)" />
-                    <input type="text" id="zonaCentro" placeholder="Centro (Bazo / Estómago)" />
-                    <input type="text" id="zonaRaiz" placeholder="Raíz (Riñón / Vejiga / Intestinos)" />
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.45rem;">
+                    <h4 class="sub-block-title" style="margin:0;">Topografía Lingual MTC (Clic en cada zona)</h4>
+                  </div>
+
+                  <div class="tongue-topo-stage" id="tongueTopoStage">
+                    <img src="assets/tongue-topography.jpg" alt="Ilustración médica de la topografía lingual en Medicina China" class="tongue-topo-img" />
+
+                    <svg viewBox="0 0 1000 1000" class="tongue-topo-svg" role="img" aria-label="Mapa topográfico de órganos en la lengua">
+                      <!-- 1. RAÍZ: RIÑÓN / VEJIGA / INTESTINOS (Jiao Inferior) -->
+                      <g class="tongue-zone-group zone-agua" data-zone="raiz">
+                        <path class="tz-shape" d="M 340,345 Q 500,275 660,345 Q 675,385 655,420 Q 500,395 345,420 Q 325,385 340,345 Z" />
+                        <line x1="640" y1="355" x2="735" y2="290" class="tz-leader" />
+                        <circle cx="640" cy="355" r="7" class="tz-dot" />
+                        <g transform="translate(742, 290)" class="tz-label-box">
+                          <rect x="0" y="-32" width="244" height="60" rx="12" />
+                          <text x="12" y="-8" class="tz-title">RAÍZ (Jiao Inf.)</text>
+                          <text x="12" y="15" class="tz-organs">Riñón · Vejiga · Intestinos</text>
+                        </g>
+                      </g>
+
+                      <!-- 2. CENTRO: BAZO / ESTÓMAGO (Jiao Medio) -->
+                      <g class="tongue-zone-group zone-tierra" data-zone="centro">
+                        <path class="tz-shape" d="M 398,426 Q 500,408 602,426 Q 614,545 594,655 Q 500,670 406,655 Q 386,545 398,426 Z" />
+                        <line x1="590" y1="538" x2="735" y2="515" class="tz-leader" />
+                        <circle cx="590" cy="538" r="7" class="tz-dot" />
+                        <g transform="translate(742, 515)" class="tz-label-box">
+                          <rect x="0" y="-32" width="244" height="60" rx="12" />
+                          <text x="12" y="-8" class="tz-title">CENTRO (Jiao Med.)</text>
+                          <text x="12" y="15" class="tz-organs">Bazo · Estómago</text>
+                        </g>
+                      </g>
+
+                      <!-- 3. BORDES LATERALES: HÍGADO / VESÍCULA BILIAR -->
+                      <g class="tongue-zone-group zone-madera" data-zone="bordes">
+                        <!-- Borde izquierdo en lámina -->
+                        <path class="tz-shape" d="M 304,425 Q 345,415 384,432 Q 374,565 392,730 Q 350,715 322,630 Q 294,530 304,425 Z" />
+                        <!-- Borde derecho en lámina -->
+                        <path class="tz-shape" d="M 696,425 Q 655,415 616,432 Q 626,565 608,730 Q 650,715 678,630 Q 706,530 696,425 Z" />
+                        <line x1="332" y1="560" x2="258" y2="535" class="tz-leader" />
+                        <circle cx="332" cy="560" r="7" class="tz-dot" />
+                        <g transform="translate(14, 535)" class="tz-label-box">
+                          <rect x="0" y="-32" width="244" height="60" rx="12" />
+                          <text x="12" y="-8" class="tz-title">BORDES LATERALES</text>
+                          <text x="12" y="15" class="tz-organs">Hígado · Vesícula Biliar</text>
+                        </g>
+                      </g>
+
+                      <!-- 4. TERCIO ANTERIOR: PULMÓN (Jiao Superior) -->
+                      <g class="tongue-zone-group zone-metal" data-zone="pulmon">
+                        <path class="tz-shape" d="M 398,672 Q 500,686 602,672 Q 596,748 578,786 Q 500,770 422,786 Q 404,748 398,672 Z" />
+                        <line x1="578" y1="734" x2="735" y2="740" class="tz-leader" />
+                        <circle cx="578" cy="734" r="7" class="tz-dot" />
+                        <g transform="translate(742, 740)" class="tz-label-box">
+                          <rect x="0" y="-32" width="244" height="60" rx="12" />
+                          <text x="12" y="-8" class="tz-title">ZONA ANTERIOR</text>
+                          <text x="12" y="15" class="tz-organs">Pulmón (Jiao Sup.)</text>
+                        </g>
+                      </g>
+
+                      <!-- 5. PUNTA: CORAZÓN (Shen · Jiao Superior) -->
+                      <g class="tongue-zone-group zone-fuego" data-zone="punta">
+                        <path class="tz-shape" d="M 412,794 Q 500,778 588,794 Q 560,895 500,906 Q 440,895 412,794 Z" />
+                        <line x1="436" y1="855" x2="258" y2="835" class="tz-leader" />
+                        <circle cx="436" cy="855" r="7" class="tz-dot" />
+                        <g transform="translate(14, 835)" class="tz-label-box">
+                          <rect x="0" y="-32" width="244" height="60" rx="12" />
+                          <text x="12" y="-8" class="tz-title">PUNTA EXTREMA</text>
+                          <text x="12" y="15" class="tz-organs">Corazón · Shen</text>
+                        </g>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <!-- Editor rápido al hacer clic en una zona topográfica de la lengua -->
+                  <div class="tongue-zone-editor" id="tongueZoneEditor">
+                    <div class="tongue-editor-head">
+                      <span id="tongueZoneEditorTitle">Haga clic en una zona de la lengua (<strong>Punta, Zona Anterior, Bordes, Centro o Raíz</strong>) para anotar hallazgos específicos:</span>
+                      <button type="button" class="btn btn-danger-ghost btn-sm" id="btnClearTongueZone" hidden style="font-size:0.73rem; padding:0.12rem 0.45rem;">Limpiar zona</button>
+                    </div>
+                    <input type="text" id="tongueZoneActiveInput" hidden placeholder="Ej. puntos rojos, marcas dentales, saburra espesa, grieta..." style="margin-top:0.42rem; font-size:0.83rem; padding:0.45rem 0.65rem;" />
+                  </div>
+
+                  <div id="tongueZonesSummary" class="wrist-findings-summary" style="margin-top:0.45rem;" hidden></div>
+
+                  <!-- Inputs de datos topográficos sincronizados -->
+                  <input type="hidden" id="zonaPunta" />
+                  <input type="hidden" id="zonaPulmon" />
+                  <input type="hidden" id="zonaBordes" />
+                  <input type="hidden" id="zonaCentro" />
+                  <input type="hidden" id="zonaRaiz" />
+
+                  <div class="form-group" style="margin-top:0.65rem;">
                     <textarea id="lenguaObsGenerales" rows="2" placeholder="Observaciones generales de la lengua y venas sublinguales..."></textarea>
                   </div>
                 </div>
@@ -1233,12 +1319,12 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js?v=8"></script>
-  <script src="js/db.js?v=8"></script>
-  <script src="js/signature.js?v=8"></script>
-  <script src="js/bodymap.js?v=8"></script>
-  <script src="js/pulse-analyzer.js?v=8"></script>
-  <script src="js/syndromes.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/rut.js?v=9"></script>
+  <script src="js/db.js?v=9"></script>
+  <script src="js/signature.js?v=9"></script>
+  <script src="js/bodymap.js?v=9"></script>
+  <script src="js/pulse-analyzer.js?v=9"></script>
+  <script src="js/syndromes.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

@@ -1024,9 +1024,116 @@ input.input-invalid {
 /* ======================== TAB 2: LENGUA Y PULSO ======================== */
 .tongue-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 1.35rem;
+  grid-template-columns: 1.05fr 1.08fr;
+  gap: 1.3rem;
   align-items: start;
+}
+
+/* ======================== TOPOGRAFÍA INTERACTIVA DE LA LENGUA (MTC) ======================== */
+.tongue-topo-stage {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  margin: 0 auto;
+  border-radius: 10px;
+  border: 1px solid #e6efeb;
+  background: #ffffff;
+  overflow: hidden;
+  user-select: none;
+}
+
+.tongue-topo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.tongue-topo-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tongue-zone-group {
+  cursor: pointer;
+}
+
+.tongue-zone-group .tz-shape {
+  fill: transparent;
+  stroke-width: 4;
+  stroke-dasharray: 10 7;
+  opacity: 0.72;
+  transition: all 0.16s ease;
+}
+
+.tongue-zone-group .tz-leader {
+  stroke-width: 2.5;
+  opacity: 0.75;
+}
+
+.tongue-zone-group .tz-label-box rect {
+  fill: rgba(255, 255, 255, 0.95);
+  stroke-width: 2.5;
+  transition: all 0.16s ease;
+}
+
+.tz-title {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.tz-organs {
+  font-size: 20px;
+  font-weight: 600;
+  fill: #334155;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Colores por elemento / región en la lengua */
+.zone-agua .tz-shape, .zone-agua .tz-leader, .zone-agua .tz-label-box rect { stroke: #0284c7; }
+.zone-agua .tz-dot, .zone-agua .tz-title { fill: #0369a1; }
+.zone-agua:hover .tz-shape, .zone-agua.selected .tz-shape, .zone-agua.has-note .tz-shape { fill: rgba(2, 132, 199, 0.2); opacity: 1; stroke-dasharray: none; }
+
+.zone-tierra .tz-shape, .zone-tierra .tz-leader, .zone-tierra .tz-label-box rect { stroke: #d97706; }
+.zone-tierra .tz-dot, .zone-tierra .tz-title { fill: #b45309; }
+.zone-tierra:hover .tz-shape, .zone-tierra.selected .tz-shape, .zone-tierra.has-note .tz-shape { fill: rgba(217, 119, 6, 0.2); opacity: 1; stroke-dasharray: none; }
+
+.zone-madera .tz-shape, .zone-madera .tz-leader, .zone-madera .tz-label-box rect { stroke: #16a34a; }
+.zone-madera .tz-dot, .zone-madera .tz-title { fill: #15803d; }
+.zone-madera:hover .tz-shape, .zone-madera.selected .tz-shape, .zone-madera.has-note .tz-shape { fill: rgba(22, 163, 74, 0.22); opacity: 1; stroke-dasharray: none; }
+
+.zone-metal .tz-shape, .zone-metal .tz-leader, .zone-metal .tz-label-box rect { stroke: #475569; }
+.zone-metal .tz-dot, .zone-metal .tz-title { fill: #334155; }
+.zone-metal:hover .tz-shape, .zone-metal.selected .tz-shape, .zone-metal.has-note .tz-shape { fill: rgba(71, 85, 105, 0.18); opacity: 1; stroke-dasharray: none; }
+
+.zone-fuego .tz-shape, .zone-fuego .tz-leader, .zone-fuego .tz-label-box rect { stroke: #dc2626; }
+.zone-fuego .tz-dot, .zone-fuego .tz-title { fill: #b91c1c; }
+.zone-fuego:hover .tz-shape, .zone-fuego.selected .tz-shape, .zone-fuego.has-note .tz-shape { fill: rgba(220, 38, 38, 0.22); opacity: 1; stroke-dasharray: none; }
+
+.tongue-zone-group.selected .tz-label-box rect {
+  stroke-width: 4.5;
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.15));
+}
+
+.tongue-zone-editor {
+  margin-top: 0.6rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.8rem;
+}
+
+.tongue-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
 }
 
 .sub-block {

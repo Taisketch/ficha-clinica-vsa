@@ -47,6 +47,7 @@
     initPhotos();
     initSignature();
     initBodyMap();
+    initTongueTopography();
     initWristPulseMap();
     initPulseStopwatch();
     initEvaSlider();
@@ -409,6 +410,101 @@
         setTimeout(() => noteInput.focus(), 30);
       }
     });
+  }
+
+  // ==================== TOPOGRAFÍA INTERACTIVA DE LA LENGUA ====================
+  const TONGUE_ZONES_META = {
+    punta: { short: 'Punta (Corazón)', full: 'Punta Extrema · Corazón y Shen (Jiao Superior)', inputId: 'zonaPunta' },
+    pulmon: { short: 'Zona Ant. (Pulmón)', full: 'Tercio Anterior · Pulmón (Jiao Superior)', inputId: 'zonaPulmon' },
+    bordes: { short: 'Bordes (H/VB)', full: 'Bordes Laterales · Hígado y Vesícula Biliar', inputId: 'zonaBordes' },
+    centro: { short: 'Centro (B/E)', full: 'Centro · Bazo y Estómago (Jiao Medio)', inputId: 'zonaCentro' },
+    raiz: { short: 'Raíz (R/V/Int.)', full: 'Raíz Posterior · Riñón, Vejiga e Intestinos (Jiao Inferior)', inputId: 'zonaRaiz' }
+  };
+
+  let activeTongueZone = null;
+
+  function initTongueTopography() {
+    const groups = document.querySelectorAll('.tongue-zone-group');
+    const titleEl = document.getElementById('tongueZoneEditorTitle');
+    const activeInput = document.getElementById('tongueZoneActiveInput');
+    const clearBtn = document.getElementById('btnClearTongueZone');
+    const summaryEl = document.getElementById('tongueZonesSummary');
+
+    if (!groups.length || !activeInput) return;
+
+    groups.forEach((g) => {
+      g.addEventListener('click', () => {
+        activeTongueZone = g.dataset.zone;
+        renderTongueTopoUI(true);
+        activeInput.focus();
+      });
+    });
+
+    activeInput.addEventListener('input', () => {
+      if (!activeTongueZone) return;
+      const meta = TONGUE_ZONES_META[activeTongueZone];
+      const hiddenEl = document.getElementById(meta.inputId);
+      if (hiddenEl) hiddenEl.value = activeInput.value;
+      renderTongueTopoUI(false);
+      refreshSyndromeSuggestions();
+      markDirty();
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      if (!activeTongueZone) return;
+      const meta = TONGUE_ZONES_META[activeTongueZone];
+      const hiddenEl = document.getElementById(meta.inputId);
+      if (hiddenEl) hiddenEl.value = '';
+      activeInput.value = '';
+      renderTongueTopoUI(true);
+      refreshSyndromeSuggestions();
+      markDirty();
+    });
+
+    function renderTongueTopoUI(syncInputValue = true) {
+      groups.forEach((g) => {
+        const z = g.dataset.zone;
+        const val = (document.getElementById(TONGUE_ZONES_META[z]?.inputId)?.value || '').trim();
+        g.classList.toggle('selected', z === activeTongueZone);
+        g.classList.toggle('has-note', Boolean(val));
+      });
+
+      if (!activeTongueZone) {
+        titleEl.innerHTML = 'Haga clic en una zona de la lengua (<strong>Punta, Zona Anterior, Bordes, Centro o Raíz</strong>) para anotar hallazgos específicos:';
+        activeInput.hidden = true;
+        if (clearBtn) clearBtn.hidden = true;
+      } else {
+        const meta = TONGUE_ZONES_META[activeTongueZone];
+        const curVal = document.getElementById(meta.inputId)?.value || '';
+        titleEl.innerHTML = `<strong>${escapeHtml(meta.full)}</strong>`;
+        activeInput.hidden = false;
+        if (syncInputValue) activeInput.value = curVal;
+        if (clearBtn) clearBtn.hidden = !curVal.trim();
+      }
+
+      const filled = Object.entries(TONGUE_ZONES_META).filter(([, m]) => {
+        return Boolean((document.getElementById(m.inputId)?.value || '').trim());
+      });
+
+      if (filled.length === 0) {
+        summaryEl.hidden = true;
+        summaryEl.innerHTML = '';
+      } else {
+        summaryEl.hidden = false;
+        summaryEl.innerHTML = filled
+          .map(([, m]) => {
+            const v = (document.getElementById(m.inputId)?.value || '').trim();
+            return `<span class="wrist-summary-pill"><strong>${escapeHtml(m.short)}:</strong> ${escapeHtml(v)}</span>`;
+          })
+          .join('');
+      }
+    }
+
+    window._refreshTongueTopoUI = () => {
+      activeTongueZone = null;
+      renderTongueTopoUI(true);
+    };
+    renderTongueTopoUI(true);
   }
 
   // ==================== MAPA INTERACTIVO DE MUÑECAS (CUN · GUAN · CHI) + 5 ELEMENTOS ====================
@@ -950,6 +1046,7 @@
         saburraEspesor: document.getElementById('saburraEspesor').value,
         saburraNaturaleza: getCheckedValues('saburraNaturaleza'),
         zonaPunta: document.getElementById('zonaPunta').value.trim(),
+        zonaPulmon: document.getElementById('zonaPulmon')?.value.trim() || '',
         zonaBordes: document.getElementById('zonaBordes').value.trim(),
         zonaCentro: document.getElementById('zonaCentro').value.trim(),
         zonaRaiz: document.getElementById('zonaRaiz').value.trim(),
@@ -1058,9 +1155,13 @@
     document.getElementById('saburraEspesor').value = lp.saburraEspesor || '';
     setCheckedValues('saburraNaturaleza', lp.saburraNaturaleza);
     document.getElementById('zonaPunta').value = lp.zonaPunta || '';
+    if (document.getElementById('zonaPulmon')) {
+      document.getElementById('zonaPulmon').value = lp.zonaPulmon || '';
+    }
     document.getElementById('zonaBordes').value = lp.zonaBordes || '';
     document.getElementById('zonaCentro').value = lp.zonaCentro || '';
     document.getElementById('zonaRaiz').value = lp.zonaRaiz || '';
+    window._refreshTongueTopoUI?.();
     document.getElementById('lenguaObsGenerales').value = lp.lenguaObsGenerales || '';
 
     document.getElementById('pulsoVelocidad').value = lp.pulsoVelocidad || '';
