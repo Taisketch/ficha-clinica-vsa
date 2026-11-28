@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ficha Clínica de Acupuntura — Centro Salud Vida Sana Austral</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
+  <header class="clinic-header">
+    <div class="clinic-header-card">
+      <div class="brand-left">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C7.5 6 6 10.5 6 14a6 6 0 0 0 12 0c0-3.5-1.5-8-6-12Z"/>
+            <path d="M12 22V10"/>
+            <path d="M12 15c2-1.2 3.5-2.5 4-4.5"/>
+            <path d="M12 13c-1.8-1-3-2.2-3.5-4"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>Ficha Clínica de Acupuntura</h1>
+          <p class="doc-subtitle">Registro Clínico Integral en Medicina Tradicional China y Rehabilitación</p>
+        </div>
+      </div>
+
+      <div class="brand-right">
+        <div class="clinic-name">Centro Salud Vida Sana Austral</div>
+        <div class="clinic-specialties">Acupuntura · Kinesiología · Quiropraxia</div>
+        <div class="clinic-contact-pill">
+          <a href="https://centrovidasana.cl" target="_blank" rel="noopener">centrovidasana.cl</a>
+          <span class="pill-sep">|</span>
+          <span>+56 9 8939 1929</span>
+          <span class="pill-sep">|</span>
+          <span>+56 9 7388 8910</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ÁREA DE TRABAJO ==================== -->
+  <div class="workspace-grid">
+    <!-- PANEL LATERAL: GESTIÓN DE FICHAS -->
+    <aside class="sidebar-panel" aria-label="Gestión de Fichas">
+      <div class="sidebar-title-row">
+        <h2>Gestión de Fichas</h2>
+        <span class="badge-count" id="savedCountBadge">0</span>
+      </div>
+
+      <div class="sidebar-actions">
+        <button type="button" class="btn btn-primary" id="btnNewRecord">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          Nueva Ficha
+        </button>
+
+        <button type="button" class="btn btn-amber" id="btnImportJson">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Importar Ficha (JSON)
+        </button>
+        <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
+      </div>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchRecordsInput" placeholder="Buscar por nombre o RUT..." autocomplete="off" />
+      </div>
+
+      <div class="records-list" id="recordsList">
+        <div class="empty-records">No hay fichas guardadas en este navegador aún.</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-sm" id="btnExportAllBackup">
+          Respaldar todas las fichas (.json)
+        </button>
+        <div class="privacy-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Guardado 100% local y privado
+        </div>
+      </div>
+    </aside>
+
+    <!-- HOJA CLÍNICA PRINCIPAL -->
+    <main class="main-sheet">
+      <div class="sheet-topbar">
+        <div class="status-row">
+          <div class="current-record-pill">
+            <span class="status-dot" id="dirtyDot" title="Estado de guardado"></span>
+            <span>Ficha Actual: <strong id="currentRecordLabel">Nueva Ficha</strong></span>
+          </div>
+
+          <div class="quick-top-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrintPdf" title="Imprimir o guardar como PDF">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Imprimir / PDF
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSaveTop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Guardar
+            </button>
+          </div>
+        </div>
+
+        <nav class="tabs-nav" role="tablist" aria-label="Secciones de la Ficha Clínica">
+          <button type="button" class="tab-btn active" data-tab="tab-1" role="tab" aria-selected="true">
+            <span class="tab-step-num">1</span> Datos Personales
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-2" role="tab" aria-selected="false">
+            <span class="tab-step-num">2</span> Lengua y Pulso
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-3" role="tab" aria-selected="false">
+            <span class="tab-step-num">3</span> Síntomas
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-4" role="tab" aria-selected="false">
+            <span class="tab-step-num">4</span> Zonas de Dolor
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-5" role="tab" aria-selected="false">
+            <span class="tab-step-num">5</span> Seguimiento
+          </button>
+        </nav>
+      </div>
+
+      <form id="clinicalForm" novalidate>
+        <!-- ==================== TAB 1: DATOS PERSONALES ==================== -->
+        <section class="tab-panel active" id="tab-1" role="tabpanel">
+          <div class="section-heading">
+            <h2>1. Datos Generales y Antecedentes</h2>
+            <span>Identificación del paciente, anamnesis y consentimiento</span>
+          </div>
+
+          <div class="clinical-card">
+            <div class="personal-layout">
+              <div class="fields-grid-2">
+                <div class="form-group">
+                  <label class="field-label" for="nombre">Nombre Completo</label>
+                  <input type="text" id="nombre" name="nombre" placeholder="Ej. María Fernanda Pérez Soto" />
+                </div>
+
+                <div class="form-group">
+                  <div class="form-label-row">
+                    <label class="field-label" for="rut">RUT</label>
+                    <span id="rutStatusBadge" class="rut-badge"></span>
+                  </div>
+                  <input type="text" id="rut" name="rut" placeholder="12.345.678-9" maxlength="12" autocomplete="off" />
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label" for="fechaNacimiento">Fecha de nacimiento</label>
+                  <input type="date" id="fechaNacimiento" name="fechaNacimiento" />
+                </div>
+
+                <div class="form-group">
+                  <div class="form-label-row">
+                    <label class="field-label" for="edad">Edad</label>
+                    <span id="edadAutoHint" class="age-auto-hint"></span>
+                  </div>
+                  <input type="text" id="edad" name="edad" placeholder="Se calcula automáticamente" />
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label" for="ocupacion">Ocupación</label>
+                  <input type="text" id="ocupacion" name="ocupacion" placeholder="Profesión o actividad principal" />
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label" for="fechaIngreso">Fecha de evaluación</label>
+                  <input type="date" id="fechaIngreso" name="fechaIngreso" />
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label" for="telefono">Teléfono de contacto</label>
+                  <input type="tel" id="telefono" name="telefono" placeholder="+56 9 1234 5678" />
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label" for="correo">Correo electrónico</label>
+                  <input type="email" id="correo" name="correo" placeholder="paciente@correo.cl" />
+                </div>
+
+                <div class="form-group field-span-full">
+                  <label class="field-label" for="motivoConsulta">Motivo de consulta principal</label>
+                  <textarea id="motivoConsulta" name="motivoConsulta" rows="3" placeholder="Describa el motivo principal de consulta, tiempo de evolución y expectativas del paciente..."></textarea>
+                </div>
+              </div>
+
+              <!-- Foto del Paciente -->
+              <div class="photo-uploader-card">
+                <label class="field-label">Foto del Paciente</label>
+                <div class="photo-preview-frame" id="patientPhotoFrame" title="Clic para subir o ampliar imagen">
+                  <img id="patientPhotoImg" alt="Foto del paciente" />
+                  <div class="photo-placeholder">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>Sin fotografía</span>
+                  </div>
+                </div>
+                <div class="photo-btn-row">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnUploadPatientPhoto">Subir Foto</button>
+                  <button type="button" class="btn btn-danger-ghost btn-sm" id="btnRemovePatientPhoto" hidden title="Quitar foto">✕</button>
+                </div>
+                <input type="file" id="inputPatientPhoto" accept="image/*" hidden />
+              </div>
+            </div>
+          </div>
+
+          <!-- Antecedentes y Hábitos -->
+          <div class="clinical-card">
+            <h3 class="clinical-card-title">Antecedentes Médicos y Hábitos</h3>
+            <div class="fields-grid-2">
+              <div class="form-group field-span-full">
+                <label class="field-label" for="antecedentesPersonales">Antecedentes personales (mórbidos, cirugías, alergias)</label>
+                <textarea id="antecedentesPersonales" name="antecedentesPersonales" rows="2" placeholder="HTA, diabetes, hipotiroidismo, cirugías previas, alergias, marcapasos, embarazo..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="medicamentos">Medicamentos de uso habitual</label>
+                <textarea id="medicamentos" name="medicamentos" rows="2" placeholder="Fármacos, dosis, anticoagulantes, suplementos..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="historialFamiliar">Historial familiar</label>
+                <textarea id="historialFamiliar" name="historialFamiliar" rows="2" placeholder="Antecedentes relevantes en familiares directos..."></textarea>
+              </div>
+              <div class="form-group field-span-full">
+                <label class="field-label" for="otrosAntecedentes">Otros antecedentes relevantes</label>
+                <textarea id="otrosAntecedentes" name="otrosAntecedentes" rows="2" placeholder="Exámenes recientes, terapias previas, observaciones adicionales..."></textarea>
+              </div>
+            </div>
+
+            <div class="habits-row" style="margin-top: 1rem;">
+              <div class="form-group">
+                <label class="field-label" for="deporte">Deporte / Actividad Física</label>
+                <input type="text" id="deporte" name="deporte" placeholder="Tipo de actividad y frecuencia semanal" />
+              </div>
+
+              <div class="form-group">
+                <label class="field-label">Tabaco (Fuma)</label>
+                <div class="chips-wrap">
+                  <label class="chip-option"><input type="radio" name="fuma" value="Sí" /><span>Sí</span></label>
+                  <label class="chip-option"><input type="radio" name="fuma" value="No" /><span>No</span></label>
+                  <label class="chip-option"><input type="radio" name="fuma" value="Ocasional" /><span>Ocasional</span></label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label">Alcohol</label>
+                <div class="chips-wrap">
+                  <label class="chip-option"><input type="radio" name="alcohol" value="Sí" /><span>Sí</span></label>
+                  <label class="chip-option"><input type="radio" name="alcohol" value="No" /><span>No</span></label>
+                  <label class="chip-option"><input type="radio" name="alcohol" value="Social" /><span>Social</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Consentimiento Informado + Firma Digital -->
+          <div class="consent-box">
+            <h3>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              Consentimiento Informado
+            </h3>
+            <div class="consent-legal-text">
+              <p>La Acupuntura consiste en la estimulación de puntos específicos del cuerpo, mediante la inserción de agujas finas, estériles y desechables, con el fin de normalizar las funciones fisiológicas y de restaurar el desequilibrio del cuerpo. La terapia en Medicina China no posee mayores efectos secundarios. Sin embargo, pueden presentarse algunos efectos residuales y molestias como sensibilidad y hematomas en los puntos de inserción, mareos y somnolencia. Por su parte, tras un masaje con ventosas, la aparición de hematomas es normal.</p>
+              <p>Mediante este consentimiento, confirmo estar en conocimiento sobre los efectos de la terapia. Además, entiendo que ésta no remplaza la atención médica si no es complementaria a la misma. Me comprometo a notificar al Terapeuta, si uso medicamentos como anticoagulante; si tengo historial clínico de presión alta o baja, desmayos, epilepsia, hemofilia, diabetes y en el caso de las mujeres, si estoy o pienso quedar embarazada.</p>
+              <p>Declaro haber leído el documento en detalle, me han explicado la naturaleza y propósito del tratamiento, su duración y efectos. Mis preguntas han sido contestadas satisfactoriamente, por lo que doy mi autorización para iniciar mi tratamiento con Acupuntura.</p>
+            </div>
+
+            <label class="consent-check-label">
+              <input type="checkbox" id="consentimientoAceptado" name="consentimientoAceptado" />
+              <span>Doy mi autorización para iniciar el tratamiento.</span>
+            </label>
+
+            <div class="signature-section">
+              <div class="signature-header">
+                <div class="signature-title">
+                  Firma Digital del Paciente o Representante
+                  <span class="signed-stamp" id="signedStamp">✓ Firmado digitalmente</span>
+                </div>
+                <div style="display:flex; gap:0.4rem;">
+                  <button type="button" class="btn btn-outline btn-sm" id="btnUndoSignature">Deshacer trazo</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnClearSignature">Limpiar firma</button>
+                </div>
+              </div>
+
+              <div class="signature-canvas-wrap" id="signatureWrap">
+                <canvas id="signatureCanvas"></canvas>
+                <div class="signature-placeholder">Firme aquí utilizando mouse, dedo o lápiz táctil</div>
+                <div class="signature-caption" id="signatureCaption">Firma del Paciente</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: LENGUA Y PULSO ==================== -->
+        <section class="tab-panel" id="tab-2" role="tabpanel">
+          <div class="section-heading">
+            <h2>2. Diagnóstico por Lengua y Pulso</h2>
+            <span>Inspección lingual y palpación esfigmológica según MTC</span>
+          </div>
+
+          <div class="clinical-card">
+            <h3 class="clinical-card-title">Parámetros de Lengua</h3>
+            <div class="tongue-grid">
+              <div>
+                <div class="sub-block">
+                  <h4 class="sub-block-title">Cuerpo de la Lengua</h4>
+                  <div class="fields-grid-2" style="margin-bottom:0.8rem;">
+                    <div class="form-group">
+                      <label class="field-label" for="lenguaColor">Color del Cuerpo</label>
+                      <select id="lenguaColor" name="lenguaColor">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="Rosada pálida (Normal)">Rosada pálida (Normal)</option>
+                        <option value="Pálida">Pálida</option>
+                        <option value="Roja">Roja</option>
+                        <option value="Roja oscura / Carmesí">Roja oscura / Carmesí</option>
+                        <option value="Púrpura / Violácea">Púrpura / Violácea</option>
+                        <option value="Azulada / Cianótica">Azulada / Cianótica</option>
+                        <option value="Punta roja">Punta roja</option>
+                        <option value="Bordes rojos">Bordes rojos</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="field-label">Forma</label>
+                      <div class="chips-wrap">
+                        <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Delgada" /><span>Delgada</span></label>
+                        <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Hinchada/Obesa" /><span>Hinchada/Obesa</span></label>
+                        <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Dentada" /><span>Dentada</span></label>
+                        <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Agrietada" /><span>Agrietada</span></label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="fields-grid-3" style="margin-bottom:0.8rem;">
+                    <div class="form-group">
+                      <label class="field-label">Brillo (Shen)</label>
+                      <div class="chips-wrap">
+                        <label class="chip-option"><input type="radio" name="lenguaBrillo" value="Brillante" /><span>Brillante</span></label>
+                        <label class="chip-option"><input type="radio" name="lenguaBrillo" value="Opaca" /><span>Opaca</span></label>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="field-label">Textura</label>
+                      <div class="chips-wrap">
+                        <label class="chip-option"><input type="radio" name="lenguaTextura" value="Avejentada" /><span>Avejentada</span></label>
+                        <label class="chip-option"><input type="radio" name="lenguaTextura" value="Delicada" /><span>Delicada</span></label>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="field-label">Lubricación</label>
+                      <div class="chips-wrap">
+                        <label class="chip-option"><input type="radio" name="lenguaLubricacion" value="Normal" /><span>Normal</span></label>
+                        <label class="chip-option"><input type="radio" name="lenguaLubricacion" value="Muy Lubricada" /><span>Muy Lubricada</span></label>
+                        <label class="chip-option"><input type="radio" name="lenguaLubricacion" value="Seca" /><span>Seca</span></label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="field-label">Movimiento y Vitalidad</label>
+                    <div class="chips-wrap">
+                      <label class="chip-option"><input type="checkbox" name="lenguaMovimiento" value="Rígida" /><span>Rígida</span></label>
+                      <label class="chip-option"><input type="checkbox" name="lenguaMovimiento" value="Temblorosa" /><span>Temblorosa</span></label>
+                      <label class="chip-option"><input type="checkbox" name="lenguaMovimiento" value="Desviada" /><span>Desviada</span></label>
+                      <label class="chip-option"><input type="checkbox" name="lenguaMovimiento" value="Flácida" /><span>Flácida</span></label>
+                      <label class="chip-option"><input type="checkbox" name="lenguaMovimiento" value="Cuchareada" /><span>Cuchareada</span></label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sub-block">
+                  <h4 class="sub-block-title">Saburra</h4>
+                  <div class="fields-grid-2" style="margin-bottom:0.8rem;">
+                    <div class="form-group">
+                      <label class="field-label" for="saburraColor">Color</label>
+                      <select id="saburraColor" name="saburraColor">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="Blanca">Blanca</option>
+                        <option value="Amarilla clara">Amarilla clara</option>
+                        <option value="Amarilla oscura">Amarilla oscura</option>
+                        <option value="Grisácea">Grisácea</option>
+                        <option value="Negra">Negra</option>
+                        <option value="Sin saburra (Pelada)">Sin saburra (Pelada)</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="field-label" for="saburraEspesor">Espesor</label>
+                      <select id="saburraEspesor" name="saburraEspesor">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="Delgada (Normal)">Delgada (Normal)</option>
+                        <option value="Espesa / Gruesa">Espesa / Gruesa</option>
+                        <option value="Escasa">Escasa</option>
+                        <option value="Geográfica / Parcheada">Geográfica / Parcheada</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="field-label">Naturaleza</label>
+                    <div class="chips-wrap">
+                      <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Grasosa" /><span>Grasosa</span></label>
+                      <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Pegajosa" /><span>Pegajosa</span></label>
+                      <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Desprendible" /><span>Desprendible</span></label>
+                      <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Con raíz" /><span>Con raíz</span></label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Columna derecha: Topografía por Zona + Foto de la Lengua -->
+              <div>
+                <div class="sub-block">
+                  <h4 class="sub-block-title">Observaciones por Zona Topográfica</h4>
+                  <div class="form-group" style="gap:0.55rem;">
+                    <input type="text" id="zonaPunta" placeholder="Punta (Corazón / Pulmón)" />
+                    <input type="text" id="zonaBordes" placeholder="Bordes (Hígado / Vesícula Biliar)" />
+                    <input type="text" id="zonaCentro" placeholder="Centro (Bazo / Estómago)" />
+                    <input type="text" id="zonaRaiz" placeholder="Raíz (Riñón / Vejiga / Intestinos)" />
+                    <textarea id="lenguaObsGenerales" rows="2" placeholder="Observaciones generales de la lengua y venas sublinguales..."></textarea>
+                  </div>
+                </div>
+
+                <div class="photo-uploader-card">
+                  <label class="field-label">Foto de la Lengua</label>
+                  <div class="photo-preview-frame tongue-frame" id="tonguePhotoFrame" title="Clic para subir o ampliar imagen">
+                    <img id="tonguePhotoImg" alt="Fotografía clínica de la lengua" />
+                    <div class="photo-placeholder">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                      <span>Subir registro fotográfico lingual</span>
+                    </div>
+                  </div>
+                  <div class="photo-btn-row">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnUploadTonguePhoto">Subir Foto de Lengua</button>
+                    <button type="button" class="btn btn-danger-ghost btn-sm" id="btnRemoveTonguePhoto" hidden title="Quitar foto">✕</button>
+                  </div>
+                  <input type="file" id="inputTonguePhoto" accept="image/*" hidden />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parámetros de Pulso -->
+          <div class="clinical-card">
+            <h3 class="clinical-card-title">Parámetros de Pulso</h3>
+            <div class="pulse-grid">
+              <div>
+                <div class="sub-block">
+                  <h4 class="sub-block-title">Cualidades Básicas</h4>
+                  <div class="fields-grid-2">
+                    <select id="pulsoVelocidad">
+                      <option value="">Velocidad...</option>
+                      <option value="Normal (Moderado)">Normal (4–5 lat/resp)</option>
+                      <option value="Lento (Chi)">Lento (Chi)</option>
+                      <option value="Rápido (Shuo)">Rápido (Shuo)</option>
+                    </select>
+                    <select id="pulsoProfundidad">
+                      <option value="">Profundidad...</option>
+                      <option value="Normal">Nivel medio (Normal)</option>
+                      <option value="Superficial / Flotante (Fu)">Superficial / Flotante (Fu)</option>
+                      <option value="Profundo / Hundido (Chen)">Profundo / Hundido (Chen)</option>
+                    </select>
+                    <select id="pulsoFuerza">
+                      <option value="">Fuerza...</option>
+                      <option value="Moderada">Moderada</option>
+                      <option value="Fuerte / Exceso (Shi)">Fuerte / Exceso (Shi)</option>
+                      <option value="Débil / Deficiente (Xu)">Débil / Deficiente (Xu)</option>
+                    </select>
+                    <select id="pulsoRitmo">
+                      <option value="">Ritmo...</option>
+                      <option value="Regular">Regular</option>
+                      <option value="Anudado (Jie)">Anudado (Jie)</option>
+                      <option value="Apresurado (Cu)">Apresurado (Cu)</option>
+                      <option value="Intermitente (Dai)">Intermitente (Dai)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="sub-block">
+                  <h4 class="sub-block-title">Tipos de Pulso Patológico</h4>
+                  <div class="chips-wrap">
+                    <label class="chip-option"><input type="checkbox" name="pulsoPatologico" value="De Cuerda" /><span>De Cuerda (Xian)</span></label>
+                    <label class="chip-option"><input type="checkbox" name="pulsoPatologico" value="Resbaladizo" /><span>Resbaladizo (Hua)</span></label>
+                    <label class="chip-option"><input type="checkbox" name="pulsoPatologico" value="Rugoso/Áspero" /><span>Rugoso / Áspero (Se)</span></label>
+                    <label class="chip-option"><input type="checkbox" name="pulsoPatologico" value="Tenso" /><span>Tenso (Jin)</span></label>
+                    <label class="chip-option"><input type="checkbox" name="pulsoPatologico" value="Largo" /><span>Largo (Chang)</span></label>
+                    <label class="chip-option"><input type="checkbox" name="pulsoPatologico" value="Corto" /><span>Corto (Duan)</span></label>
+                    <label class="chip-option"><input type="checkbox" name="pulsoPatologico" value="Rebosante" /><span>Rebosante (Hong)</span></label>
+                    <label class="chip-option"><input type="checkbox" name="pulsoPatologico" value="Filiforme" /><span>Filiforme (Xi)</span></label>
+                    <label class="chip-option"><input type="checkbox" name="pulsoPatologico" value="Débil" /><span>Débil (Ruo)</span></label>
+                  </div>
+                </div>
+
+                <div class="sub-block">
+                  <h4 class="sub-block-title">Tres Tesoros del Pulso</h4>
+                  <div class="chips-wrap">
+                    <label class="chip-option"><input type="checkbox" name="pulsoTesoros" value="Con Qi de Estómago" /><span>Con Qi de Estómago</span></label>
+                    <label class="chip-option"><input type="checkbox" name="pulsoTesoros" value="Con Espíritu (Shen)" /><span>Con Espíritu (Shen)</span></label>
+                    <label class="chip-option"><input type="checkbox" name="pulsoTesoros" value="Con Raíz (Gen)" /><span>Con Raíz (Gen)</span></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sub-block">
+                <h4 class="sub-block-title">Posición Bilateral (Derecha / Izquierda)</h4>
+                <table class="pulse-positions-table">
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th>Derecha (Qi / Yang)</th>
+                      <th>Izquierda (Xue / Yin)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="pos-name">CUN</td>
+                      <td><input type="text" id="pulsoDerCun" placeholder="P / IG" /></td>
+                      <td><input type="text" id="pulsoIzqCun" placeholder="C / ID" /></td>
+                    </tr>
+                    <tr>
+                      <td class="pos-name">GUAN</td>
+                      <td><input type="text" id="pulsoDerGuan" placeholder="B / E" /></td>
+                      <td><input type="text" id="pulsoIzqGuan" placeholder="H / VB" /></td>
+                    </tr>
+                    <tr>
+                      <td class="pos-name">CHI</td>
+                      <td><input type="text" id="pulsoDerChi" placeholder="MC / SJ (Mingmen)" /></td>
+                      <td><input type="text" id="pulsoIzqChi" placeholder="R / V" /></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="form-group" style="margin-top:0.75rem;">
+                  <label class="field-label" for="pulsoNotas">Síntesis del pulso</label>
+                  <textarea id="pulsoNotas" rows="3" placeholder="Notas adicionales sobre hallazgos del pulso..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: CUESTIONARIO DE SÍNTOMAS ==================== -->
+        <section class="tab-panel" id="tab-3" role="tabpanel">
+          <div class="section-heading">
+            <h2>3. Cuestionario de Síntomas</h2>
+            <span>Interrogatorio sistémico de las Diez Preguntas en Medicina China</span>
+          </div>
+
+          <div class="symptoms-masonry">
+            <!-- Frío / Calor -->
+            <div class="symptom-card">
+              <h3>Frío / Calor</h3>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="radio" name="frioCalor" value="Frío" /><span>Sensación de Frío</span></label>
+                <label class="chip-option"><input type="radio" name="frioCalor" value="Calor" /><span>Sensación de Calor</span></label>
+                <label class="chip-option"><input type="radio" name="frioCalor" value="Calor y frío" /><span>Alternancia Calor y Frío</span></label>
+                <label class="chip-option"><input type="radio" name="frioCalor" value="Normal" /><span>Eutérmico / Normal</span></label>
+              </div>
+              <input type="text" id="frioCalorObs" placeholder="Ej. pies fríos, calor en 5 centros, febrícula..." />
+            </div>
+
+            <!-- Sudor -->
+            <div class="symptom-card">
+              <h3>Sudoración</h3>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="sudor" value="Sí Suda" /><span>Sí suda</span></label>
+                <label class="chip-option"><input type="checkbox" name="sudor" value="No Suda" /><span>No suda</span></label>
+                <label class="chip-option"><input type="checkbox" name="sudor" value="De día" /><span>De día</span></label>
+                <label class="chip-option"><input type="checkbox" name="sudor" value="De noche" /><span>De noche</span></label>
+                <label class="chip-option"><input type="checkbox" name="sudor" value="En reposo" /><span>En reposo</span></label>
+                <label class="chip-option"><input type="checkbox" name="sudor" value="En actividad" /><span>En actividad</span></label>
+                <label class="chip-option"><input type="checkbox" name="sudor" value="Manos" /><span>Manos</span></label>
+                <label class="chip-option"><input type="checkbox" name="sudor" value="Pies" /><span>Pies</span></label>
+                <label class="chip-option"><input type="checkbox" name="sudor" value="Cuello" /><span>Cuello</span></label>
+                <label class="chip-option"><input type="checkbox" name="sudor" value="Tórax" /><span>Tórax</span></label>
+              </div>
+              <input type="text" id="sudorObs" placeholder="Frecuencia / Observaciones..." />
+            </div>
+
+            <!-- Apetito / Hambre -->
+            <div class="symptom-card">
+              <h3>Apetito y Sabores</h3>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="apetito" value="Poco" /><span>Poco</span></label>
+                <label class="chip-option"><input type="checkbox" name="apetito" value="Mucho" /><span>Mucho</span></label>
+                <label class="chip-option"><input type="checkbox" name="apetito" value="Hambre sin apetito" /><span>Hambre sin apetito</span></label>
+                <label class="chip-option"><input type="checkbox" name="apetito" value="Hambre con apetito" /><span>Hambre con apetito</span></label>
+                <label class="chip-option"><input type="checkbox" name="apetito" value="Distensión" /><span>Distensión</span></label>
+                <label class="chip-option"><input type="checkbox" name="apetito" value="Pesadez" /><span>Pesadez</span></label>
+              </div>
+              <div class="mini-sublabel">Preferencia de sabor</div>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="saborPref" value="Dulce" /><span>Dulce</span></label>
+                <label class="chip-option"><input type="checkbox" name="saborPref" value="Picante" /><span>Picante</span></label>
+                <label class="chip-option"><input type="checkbox" name="saborPref" value="Amargo" /><span>Amargo</span></label>
+                <label class="chip-option"><input type="checkbox" name="saborPref" value="Ácido" /><span>Ácido</span></label>
+                <label class="chip-option"><input type="checkbox" name="saborPref" value="Salado" /><span>Salado</span></label>
+                <label class="chip-option"><input type="checkbox" name="saborPref" value="Grasoso" /><span>Grasoso</span></label>
+              </div>
+            </div>
+
+            <!-- Sed / Ingesta -->
+            <div class="symptom-card">
+              <h3>Sed e Ingesta</h3>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="sed" value="Ausencia" /><span>Ausencia</span></label>
+                <label class="chip-option"><input type="checkbox" name="sed" value="Poca" /><span>Poca</span></label>
+                <label class="chip-option"><input type="checkbox" name="sed" value="Insaciable" /><span>Insaciable</span></label>
+                <label class="chip-option"><input type="checkbox" name="sed" value="Beber a sorbos" /><span>Beber a sorbos</span></label>
+                <label class="chip-option"><input type="checkbox" name="sed" value="Boca seca" /><span>Boca seca</span></label>
+                <label class="chip-option"><input type="checkbox" name="sed" value="Sed sin deseo" /><span>Sed sin deseo</span></label>
+              </div>
+              <div class="mini-sublabel">Preferencia de temperatura</div>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="sedTemp" value="Calientes" /><span>Bebidas calientes</span></label>
+                <label class="chip-option"><input type="checkbox" name="sedTemp" value="Fríos" /><span>Bebidas frías</span></label>
+              </div>
+            </div>
+
+            <!-- Heces -->
+            <div class="symptom-card">
+              <h3>Heces / Tránsito</h3>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="heces" value="Diarrea" /><span>Diarrea</span></label>
+                <label class="chip-option"><input type="checkbox" name="heces" value="Estreñimiento" /><span>Estreñimiento</span></label>
+                <label class="chip-option"><input type="checkbox" name="heces" value="Pastosas" /><span>Pastosas</span></label>
+                <label class="chip-option"><input type="checkbox" name="heces" value="Secas" /><span>Secas</span></label>
+                <label class="chip-option"><input type="checkbox" name="heces" value="Duras" /><span>Duras</span></label>
+                <label class="chip-option"><input type="checkbox" name="heces" value="Blandas" /><span>Blandas</span></label>
+                <label class="chip-option"><input type="checkbox" name="heces" value="Con sangre" /><span>Con sangre</span></label>
+                <label class="chip-option"><input type="checkbox" name="heces" value="No digeridas" /><span>No digeridas</span></label>
+                <label class="chip-option"><input type="checkbox" name="heces" value="Olor fuerte" /><span>Olor fuerte</span></label>
+              </div>
+              <input type="text" id="hecesObs" placeholder="Color / Frecuencia diaria..." />
+            </div>
+
+            <!-- Orina -->
+            <div class="symptom-card">
+              <h3>Orina</h3>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="orina" value="Escasa" /><span>Escasa</span></label>
+                <label class="chip-option"><input type="checkbox" name="orina" value="Frecuente" /><span>Frecuente / Nicturia</span></label>
+                <label class="chip-option"><input type="checkbox" name="orina" value="Abundante" /><span>Abundante</span></label>
+                <label class="chip-option"><input type="checkbox" name="orina" value="Incontinencia" /><span>Incontinencia</span></label>
+                <label class="chip-option"><input type="checkbox" name="orina" value="Sin dolor" /><span>Sin dolor</span></label>
+                <label class="chip-option"><input type="checkbox" name="orina" value="Con dolor" /><span>Con dolor / Ardor</span></label>
+                <label class="chip-option"><input type="checkbox" name="orina" value="Goteo" /><span>Goteo postmiccional</span></label>
+                <label class="chip-option"><input type="checkbox" name="orina" value="Dificultad" /><span>Dificultad</span></label>
+                <label class="chip-option"><input type="checkbox" name="orina" value="Suspensión" /><span>Suspensión</span></label>
+              </div>
+              <input type="text" id="orinaColor" placeholder="Color / turbidez..." />
+            </div>
+
+            <!-- Menstruación -->
+            <div class="symptom-card span-3">
+              <h3>Menstruación / Ginecología</h3>
+              <div class="menstruation-cols">
+                <div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Ciclo</div>
+                  <div class="chips-wrap">
+                    <label class="chip-option"><input type="checkbox" name="menstCiclo" value="Adelantada" /><span>Adelantada</span></label>
+                    <label class="chip-option"><input type="checkbox" name="menstCiclo" value="Retrasada" /><span>Retrasada</span></label>
+                    <label class="chip-option"><input type="checkbox" name="menstCiclo" value="Irregular" /><span>Irregular</span></label>
+                  </div>
+                </div>
+                <div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Cantidad</div>
+                  <div class="chips-wrap">
+                    <label class="chip-option"><input type="checkbox" name="menstCantidad" value="Hipermenorrea" /><span>Hipermenorrea</span></label>
+                    <label class="chip-option"><input type="checkbox" name="menstCantidad" value="Hipomenorrea" /><span>Hipomenorrea</span></label>
+                    <label class="chip-option"><input type="checkbox" name="menstCantidad" value="Amenorrea" /><span>Amenorrea</span></label>
+                    <label class="chip-option"><input type="checkbox" name="menstCantidad" value="Metrorragia" /><span>Metrorragia</span></label>
+                  </div>
+                </div>
+                <div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Color y Textura</div>
+                  <div class="chips-wrap">
+                    <label class="chip-option"><input type="checkbox" name="menstColor" value="Pálido y fino" /><span>Pálido y fino</span></label>
+                    <label class="chip-option"><input type="checkbox" name="menstColor" value="Parduzco espeso" /><span>Parduzco espeso</span></label>
+                    <label class="chip-option"><input type="checkbox" name="menstColor" value="Morado y coágulos" /><span>Morado y coágulos</span></label>
+                  </div>
+                </div>
+                <div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Otros</div>
+                  <div class="chips-wrap" style="margin-bottom:0.5rem;">
+                    <label class="chip-option"><input type="checkbox" name="menstOtros" value="Dismenorrea" /><span>Dismenorrea</span></label>
+                    <label class="chip-option"><input type="checkbox" name="menstOtros" value="SPM" /><span>SPM</span></label>
+                  </div>
+                  <input type="text" id="menstObs" placeholder="Menarquía / Menopausia / ACO" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Emociones y Sueño -->
+            <div class="symptom-card span-2">
+              <h3>Emociones y Sueño</h3>
+              <div class="emotions-sleep-cols">
+                <div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Estado Emocional Predominante</div>
+                  <div class="chips-wrap">
+                    <label class="chip-option"><input type="checkbox" name="emociones" value="Rabia" /><span>Rabia / Irritabilidad</span></label>
+                    <label class="chip-option"><input type="checkbox" name="emociones" value="Frustración" /><span>Frustración</span></label>
+                    <label class="chip-option"><input type="checkbox" name="emociones" value="Pena" /><span>Pena / Tristeza</span></label>
+                    <label class="chip-option"><input type="checkbox" name="emociones" value="Ansiedad" /><span>Ansiedad</span></label>
+                    <label class="chip-option"><input type="checkbox" name="emociones" value="Miedo" /><span>Miedo</span></label>
+                    <label class="chip-option"><input type="checkbox" name="emociones" value="Preocupación excesiva" /><span>Preocupación / Rumia</span></label>
+                  </div>
+                </div>
+                <div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Calidad del Sueño</div>
+                  <div class="chips-wrap" style="margin-bottom:0.55rem;">
+                    <label class="chip-option"><input type="checkbox" name="sueno" value="Inquieto, no duerme" /><span>Inquieto, no duerme</span></label>
+                    <label class="chip-option"><input type="checkbox" name="sueno" value="Inquieto, pesadillas" /><span>Pesadillas</span></label>
+                    <label class="chip-option"><input type="checkbox" name="sueno" value="Inquieto, pesadez" /><span>Sueño pesado / letargo</span></label>
+                    <label class="chip-option"><input type="checkbox" name="sueno" value="Dificultad p/dormir" /><span>Insomnio conciliación</span></label>
+                    <label class="chip-option"><input type="checkbox" name="sueno" value="Despierta fácil" /><span>Despierta fácil</span></label>
+                    <label class="chip-option"><input type="checkbox" name="sueno" value="No puede volver a dormir" /><span>No logra volver a dormir</span></label>
+                  </div>
+                  <input type="text" id="horasSueno" placeholder="Horas de sueño promedio y horario..." />
+                </div>
+              </div>
+            </div>
+
+            <!-- Oídos y Ojos -->
+            <div class="symptom-card">
+              <h3>Oídos y Ojos</h3>
+              <div class="mini-sublabel">Oídos</div>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="oidos" value="Tinnitus" /><span>Tinnitus / Acúfenos</span></label>
+                <label class="chip-option"><input type="checkbox" name="oidos" value="Sordera" /><span>Sordera</span></label>
+                <label class="chip-option"><input type="checkbox" name="oidos" value="Pérdida Audición" /><span>Hipoacusia</span></label>
+              </div>
+              <div class="mini-sublabel">Ojos</div>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="ojos" value="Secos" /><span>Secos</span></label>
+                <label class="chip-option"><input type="checkbox" name="ojos" value="Rojos" /><span>Rojos</span></label>
+                <label class="chip-option"><input type="checkbox" name="ojos" value="Visión borrosa" /><span>Visión borrosa</span></label>
+                <label class="chip-option"><input type="checkbox" name="ojos" value="Vértigo" /><span>Vértigo / Mareos</span></label>
+              </div>
+            </div>
+
+            <!-- Energía -->
+            <div class="symptom-card span-3">
+              <h3>Energía Vital (Qi)</h3>
+              <div class="energy-cols">
+                <div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Nivel bajo de energía</div>
+                  <div class="chips-wrap">
+                    <label class="chip-option"><input type="checkbox" name="energiaHorario" value="En la mañana" /><span>En la mañana</span></label>
+                    <label class="chip-option"><input type="checkbox" name="energiaHorario" value="En la tarde-noche" /><span>En la tarde-noche</span></label>
+                    <label class="chip-option"><input type="checkbox" name="energiaHorario" value="Durante todo el día" /><span>Durante todo el día</span></label>
+                  </div>
+                </div>
+                <div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">¿Con las comidas?</div>
+                  <div class="chips-wrap">
+                    <label class="chip-option"><input type="radio" name="energiaComidas" value="Mejora" /><span>Mejora</span></label>
+                    <label class="chip-option"><input type="radio" name="energiaComidas" value="Empeora" /><span>Empeora / Somnolencia</span></label>
+                  </div>
+                </div>
+                <div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">¿Con el descanso?</div>
+                  <div class="chips-wrap">
+                    <label class="chip-option"><input type="radio" name="energiaDescanso" value="Mejora" /><span>Mejora</span></label>
+                    <label class="chip-option"><input type="radio" name="energiaDescanso" value="Empeora" /><span>No recupera / Empeora</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: ZONAS DE DOLOR Y MAPA CORPORAL ==================== -->
+        <section class="tab-panel" id="tab-4" role="tabpanel">
+          <div class="section-heading">
+            <h2>4. Mapa Corporal Anatómico y Nivel de Dolor</h2>
+            <span>Marque puntos precisos o dibuje zonas de irradiación sobre el modelo anatómico</span>
+          </div>
+
+          <div class="bodymap-layout">
+            <div class="bodymap-stage-card">
+              <div class="bodymap-toolbar">
+                <div class="mode-toggle-group" role="group" aria-label="Modo de marcación">
+                  <button type="button" class="mode-toggle-btn active" id="btnModePin">📍 Marcar Punto</button>
+                  <button type="button" class="mode-toggle-btn" id="btnModeBrush">🖌️ Pintar Zona / Irradiación</button>
+                </div>
+
+                <div style="display:flex; gap:0.4rem;">
+                  <button type="button" class="btn btn-outline btn-sm" id="btnUndoBodyMap">Deshacer</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnClearBodyMap">Limpiar mapa</button>
+                </div>
+              </div>
+
+              <div class="pain-palette" id="painPalette">
+                <button type="button" class="palette-swatch active" data-type="agudo">
+                  <span class="swatch-dot" style="background:#dc2626"></span> Dolor agudo / punzante
+                </button>
+                <button type="button" class="palette-swatch" data-type="sordo">
+                  <span class="swatch-dot" style="background:#ea580c"></span> Contractura / sordo
+                </button>
+                <button type="button" class="palette-swatch" data-type="irradiado">
+                  <span class="swatch-dot" style="background:#9333ea"></span> Irradiación / eléctrico
+                </button>
+                <button type="button" class="palette-swatch" data-type="parestesia">
+                  <span class="swatch-dot" style="background:#0284c7"></span> Adormecimiento / frío
+                </button>
+                <button type="button" class="palette-swatch" data-type="punto">
+                  <span class="swatch-dot" style="background:#15803d"></span> Punto Ashi / Acupuntura
+                </button>
+              </div>
+
+              <div class="anatomical-Orientation-bar">
+                <span>Vista Anterior (Frente)<small>Derecha pac. ← · → Izquierda pac.</small></span>
+                <span>Vista Posterior (Espalda)<small>Izquierda pac. ← · → Derecha pac.</small></span>
+              </div>
+
+              <div class="bodymap-canvas-container" id="bodyMapContainer">
+                <img src="assets/body-map.jpg" alt="Ilustración anatómica anterior y posterior" class="anatomical-bg" id="bodyMapBgImg" />
+                <canvas id="bodyMapCanvas"></canvas>
+              </div>
+              <img id="printCompositeBodyMap" class="print-only-bodymap" alt="Mapa corporal con hallazgos" />
+            </div>
+
+            <!-- Panel derecho: Lista de puntos detectados + notas -->
+            <div class="pins-panel">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <h3 class="clinical-card-title" style="margin:0;">Puntos y Regiones Marcadas</h3>
+                <span class="badge-count" id="pinCountBadge">0</span>
+              </div>
+              <p style="margin:0; font-size:0.8rem; color:var(--text-muted);">
+                Haga clic sobre el cuerpo humano para ubicar puntos numerados con reconocimiento automático de zona anatómica.
+              </p>
+              <div class="pins-list" id="pinsListContainer">
+                <div class="empty-records">Aún no se han marcado puntos en el mapa corporal.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Escala EVA -->
+          <div class="eva-card">
+            <div class="eva-header">
+              <label class="field-label" for="nivelDolor" style="font-size:0.96rem; color:var(--vsa-forest-900);">
+                Escala Visual Analógica del Dolor (EVA 0 a 10)
+              </label>
+              <span class="eva-score-pill" id="evaScoreBadge">5 / 10 — Moderado</span>
+            </div>
+            <input type="range" id="nivelDolor" class="eva-slider" min="0" max="10" step="1" value="5" />
+            <div class="eva-ticks">
+              <span>0 · Sin dolor</span>
+              <span>2 · Leve</span>
+              <span>5 · Moderado</span>
+              <span>8 · Intenso</span>
+              <span>10 · Máximo imaginable</span>
+            </div>
+          </div>
+
+          <!-- Descripción de Dolor y Síndrome MTC -->
+          <div class="clinical-card" style="margin-top:1.2rem; margin-bottom:0;">
+            <div class="fields-grid-2">
+              <div class="form-group">
+                <label class="field-label" for="descripcionDolor">Descripción clínica de Zonas de Dolor</label>
+                <textarea id="descripcionDolor" rows="4" placeholder="Describa ubicación, carácter del dolor, irradiación, horario, factores que agravan o alivian (frío, calor, presión, movimiento)..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="diagnosticoMtc">Diferenciación de Síndromes (Bian Zheng) y Plan Terapéutico</label>
+                <textarea id="diagnosticoMtc" rows="4" placeholder="Síndrome MTC, meridianos afectados, principio de tratamiento y selección base de puntos / técnicas (acupuntura, moxa, electro, ventosas, kinesiología)..."></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: SEGUIMIENTO ==================== -->
+        <section class="tab-panel" id="tab-5" role="tabpanel">
+          <div class="section-heading">
+            <h2>5. Seguimiento de Síntomas y Tratamiento</h2>
+            <span>Evolución clínica sesión a sesión y registro de protocolos aplicados</span>
+          </div>
+
+          <div class="sessions-table-wrap">
+            <table class="sessions-table">
+              <thead>
+                <tr>
+                  <th>Sesión</th>
+                  <th style="width:155px;">Fecha</th>
+                  <th>Síntomas / Evolución Clínica</th>
+                  <th style="width:185px;">Estado</th>
+                  <th>Tratamiento / Puntos Aplicados</th>
+                </tr>
+              </thead>
+              <tbody id="sessionsTbody">
+                <!-- Generado dinámicamente (10 sesiones iniciales + ampliable) -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="no-print" style="margin-top:0.75rem;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddSession">
+              + Agregar nueva sesión
+            </button>
+          </div>
+        </section>
+      </form>
+
+      <!-- PIE DE PÁGINA ACCIONES PRINCIPALES -->
+      <footer class="sheet-footer">
+        <div class="footer-hint">
+          Atajo rápido: presione <strong>Ctrl + S</strong> en cualquier momento para guardar cambios.
+        </div>
+        <div class="footer-buttons">
+          <button type="button" class="btn btn-secondary" id="btnExportJson">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar Ficha (JSON)
+          </button>
+          <button type="button" class="btn btn-primary" id="btnSaveBottom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Guardar Ficha
+          </button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox para inspección clínica de fotografías -->
+  <div class="lightbox-backdrop" id="lightboxModal">
+    <img id="lightboxImg" alt="Vista ampliada" />
+  </div>
+
+  <!-- Contenedor de notificaciones -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Módulos JavaScript -->
+  <script src="js/rut.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/signature.js"></script>
+  <script src="js/bodymap.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Excluir capturas de referencia locales y archivos temporales del sistema
+Captura de pantalla_*.jpeg
+Captura de pantalla_*.jpg
+Captura de pantalla_*.png
+Thumbs.db
+.DS_Store
+desktop.ini
+*.tmp

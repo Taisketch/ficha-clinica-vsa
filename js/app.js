@@ -1,0 +1,957 @@
+/**
+ * Controlador Principal — Ficha Clínica de Acupuntura VSA
+ */
+(function () {
+  const DEFAULT_SESSIONS_COUNT = 10;
+
+  let currentRecordId = null;
+  let currentCreatedAt = null;
+  let isDirty = false;
+  let allSavedRecords = [];
+
+  let patientPhotoDataUrl = '';
+  let tonguePhotoDataUrl = '';
+
+  let signaturePad = null;
+  let bodyMap = null;
+
+  // Referencias DOM
+  const form = document.getElementById('clinicalForm');
+  const dirtyDot = document.getElementById('dirtyDot');
+  const currentRecordLabel = document.getElementById('currentRecordLabel');
+  const savedCountBadge = document.getElementById('savedCountBadge');
+  const recordsListEl = document.getElementById('recordsList');
+  const searchRecordsInput = document.getElementById('searchRecordsInput');
+
+  const rutInput = document.getElementById('rut');
+  const rutStatusBadge = document.getElementById('rutStatusBadge');
+  const fechaNacInput = document.getElementById('fechaNacimiento');
+  const edadInput = document.getElementById('edad');
+  const edadAutoHint = document.getElementById('edadAutoHint');
+  const nombreInput = document.getElementById('nombre');
+
+  const signatureWrap = document.getElementById('signatureWrap');
+  const signedStamp = document.getElementById('signedStamp');
+  const signatureCaption = document.getElementById('signatureCaption');
+
+  const nivelDolorInput = document.getElementById('nivelDolor');
+  const evaScoreBadge = document.getElementById('evaScoreBadge');
+  const pinsListContainer = document.getElementById('pinsListContainer');
+  const pinCountBadge = document.getElementById('pinCountBadge');
+  const sessionsTbody = document.getElementById('sessionsTbody');
+
+  // ==================== INICIALIZACIÓN ====================
+  document.addEventListener('DOMContentLoaded', async () => {
+    initTabs();
+    initRutAndAge();
+    initPhotos();
+    initSignature();
+    initBodyMap();
+    initEvaSlider();
+    renderSessionRows(DEFAULT_SESSIONS_COUNT);
+    bindActions();
+
+    setTodayIfEmpty();
+    await refreshSavedRecordsList();
+    markClean();
+  });
+
+  function setTodayIfEmpty() {
+    const fechaIngreso = document.getElementById('fechaIngreso');
+    if (fechaIngreso && !fechaIngreso.value) {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      fechaIngreso.value = `${yyyy}-${mm}-${dd}`;
+    }
+  }
+
+  function showToast(message) {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast-msg';
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => el.remove(), 260);
+    }, 2800);
+  }
+
+  function markDirty() {
+    isDirty = true;
+    dirtyDot.classList.add('unsaved');
+  }
+
+  function markClean() {
+    isDirty = false;
+    dirtyDot.classList.remove('unsaved');
+  }
+
+  // ==================== PESTAÑAS ====================
+  function initTabs() {
+    const buttons = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.tab-panel');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.tab;
+        buttons.forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+        });
+        panels.forEach((p) => p.classList.toggle('active', p.id === targetId));
+
+        if (targetId === 'tab-1' && signaturePad) {
+          requestAnimationFrame(() => signaturePad.resize());
+        }
+        if (targetId === 'tab-4' && bodyMap) {
+          requestAnimationFrame(() => bodyMap.resize());
+        }
+      });
+    });
+  }
+
+  // ==================== RUT CHILENO Y EDAD AUTOMÁTICA ====================
+  function initRutAndAge() {
+    const updateSignatureCaption = () => {
+      const nom = nombreInput.value.trim();
+      const rut = rutInput.value.trim();
+      const sigData = signaturePad ? signaturePad.getData() : null;
+      let parts = [];
+      if (nom) parts.push(nom);
+      if (rut) parts.push(`RUT ${rut}`);
+      if (sigData?.signedAt) {
+        const dt = new Date(sigData.signedAt);
+        if (!isNaN(dt)) {
+          parts.push(`Firmado el ${dt.toLocaleDateString('es-CL')} ${dt.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}`);
+        }
+      }
+      signatureCaption.textContent = parts.length > 0 ? parts.join(' · ') : 'Firma del Paciente';
+    };
+
+    rutInput.addEventListener('input', () => {
+      const formatted = RutUtils.formatRut(rutInput.value);
+      rutInput.value = formatted;
+      applyRutValidationUI(formatted);
+      updateSignatureCaption();
+      markDirty();
+    });
+
+    nombreInput.addEventListener('input', () => {
+      updateSignatureCaption();
+      if (!currentRecordId) {
+        currentRecordLabel.textContent = nombreInput.value.trim() || 'Nueva Ficha';
+      }
+      markDirty();
+    });
+
+    fechaNacInput.addEventListener('change', () => {
+      recalculateAge();
+      markDirty();
+    });
+    fechaNacInput.addEventListener('input', () => {
+      recalculateAge();
+      markDirty();
+    });
+
+    window._updateSignatureCaption = updateSignatureCaption;
+  }
+
+  function applyRutValidationUI(value) {
+    const res = RutUtils.validateRut(value);
+    rutStatusBadge.className = 'rut-badge';
+    rutInput.classList.remove('input-valid', 'input-invalid');
+
+    if (res.valid === true) {
+      rutStatusBadge.textContent = '✓ ' + res.message;
+      rutStatusBadge.classList.add('valid');
+      rutInput.classList.add('input-valid');
+    } else if (res.valid === false) {
+      rutStatusBadge.textContent = res.message;
+      rutStatusBadge.classList.add('invalid');
+      rutInput.classList.add('input-invalid');
+    } else {
+      rutStatusBadge.textContent = '';
+    }
+  }
+
+  function recalculateAge() {
+    const calc = RutUtils.calculateAgeFromBirthdate(fechaNacInput.value);
+    if (calc) {
+      edadInput.value = calc.display;
+      edadAutoHint.textContent = 'Calculada automáticamente';
+    } else {
+      edadAutoHint.textContent = '';
+    }
+  }
+
+  // ==================== COMPRESIÓN Y GESTIÓN DE FOTOS ====================
+  function compressImageFile(file, maxDim = 900, quality = 0.84) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function initPhotos() {
+    const pFrame = document.getElementById('patientPhotoFrame');
+    const pImg = document.getElementById('patientPhotoImg');
+    const pInput = document.getElementById('inputPatientPhoto');
+    const pUploadBtn = document.getElementById('btnUploadPatientPhoto');
+    const pRemoveBtn = document.getElementById('btnRemovePatientPhoto');
+
+    const tFrame = document.getElementById('tonguePhotoFrame');
+    const tImg = document.getElementById('tonguePhotoImg');
+    const tInput = document.getElementById('inputTonguePhoto');
+    const tUploadBtn = document.getElementById('btnUploadTonguePhoto');
+    const tRemoveBtn = document.getElementById('btnRemoveTonguePhoto');
+
+    const lightbox = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+
+    const openLightbox = (src) => {
+      if (!src) return;
+      lightboxImg.src = src;
+      lightbox.classList.add('open');
+    };
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+
+    pUploadBtn.addEventListener('click', () => pInput.click());
+    pFrame.addEventListener('click', () => {
+      if (patientPhotoDataUrl) openLightbox(patientPhotoDataUrl);
+      else pInput.click();
+    });
+    pInput.addEventListener('change', async () => {
+      if (pInput.files?.[0]) {
+        patientPhotoDataUrl = await compressImageFile(pInput.files[0], 750, 0.84);
+        updatePhotoUI('patient', patientPhotoDataUrl);
+        markDirty();
+      }
+      pInput.value = '';
+    });
+    pRemoveBtn.addEventListener('click', () => {
+      patientPhotoDataUrl = '';
+      updatePhotoUI('patient', '');
+      markDirty();
+    });
+
+    tUploadBtn.addEventListener('click', () => tInput.click());
+    tFrame.addEventListener('click', () => {
+      if (tonguePhotoDataUrl) openLightbox(tonguePhotoDataUrl);
+      else tInput.click();
+    });
+    tInput.addEventListener('change', async () => {
+      if (tInput.files?.[0]) {
+        tonguePhotoDataUrl = await compressImageFile(tInput.files[0], 1050, 0.88);
+        updatePhotoUI('tongue', tonguePhotoDataUrl);
+        markDirty();
+      }
+      tInput.value = '';
+    });
+    tRemoveBtn.addEventListener('click', () => {
+      tonguePhotoDataUrl = '';
+      updatePhotoUI('tongue', '');
+      markDirty();
+    });
+
+    window._setPhotosState = (pUrl, tUrl) => {
+      patientPhotoDataUrl = pUrl || '';
+      tonguePhotoDataUrl = tUrl || '';
+      updatePhotoUI('patient', patientPhotoDataUrl);
+      updatePhotoUI('tongue', tonguePhotoDataUrl);
+    };
+
+    function updatePhotoUI(kind, url) {
+      const frame = kind === 'patient' ? pFrame : tFrame;
+      const img = kind === 'patient' ? pImg : tImg;
+      const rmBtn = kind === 'patient' ? pRemoveBtn : tRemoveBtn;
+      if (url) {
+        img.src = url;
+        frame.classList.add('has-image');
+        rmBtn.hidden = false;
+      } else {
+        img.removeAttribute('src');
+        frame.classList.remove('has-image');
+        rmBtn.hidden = true;
+      }
+    }
+  }
+
+  // ==================== FIRMA DIGITAL ====================
+  function initSignature() {
+    const canvas = document.getElementById('signatureCanvas');
+    signaturePad = new SignaturePadModule.SignaturePad(canvas, {
+      onChange: (data) => {
+        syncSignatureStatusUI(data);
+        markDirty();
+      }
+    });
+
+    document.getElementById('btnUndoSignature').addEventListener('click', () => signaturePad.undo());
+    document.getElementById('btnClearSignature').addEventListener('click', () => signaturePad.clear());
+  }
+
+  function syncSignatureStatusUI(data) {
+    const has = Boolean(data && data.hasSignature);
+    signatureWrap.classList.toggle('has-ink', has);
+    signedStamp.classList.toggle('visible', has);
+    window._updateSignatureCaption?.();
+  }
+
+  // ==================== MAPA CORPORAL ANATÓMICO ====================
+  function initBodyMap() {
+    const container = document.getElementById('bodyMapContainer');
+    const canvas = document.getElementById('bodyMapCanvas');
+    const bgImage = document.getElementById('bodyMapBgImg');
+
+    bodyMap = new BodyMapModule.BodyMapController({
+      container,
+      canvas,
+      bgImage,
+      onChange: (data, focusPinId) => {
+        renderPinsList(data.pins, focusPinId);
+        markDirty();
+      }
+    });
+
+    const btnPin = document.getElementById('btnModePin');
+    const btnBrush = document.getElementById('btnModeBrush');
+    btnPin.addEventListener('click', () => {
+      bodyMap.setMode('pin');
+      btnPin.classList.add('active');
+      btnBrush.classList.remove('active');
+    });
+    btnBrush.addEventListener('click', () => {
+      bodyMap.setMode('brush');
+      btnBrush.classList.add('active');
+      btnPin.classList.remove('active');
+    });
+
+    document.querySelectorAll('#painPalette .palette-swatch').forEach((swatch) => {
+      swatch.addEventListener('click', () => {
+        document.querySelectorAll('#painPalette .palette-swatch').forEach((s) => s.classList.remove('active'));
+        swatch.classList.add('active');
+        bodyMap.setActiveType(swatch.dataset.type);
+      });
+    });
+
+    document.getElementById('btnUndoBodyMap').addEventListener('click', () => bodyMap.undo());
+    document.getElementById('btnClearBodyMap').addEventListener('click', () => {
+      if (bodyMap.getData().pins.length === 0 && bodyMap.getData().strokes.length === 0) return;
+      bodyMap.clear();
+    });
+  }
+
+  function renderPinsList(pins, focusPinId = null) {
+    pinCountBadge.textContent = String(pins.length);
+    if (!pins || pins.length === 0) {
+      pinsListContainer.innerHTML = '<div class="empty-records">Aún no se han marcado puntos en el mapa corporal.</div>';
+      return;
+    }
+
+    pinsListContainer.innerHTML = '';
+    pins.forEach((pin, idx) => {
+      const meta = BodyMapModule.PAIN_TYPES[pin.type] || BodyMapModule.PAIN_TYPES.agudo;
+      const card = document.createElement('div');
+      card.className = 'pin-item-card';
+      card.innerHTML = `
+        <div class="pin-item-top">
+          <span class="pin-badge-num" style="background:${meta.color}">${idx + 1}</span>
+          <span class="pin-region-title">${escapeHtml(pin.region)}</span>
+          <button type="button" class="record-delete-btn" title="Eliminar marcador">✕</button>
+        </div>
+        <div style="font-size:0.74rem; color:var(--text-muted); font-weight:600;">${escapeHtml(meta.label)}</div>
+        <input type="text" class="pin-note-input" placeholder="Detalle opcional (ej. EVA 8, irradia a pierna, punto VB30)..." value="${escapeAttr(pin.note || '')}" />
+      `;
+
+      const delBtn = card.querySelector('.record-delete-btn');
+      delBtn.addEventListener('click', () => bodyMap.removePin(pin.id));
+
+      const noteInput = card.querySelector('.pin-note-input');
+      noteInput.addEventListener('input', () => {
+        bodyMap.updatePinNote(pin.id, noteInput.value);
+      });
+
+      pinsListContainer.appendChild(card);
+
+      if (focusPinId && pin.id === focusPinId) {
+        setTimeout(() => noteInput.focus(), 30);
+      }
+    });
+  }
+
+  // ==================== ESCALA EVA ====================
+  function initEvaSlider() {
+    const updateEvaUI = () => {
+      const val = parseInt(nivelDolorInput.value, 10) || 0;
+      let desc = 'Sin dolor';
+      let bg = '#dcfce7';
+      let fg = '#166534';
+
+      if (val >= 1 && val <= 3) {
+        desc = 'Dolor leve';
+        bg = '#ecfccb';
+        fg = '#3f6212';
+      } else if (val >= 4 && val <= 6) {
+        desc = 'Moderado';
+        bg = '#fef3c7';
+        fg = '#92400e';
+      } else if (val >= 7 && val <= 8) {
+        desc = 'Intenso';
+        bg = '#ffedd5';
+        fg = '#9a3412';
+      } else if (val >= 9) {
+        desc = 'Severo / Insoportable';
+        bg = '#fee2e2';
+        fg = '#991b1b';
+      }
+
+      evaScoreBadge.textContent = `${val} / 10 — ${desc}`;
+      evaScoreBadge.style.background = bg;
+      evaScoreBadge.style.color = fg;
+    };
+
+    nivelDolorInput.addEventListener('input', () => {
+      updateEvaUI();
+      markDirty();
+    });
+    updateEvaUI();
+    window._updateEvaUI = updateEvaUI;
+  }
+
+  // ==================== TABLA DE SESIONES ====================
+  function renderSessionRows(count, sessionsData = []) {
+    const total = Math.max(count, sessionsData.length, DEFAULT_SESSIONS_COUNT);
+    sessionsTbody.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      appendSingleSessionRow(i + 1, sessionsData[i] || {});
+    }
+  }
+
+  function appendSingleSessionRow(num, rowData = {}) {
+    const tr = document.createElement('tr');
+    tr.className = 'session-row';
+    tr.innerHTML = `
+      <td><span class="session-num-badge">${num}</span></td>
+      <td><input type="date" class="ses-fecha" value="${escapeAttr(rowData.fecha || '')}" /></td>
+      <td><textarea class="ses-evolucion" rows="2" placeholder="Evolución de síntomas, sueño, dolor (EVA)...">${escapeHtml(rowData.evolucion || '')}</textarea></td>
+      <td>
+        <select class="ses-estado">
+          <option value="">-- Seleccionar --</option>
+          <option value="Mejoría significativa">Mejoría significativa</option>
+          <option value="Mejoría leve">Mejoría leve</option>
+          <option value="Estable / Sin cambios">Estable / Sin cambios</option>
+          <option value="Exacerbación temporal">Exacerbación temporal</option>
+          <option value="Alta clínica">Alta clínica</option>
+        </select>
+      </td>
+      <td><textarea class="ses-tratamiento" rows="2" placeholder="Puntos utilizados, ventosas, moxa, indicaciones...">${escapeHtml(rowData.tratamiento || '')}</textarea></td>
+    `;
+    const sel = tr.querySelector('.ses-estado');
+    if (rowData.estado) sel.value = rowData.estado;
+
+    tr.querySelectorAll('input, textarea, select').forEach((el) => {
+      el.addEventListener('input', markDirty);
+      el.addEventListener('change', markDirty);
+    });
+    sessionsTbody.appendChild(tr);
+  }
+
+  function collectSessionsData() {
+    const rows = Array.from(sessionsTbody.querySelectorAll('.session-row'));
+    return rows.map((tr, idx) => ({
+      sesion: idx + 1,
+      fecha: tr.querySelector('.ses-fecha')?.value || '',
+      evolucion: tr.querySelector('.ses-evolucion')?.value || '',
+      estado: tr.querySelector('.ses-estado')?.value || '',
+      tratamiento: tr.querySelector('.ses-tratamiento')?.value || ''
+    }));
+  }
+
+  // ==================== SERIALIZACIÓN COMPLETA DE LA FICHA ====================
+  function getCheckedValues(name) {
+    return Array.from(form.querySelectorAll(`input[name="${name}"]:checked`)).map((el) => el.value);
+  }
+
+  function setCheckedValues(name, values) {
+    const set = new Set(Array.isArray(values) ? values : values ? [values] : []);
+    form.querySelectorAll(`input[name="${name}"]`).forEach((el) => {
+      el.checked = set.has(el.value);
+    });
+  }
+
+  function getRadioValue(name) {
+    return form.querySelector(`input[name="${name}"]:checked`)?.value || '';
+  }
+
+  function setRadioValue(name, val) {
+    form.querySelectorAll(`input[name="${name}"]`).forEach((el) => {
+      el.checked = Boolean(val) && el.value === val;
+    });
+  }
+
+  function collectFormRecord() {
+    return {
+      id: currentRecordId,
+      createdAt: currentCreatedAt,
+      clinica: 'Centro Salud Vida Sana Austral',
+      version: '2.0',
+      datosPersonales: {
+        nombre: document.getElementById('nombre').value.trim(),
+        rut: document.getElementById('rut').value.trim(),
+        fechaNacimiento: document.getElementById('fechaNacimiento').value,
+        edad: document.getElementById('edad').value.trim(),
+        ocupacion: document.getElementById('ocupacion').value.trim(),
+        fechaIngreso: document.getElementById('fechaIngreso').value,
+        telefono: document.getElementById('telefono').value.trim(),
+        correo: document.getElementById('correo').value.trim(),
+        motivoConsulta: document.getElementById('motivoConsulta').value.trim(),
+        fotoPaciente: patientPhotoDataUrl,
+        antecedentesPersonales: document.getElementById('antecedentesPersonales').value.trim(),
+        medicamentos: document.getElementById('medicamentos').value.trim(),
+        historialFamiliar: document.getElementById('historialFamiliar').value.trim(),
+        otrosAntecedentes: document.getElementById('otrosAntecedentes').value.trim(),
+        deporte: document.getElementById('deporte').value.trim(),
+        fuma: getRadioValue('fuma'),
+        alcohol: getRadioValue('alcohol'),
+        consentimientoAceptado: document.getElementById('consentimientoAceptado').checked,
+        firmaDigital: signaturePad ? signaturePad.getData() : null
+      },
+      lenguaPulso: {
+        lenguaColor: document.getElementById('lenguaColor').value,
+        lenguaForma: getCheckedValues('lenguaForma'),
+        lenguaBrillo: getRadioValue('lenguaBrillo'),
+        lenguaTextura: getRadioValue('lenguaTextura'),
+        lenguaLubricacion: getRadioValue('lenguaLubricacion'),
+        lenguaMovimiento: getCheckedValues('lenguaMovimiento'),
+        saburraColor: document.getElementById('saburraColor').value,
+        saburraEspesor: document.getElementById('saburraEspesor').value,
+        saburraNaturaleza: getCheckedValues('saburraNaturaleza'),
+        zonaPunta: document.getElementById('zonaPunta').value.trim(),
+        zonaBordes: document.getElementById('zonaBordes').value.trim(),
+        zonaCentro: document.getElementById('zonaCentro').value.trim(),
+        zonaRaiz: document.getElementById('zonaRaiz').value.trim(),
+        lenguaObsGenerales: document.getElementById('lenguaObsGenerales').value.trim(),
+        fotoLengua: tonguePhotoDataUrl,
+        pulsoVelocidad: document.getElementById('pulsoVelocidad').value,
+        pulsoProfundidad: document.getElementById('pulsoProfundidad').value,
+        pulsoFuerza: document.getElementById('pulsoFuerza').value,
+        pulsoRitmo: document.getElementById('pulsoRitmo').value,
+        pulsoPatologico: getCheckedValues('pulsoPatologico'),
+        pulsoTesoros: getCheckedValues('pulsoTesoros'),
+        pulsoDerCun: document.getElementById('pulsoDerCun').value.trim(),
+        pulsoIzqCun: document.getElementById('pulsoIzqCun').value.trim(),
+        pulsoDerGuan: document.getElementById('pulsoDerGuan').value.trim(),
+        pulsoIzqGuan: document.getElementById('pulsoIzqGuan').value.trim(),
+        pulsoDerChi: document.getElementById('pulsoDerChi').value.trim(),
+        pulsoIzqChi: document.getElementById('pulsoIzqChi').value.trim(),
+        pulsoNotas: document.getElementById('pulsoNotas').value.trim()
+      },
+      sintomas: {
+        frioCalor: getRadioValue('frioCalor'),
+        frioCalorObs: document.getElementById('frioCalorObs').value.trim(),
+        sudor: getCheckedValues('sudor'),
+        sudorObs: document.getElementById('sudorObs').value.trim(),
+        apetito: getCheckedValues('apetito'),
+        saborPref: getCheckedValues('saborPref'),
+        sed: getCheckedValues('sed'),
+        sedTemp: getCheckedValues('sedTemp'),
+        heces: getCheckedValues('heces'),
+        hecesObs: document.getElementById('hecesObs').value.trim(),
+        orina: getCheckedValues('orina'),
+        orinaColor: document.getElementById('orinaColor').value.trim(),
+        menstCiclo: getCheckedValues('menstCiclo'),
+        menstCantidad: getCheckedValues('menstCantidad'),
+        menstColor: getCheckedValues('menstColor'),
+        menstOtros: getCheckedValues('menstOtros'),
+        menstObs: document.getElementById('menstObs').value.trim(),
+        emociones: getCheckedValues('emociones'),
+        sueno: getCheckedValues('sueno'),
+        horasSueno: document.getElementById('horasSueno').value.trim(),
+        oidos: getCheckedValues('oidos'),
+        ojos: getCheckedValues('ojos'),
+        energiaHorario: getCheckedValues('energiaHorario'),
+        energiaComidas: getRadioValue('energiaComidas'),
+        energiaDescanso: getRadioValue('energiaDescanso')
+      },
+      zonasDolor: {
+        mapaCorporal: bodyMap ? bodyMap.getData() : { pins: [], strokes: [] },
+        nivelDolor: parseInt(nivelDolorInput.value, 10) || 0,
+        descripcionDolor: document.getElementById('descripcionDolor').value.trim(),
+        diagnosticoMtc: document.getElementById('diagnosticoMtc').value.trim()
+      },
+      seguimiento: collectSessionsData()
+    };
+  }
+
+  function populateFormRecord(rec) {
+    currentRecordId = rec?.id || null;
+    currentCreatedAt = rec?.createdAt || null;
+
+    const dp = rec?.datosPersonales || {};
+    document.getElementById('nombre').value = dp.nombre || '';
+    document.getElementById('rut').value = dp.rut || '';
+    applyRutValidationUI(dp.rut || '');
+    document.getElementById('fechaNacimiento').value = dp.fechaNacimiento || '';
+    document.getElementById('edad').value = dp.edad || '';
+    if (dp.fechaNacimiento) recalculateAge();
+    else edadAutoHint.textContent = '';
+
+    document.getElementById('ocupacion').value = dp.ocupacion || '';
+    document.getElementById('fechaIngreso').value = dp.fechaIngreso || '';
+    if (!dp.fechaIngreso) setTodayIfEmpty();
+    document.getElementById('telefono').value = dp.telefono || '';
+    document.getElementById('correo').value = dp.correo || '';
+    document.getElementById('motivoConsulta').value = dp.motivoConsulta || '';
+    document.getElementById('antecedentesPersonales').value = dp.antecedentesPersonales || '';
+    document.getElementById('medicamentos').value = dp.medicamentos || '';
+    document.getElementById('historialFamiliar').value = dp.historialFamiliar || '';
+    document.getElementById('otrosAntecedentes').value = dp.otrosAntecedentes || '';
+    document.getElementById('deporte').value = dp.deporte || '';
+    setRadioValue('fuma', dp.fuma || '');
+    setRadioValue('alcohol', dp.alcohol || '');
+    document.getElementById('consentimientoAceptado').checked = Boolean(dp.consentimientoAceptado);
+
+    const lp = rec?.lenguaPulso || {};
+    window._setPhotosState?.(dp.fotoPaciente || '', lp.fotoLengua || '');
+
+    if (signaturePad) {
+      signaturePad.setData(dp.firmaDigital || null);
+      syncSignatureStatusUI(dp.firmaDigital || null);
+    }
+
+    document.getElementById('lenguaColor').value = lp.lenguaColor || '';
+    setCheckedValues('lenguaForma', lp.lenguaForma);
+    setRadioValue('lenguaBrillo', lp.lenguaBrillo);
+    setRadioValue('lenguaTextura', lp.lenguaTextura);
+    setRadioValue('lenguaLubricacion', lp.lenguaLubricacion);
+    setCheckedValues('lenguaMovimiento', lp.lenguaMovimiento);
+    document.getElementById('saburraColor').value = lp.saburraColor || '';
+    document.getElementById('saburraEspesor').value = lp.saburraEspesor || '';
+    setCheckedValues('saburraNaturaleza', lp.saburraNaturaleza);
+    document.getElementById('zonaPunta').value = lp.zonaPunta || '';
+    document.getElementById('zonaBordes').value = lp.zonaBordes || '';
+    document.getElementById('zonaCentro').value = lp.zonaCentro || '';
+    document.getElementById('zonaRaiz').value = lp.zonaRaiz || '';
+    document.getElementById('lenguaObsGenerales').value = lp.lenguaObsGenerales || '';
+
+    document.getElementById('pulsoVelocidad').value = lp.pulsoVelocidad || '';
+    document.getElementById('pulsoProfundidad').value = lp.pulsoProfundidad || '';
+    document.getElementById('pulsoFuerza').value = lp.pulsoFuerza || '';
+    document.getElementById('pulsoRitmo').value = lp.pulsoRitmo || '';
+    setCheckedValues('pulsoPatologico', lp.pulsoPatologico);
+    setCheckedValues('pulsoTesoros', lp.pulsoTesoros);
+    document.getElementById('pulsoDerCun').value = lp.pulsoDerCun || '';
+    document.getElementById('pulsoIzqCun').value = lp.pulsoIzqCun || '';
+    document.getElementById('pulsoDerGuan').value = lp.pulsoDerGuan || '';
+    document.getElementById('pulsoIzqGuan').value = lp.pulsoIzqGuan || '';
+    document.getElementById('pulsoDerChi').value = lp.pulsoDerChi || '';
+    document.getElementById('pulsoIzqChi').value = lp.pulsoIzqChi || '';
+    document.getElementById('pulsoNotas').value = lp.pulsoNotas || '';
+
+    const s = rec?.sintomas || {};
+    setRadioValue('frioCalor', s.frioCalor);
+    document.getElementById('frioCalorObs').value = s.frioCalorObs || '';
+    setCheckedValues('sudor', s.sudor);
+    document.getElementById('sudorObs').value = s.sudorObs || '';
+    setCheckedValues('apetito', s.apetito);
+    setCheckedValues('saborPref', s.saborPref);
+    setCheckedValues('sed', s.sed);
+    setCheckedValues('sedTemp', s.sedTemp);
+    setCheckedValues('heces', s.heces);
+    document.getElementById('hecesObs').value = s.hecesObs || '';
+    setCheckedValues('orina', s.orina);
+    document.getElementById('orinaColor').value = s.orinaColor || '';
+    setCheckedValues('menstCiclo', s.menstCiclo);
+    setCheckedValues('menstCantidad', s.menstCantidad);
+    setCheckedValues('menstColor', s.menstColor);
+    setCheckedValues('menstOtros', s.menstOtros);
+    document.getElementById('menstObs').value = s.menstObs || '';
+    setCheckedValues('emociones', s.emociones);
+    setCheckedValues('sueno', s.sueno);
+    document.getElementById('horasSueno').value = s.horasSueno || '';
+    setCheckedValues('oidos', s.oidos);
+    setCheckedValues('ojos', s.ojos);
+    setCheckedValues('energiaHorario', s.energiaHorario);
+    setRadioValue('energiaComidas', s.energiaComidas);
+    setRadioValue('energiaDescanso', s.energiaDescanso);
+
+    const zd = rec?.zonasDolor || {};
+    if (bodyMap) {
+      bodyMap.setData(zd.mapaCorporal || { pins: [], strokes: [] });
+      renderPinsList(zd.mapaCorporal?.pins || []);
+    }
+    nivelDolorInput.value = zd.nivelDolor !== undefined ? zd.nivelDolor : 5;
+    window._updateEvaUI?.();
+    document.getElementById('descripcionDolor').value = zd.descripcionDolor || '';
+    document.getElementById('diagnosticoMtc').value = zd.diagnosticoMtc || '';
+
+    const seg = Array.isArray(rec?.seguimiento) ? rec.seguimiento : [];
+    renderSessionRows(DEFAULT_SESSIONS_COUNT, seg);
+
+    currentRecordLabel.textContent = dp.nombre || (currentRecordId ? 'Paciente sin nombre' : 'Nueva Ficha');
+    window._updateSignatureCaption?.();
+    markClean();
+  }
+
+  // ==================== GUARDADO, LISTADO, EXPORTACIÓN E IMPRESIÓN ====================
+  async function refreshSavedRecordsList() {
+    allSavedRecords = await ClinicalDB.getAllRecords();
+    savedCountBadge.textContent = String(allSavedRecords.length);
+    renderFilteredSidebarList();
+  }
+
+  function renderFilteredSidebarList() {
+    const q = (searchRecordsInput.value || '').trim().toLowerCase();
+    const qCleanRut = RutUtils.cleanRut(q).toLowerCase();
+
+    const filtered = allSavedRecords.filter((rec) => {
+      if (!q) return true;
+      const nom = (rec.datosPersonales?.nombre || '').toLowerCase();
+      const rut = (rec.datosPersonales?.rut || '').toLowerCase();
+      const rutClean = RutUtils.cleanRut(rut).toLowerCase();
+      return nom.includes(q) || rut.includes(q) || (qCleanRut.length >= 3 && rutClean.includes(qCleanRut));
+    });
+
+    if (filtered.length === 0) {
+      recordsListEl.innerHTML = `<div class="empty-records">${
+        allSavedRecords.length === 0
+          ? 'No hay fichas guardadas en este navegador aún.'
+          : 'Sin coincidencias para la búsqueda.'
+      }</div>`;
+      return;
+    }
+
+    recordsListEl.innerHTML = '';
+    filtered.forEach((rec) => {
+      const item = document.createElement('div');
+      item.className = 'record-item' + (rec.id === currentRecordId ? ' active' : '');
+      const nombre = rec.datosPersonales?.nombre || 'Paciente sin nombre';
+      const rut = rec.datosPersonales?.rut || 'Sin RUT';
+      const fecha = rec.updatedAt ? new Date(rec.updatedAt).toLocaleDateString('es-CL') : '';
+
+      item.innerHTML = `
+        <div class="record-item-info">
+          <div class="record-item-name">${escapeHtml(nombre)}</div>
+          <div class="record-item-meta">
+            <span>${escapeHtml(rut)}</span>
+            <span>·</span>
+            <span>${escapeHtml(fecha)}</span>
+          </div>
+        </div>
+        <button type="button" class="record-delete-btn" title="Eliminar ficha">🗑</button>
+      `;
+
+      item.addEventListener('click', (e) => {
+        if (e.target.closest('.record-delete-btn')) return;
+        if (isDirty && !confirm('Hay cambios sin guardar en la ficha actual. ¿Desea cargar otra ficha de todos modos?')) {
+          return;
+        }
+        populateFormRecord(rec);
+        renderFilteredSidebarList();
+      });
+
+      item.querySelector('.record-delete-btn').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!confirm(`¿Eliminar permanentemente la ficha de "${nombre}"?`)) return;
+        await ClinicalDB.deleteRecord(rec.id);
+        if (currentRecordId === rec.id) {
+          populateFormRecord({});
+        }
+        await refreshSavedRecordsList();
+        showToast('Ficha eliminada');
+      });
+
+      recordsListEl.appendChild(item);
+    });
+  }
+
+  async function handleSave() {
+    const rec = collectFormRecord();
+    if (!rec.datosPersonales.nombre && !rec.datosPersonales.rut) {
+      showToast('Ingrese al menos el Nombre o RUT del paciente antes de guardar');
+      document.getElementById('nombre').focus();
+      return;
+    }
+    const saved = await ClinicalDB.saveRecord(rec);
+    currentRecordId = saved.id;
+    currentCreatedAt = saved.createdAt;
+    currentRecordLabel.textContent = saved.datosPersonales.nombre || saved.datosPersonales.rut;
+    markClean();
+    await refreshSavedRecordsList();
+    showToast('✓ Ficha clínica guardada correctamente');
+  }
+
+  function downloadJsonObject(obj, filename) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function bindActions() {
+    form.addEventListener('input', (e) => {
+      if (e.target === rutInput || e.target === nombreInput || e.target === fechaNacInput || e.target === nivelDolorInput) return;
+      markDirty();
+    });
+    form.addEventListener('change', markDirty);
+
+    document.getElementById('btnSaveTop').addEventListener('click', handleSave);
+    document.getElementById('btnSaveBottom').addEventListener('click', handleSave);
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+    });
+
+    document.getElementById('btnNewRecord').addEventListener('click', () => {
+      if (isDirty && !confirm('Hay cambios sin guardar. ¿Iniciar una nueva ficha en blanco?')) return;
+      populateFormRecord({});
+      renderFilteredSidebarList();
+      showToast('Nueva ficha lista');
+    });
+
+    searchRecordsInput.addEventListener('input', renderFilteredSidebarList);
+
+    document.getElementById('btnAddSession').addEventListener('click', () => {
+      const nextNum = sessionsTbody.querySelectorAll('.session-row').length + 1;
+      appendSingleSessionRow(nextNum, {});
+      markDirty();
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const rec = collectFormRecord();
+      const slug = (rec.datosPersonales.nombre || rec.datosPersonales.rut || 'paciente')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+      downloadJsonObject(rec, `ficha-vsa-${slug || 'nueva'}.json`);
+      showToast('Archivo JSON exportado');
+    });
+
+    document.getElementById('btnExportAllBackup').addEventListener('click', async () => {
+      const list = await ClinicalDB.getAllRecords();
+      if (list.length === 0) {
+        showToast('No hay fichas guardadas para respaldar');
+        return;
+      }
+      const dateStr = new Date().toISOString().slice(0, 10);
+      downloadJsonObject({ backupCentroVidaSanaAustral: true, exportedAt: new Date().toISOString(), fichas: list }, `respaldo-fichas-vsa-${dateStr}.json`);
+      showToast(`Respaldo exportado (${list.length} fichas)`);
+    });
+
+    const importInput = document.getElementById('inputImportJson');
+    document.getElementById('btnImportJson').addEventListener('click', () => importInput.click());
+    importInput.addEventListener('change', async () => {
+      const file = importInput.files?.[0];
+      importInput.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+
+        if (parsed && parsed.backupCentroVidaSanaAustral && Array.isArray(parsed.fichas)) {
+          for (const f of parsed.fichas) {
+            await ClinicalDB.saveRecord(f);
+          }
+          await refreshSavedRecordsList();
+          showToast(`Se importaron ${parsed.fichas.length} fichas del respaldo`);
+          return;
+        }
+
+        const normalized = normalizeImportedRecord(parsed);
+        const saved = await ClinicalDB.saveRecord(normalized);
+        populateFormRecord(saved);
+        await refreshSavedRecordsList();
+        showToast('Ficha importada y guardada');
+      } catch (err) {
+        alert('No se pudo leer el archivo JSON seleccionado: ' + err.message);
+      }
+    });
+
+    document.getElementById('btnPrintPdf').addEventListener('click', () => {
+      if (bodyMap) {
+        const composite = bodyMap.renderCompositeDataUrl();
+        const printImg = document.getElementById('printCompositeBodyMap');
+        if (composite && printImg) {
+          printImg.src = composite;
+        }
+      }
+      setTimeout(() => window.print(), 120);
+    });
+  }
+
+  /**
+   * Permite importar tanto fichas v2.0 como JSON de versiones anteriores si existieran.
+   */
+  function normalizeImportedRecord(raw) {
+    if (raw && raw.datosPersonales) {
+      return { ...raw, id: raw.id || null };
+    }
+    return {
+      datosPersonales: {
+        nombre: raw.nombre || '',
+        rut: raw.rut || '',
+        fechaNacimiento: raw.fechaNacimiento || '',
+        edad: raw.edad || '',
+        ocupacion: raw.ocupacion || '',
+        telefono: raw.telefono || '',
+        correo: raw.correo || '',
+        motivoConsulta: raw.motivoConsulta || ''
+      },
+      lenguaPulso: {},
+      sintomas: {},
+      zonasDolor: {
+        nivelDolor: raw.nivelDolor ?? 5,
+        descripcionDolor: raw.descripcionDolor || ''
+      },
+      seguimiento: Array.isArray(raw.seguimiento) ? raw.seguimiento : []
+    };
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+})();
