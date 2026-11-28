@@ -914,7 +914,7 @@ window.TreatmentModule = (function () {
       notasPlan: ''
     };
 
-    let activeChannelFilter = 'all';
+    let activeChannelFilter = 'selected';
     let zoomRegion = 'full'; // 'full' | 'hands' | 'feet'
     let zoomScale = 1;
     let panX = 0;
@@ -1283,7 +1283,7 @@ window.TreatmentModule = (function () {
         const merGroup = e.target.closest('[data-mer-line]');
         if (!merGroup) return;
         const mer = merGroup.dataset.merLine;
-        setChannelFilter(activeChannelFilter === mer ? 'all' : mer);
+        setChannelFilter(activeChannelFilter === mer ? 'selected' : mer);
       });
 
       document.getElementById('tab-5')?.addEventListener('click', (e) => {
@@ -1295,7 +1295,7 @@ window.TreatmentModule = (function () {
         const jumpBtn = e.target.closest('[data-jump-mer]');
         if (jumpBtn) {
           const mer = jumpBtn.dataset.jumpMer;
-          setChannelFilter(activeChannelFilter === mer ? 'all' : mer);
+          setChannelFilter(activeChannelFilter === mer ? 'selected' : mer);
           document.querySelector('.treat-figure-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           return;
         }
