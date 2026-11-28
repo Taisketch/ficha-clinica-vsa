@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=6" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -525,64 +525,134 @@
                   <img src="assets/wrists-pulse-map.jpg" alt="Ilustración anatómica de muñeca derecha e izquierda con posiciones Cun, Guan y Chi" class="wrists-bg-img" />
 
                   <!-- Puntos Mano Derecha (lado izquierdo de la lámina, arteria radial junto al pulgar) -->
-                  <button type="button" class="wrist-spot side-right" data-pos="derCun" style="left:19.5%; top:64.8%;" title="Cun Derecha: Pulmón / Intestino Grueso">
+                  <button type="button" class="wrist-spot side-right" data-pos="derCun" data-element="metal" style="left:19.5%; top:64.8%;" title="Cun Derecha · Metal: Pulmón (Zang) / Intestino Grueso (Fu)">
                     <span class="spot-dot">CUN</span>
                     <span class="spot-callout left-Tag">P / IG</span>
                   </button>
-                  <button type="button" class="wrist-spot side-right" data-pos="derGuan" style="left:19.7%; top:74.8%;" title="Guan Derecha: Bazo / Estómago">
+                  <button type="button" class="wrist-spot side-right" data-pos="derGuan" data-element="tierra" style="left:19.7%; top:74.8%;" title="Guan Derecha · Tierra: Bazo (Zang) / Estómago (Fu)">
                     <span class="spot-dot">GUAN</span>
                     <span class="spot-callout left-Tag">B / E</span>
                   </button>
-                  <button type="button" class="wrist-spot side-right" data-pos="derChi" style="left:19.9%; top:84.8%;" title="Chi Derecha: Riñón Yang (Mingmen) / San Jiao">
+                  <button type="button" class="wrist-spot side-right" data-pos="derChi" data-element="fuego" style="left:19.9%; top:84.8%;" title="Chi Derecha · Fuego Ministerial: Riñón Yang (Mingmen) / San Jiao">
                     <span class="spot-dot">CHI</span>
-                    <span class="spot-callout left-Tag">R.Yang</span>
+                    <span class="spot-callout left-Tag">R.Yang/SJ</span>
                   </button>
 
                   <!-- Puntos Mano Izquierda (lado derecho de la lámina, arteria radial junto al pulgar) -->
-                  <button type="button" class="wrist-spot side-left" data-pos="izqCun" style="left:80.5%; top:64.8%;" title="Cun Izquierda: Corazón / Intestino Delgado">
+                  <button type="button" class="wrist-spot side-left" data-pos="izqCun" data-element="fuego" style="left:80.5%; top:64.8%;" title="Cun Izquierda · Fuego: Corazón (Zang) / Intestino Delgado (Fu)">
                     <span class="spot-dot">CUN</span>
                     <span class="spot-callout right-Tag">C / ID</span>
                   </button>
-                  <button type="button" class="wrist-spot side-left" data-pos="izqGuan" style="left:80.3%; top:74.8%;" title="Guan Izquierda: Hígado / Vesícula Biliar">
+                  <button type="button" class="wrist-spot side-left" data-pos="izqGuan" data-element="madera" style="left:80.3%; top:74.8%;" title="Guan Izquierda · Madera: Hígado (Zang) / Vesícula Biliar (Fu)">
                     <span class="spot-dot">GUAN</span>
                     <span class="spot-callout right-Tag">H / VB</span>
                   </button>
-                  <button type="button" class="wrist-spot side-left" data-pos="izqChi" style="left:80.1%; top:84.8%;" title="Chi Izquierda: Riñón Yin / Vejiga">
+                  <button type="button" class="wrist-spot side-left" data-pos="izqChi" data-element="agua" style="left:80.1%; top:84.8%;" title="Chi Izquierda · Agua: Riñón Yin (Zang) / Vejiga (Fu)">
                     <span class="spot-dot">CHI</span>
                     <span class="spot-callout right-Tag">R.Yin/V</span>
                   </button>
                 </div>
 
-                <!-- Panel selector simple al hacer clic en una posición -->
-                <div class="wrist-pos-editor" id="wristPosEditor">
-                  <div class="wrist-editor-head">
-                    <span id="wristEditorTitle">Seleccione un punto (CUN, GUAN o CHI) en cualquiera de las muñecas para registrar cómo se siente:</span>
-                    <button type="button" class="btn btn-danger-ghost btn-sm" id="btnClearSinglePos" hidden style="font-size:0.74rem; padding:0.15rem 0.45rem;">Borrar punto</button>
+                <!-- DIAGRAMA INTERACTIVO DE LOS CINCO ELEMENTOS (WU XING: ZANG Y FU) -->
+                <div class="wuxing-panel">
+                  <div class="wuxing-header">
+                    <span class="mini-sublabel" style="margin:0;">Diagrama de los 5 Elementos (Órganos Zang y Entrañas Fu)</span>
+                    <span class="wuxing-legend">
+                      <span>━━ Generación (Sheng)</span>
+                      <span>╌╌ Control (Ke)</span>
+                    </span>
                   </div>
-                  <div class="wrist-editor-controls" id="wristEditorControls" hidden>
-                    <div class="chips-wrap" id="wristQualitiesChips">
-                      <button type="button" class="wrist-q-chip" data-q="Vacío">Vacío (Xu)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Débil">Débil (Ruo)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Lleno / Fuerte">Lleno / Fuerte (Shi)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Superficial">Superficial (Fu)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Profundo">Profundo (Chen)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Lento">Lento (Chi)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Rápido">Rápido (Shuo)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Suave / Moderado">Suave (Huan)</button>
-                      <button type="button" class="wrist-q-chip" data-q="De Cuerda">De Cuerda (Xian)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Resbaladizo">Resbaladizo (Hua)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Filiforme">Filiforme (Xi)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Tenso">Tenso (Jin)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Rugoso">Rugoso (Se)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Desbordante">Desbordante (Hong)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Blando">Blando (Ru)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Hueco">Hueco (Kou)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Corto">Corto (Duan)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Largo">Largo (Chang)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Diminuto">Diminuto (Wei)</button>
-                      <button type="button" class="wrist-q-chip" data-q="Rodante">Rodante</button>
+
+                  <div class="wuxing-svg-wrap">
+                    <svg viewBox="0 0 460 310" class="wuxing-svg" id="wuxingSvg" role="img" aria-label="Diagrama de los Cinco Elementos con órganos Zang y Fu">
+                      <defs>
+                        <marker id="arrowSheng" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#648276" />
+                        </marker>
+                        <marker id="arrowKe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#94a3b8" />
+                        </marker>
+                        <marker id="arrowKeActive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                          <path d="M 0 1 L 9 5 L 0 9 z" fill="#d97706" />
+                        </marker>
+                      </defs>
+
+                      <!-- Ciclo Sheng (Generación exterior en sentido horario):
+                           Fuego(230,52) -> Tierra(366,132) -> Metal(316,260) -> Agua(144,260) -> Madera(94,132) -> Fuego(230,52) -->
+                      <path class="sheng-line" data-from="fuego" data-to="tierra" d="M 278,64 Q 338,72 356,100" fill="none" marker-end="url(#arrowSheng)" />
+                      <path class="sheng-line" data-from="tierra" data-to="metal" d="M 374,168 Q 372,218 346,244" fill="none" marker-end="url(#arrowSheng)" />
+                      <path class="sheng-line" data-from="metal" data-to="agua" d="M 268,274 Q 230,290 192,274" fill="none" marker-end="url(#arrowSheng)" />
+                      <path class="sheng-line" data-from="agua" data-to="madera" d="M 114,244 Q 88,218 86,168" fill="none" marker-end="url(#arrowSheng)" />
+                      <path class="sheng-line" data-from="madera" data-to="fuego" d="M 104,100 Q 122,72 182,64" fill="none" marker-end="url(#arrowSheng)" />
+
+                      <!-- Ciclo Ke (Control / Dominancia interior en estrella):
+                           Madera -> Tierra, Tierra -> Agua, Agua -> Fuego, Fuego -> Metal, Metal -> Madera -->
+                      <line class="ke-line" data-from="madera" data-to="tierra" x1="146" y1="132" x2="312" y2="132" marker-end="url(#arrowKe)" />
+                      <line class="ke-line" data-from="tierra" data-to="agua" x1="324" y1="158" x2="184" y2="238" marker-end="url(#arrowKe)" />
+                      <line class="ke-line" data-from="agua" data-to="fuego" x1="164" y1="228" x2="214" y2="88" marker-end="url(#arrowKe)" />
+                      <line class="ke-line" data-from="fuego" data-to="metal" x1="246" y1="88" x2="296" y2="228" marker-end="url(#arrowKe)" />
+                      <line class="ke-line" data-from="metal" data-to="madera" x1="276" y1="238" x2="136" y2="158" marker-end="url(#arrowKe)" />
+
+                      <!-- NODO FUEGO (Arriba: 230, 52) -->
+                      <g class="wuxing-node el-fuego" data-element="fuego" data-default-pos="izqCun" transform="translate(230, 52)">
+                        <rect x="-54" y="-31" width="108" height="62" rx="14" class="wx-box" />
+                        <text y="-12" class="wx-title">FUEGO</text>
+                        <text y="3" class="wx-zang">Zang: C · MC</text>
+                        <text y="17" class="wx-fu">Fu: ID · SJ</text>
+                        <text x="42" y="-17" class="wx-state-ind"></text>
+                      </g>
+
+                      <!-- NODO TIERRA (Derecha Superior: 366, 132) -->
+                      <g class="wuxing-node el-tierra" data-element="tierra" data-default-pos="derGuan" transform="translate(366, 132)">
+                        <rect x="-52" y="-31" width="104" height="62" rx="14" class="wx-box" />
+                        <text y="-12" class="wx-title">TIERRA</text>
+                        <text y="3" class="wx-zang">Zang: Bazo (B)</text>
+                        <text y="17" class="wx-fu">Fu: Estómago (E)</text>
+                        <text x="40" y="-17" class="wx-state-ind"></text>
+                      </g>
+
+                      <!-- NODO METAL (Derecha Inferior: 316, 260) -->
+                      <g class="wuxing-node el-metal" data-element="metal" data-default-pos="derCun" transform="translate(316, 260)">
+                        <rect x="-52" y="-31" width="104" height="62" rx="14" class="wx-box" />
+                        <text y="-12" class="wx-title">METAL</text>
+                        <text y="3" class="wx-zang">Zang: Pulmón (P)</text>
+                        <text y="17" class="wx-fu">Fu: Int. Grueso</text>
+                        <text x="40" y="-17" class="wx-state-ind"></text>
+                      </g>
+
+                      <!-- NODO AGUA (Izquierda Inferior: 144, 260) -->
+                      <g class="wuxing-node el-agua" data-element="agua" data-default-pos="izqChi" transform="translate(144, 260)">
+                        <rect x="-52" y="-31" width="104" height="62" rx="14" class="wx-box" />
+                        <text y="-12" class="wx-title">AGUA</text>
+                        <text y="3" class="wx-zang">Zang: Riñón (R)</text>
+                        <text y="17" class="wx-fu">Fu: Vejiga (V)</text>
+                        <text x="40" y="-17" class="wx-state-ind"></text>
+                      </g>
+
+                      <!-- NODO MADERA (Izquierda Superior: 94, 132) -->
+                      <g class="wuxing-node el-madera" data-element="madera" data-default-pos="izqGuan" transform="translate(94, 132)">
+                        <rect x="-52" y="-31" width="104" height="62" rx="14" class="wx-box" />
+                        <text y="-12" class="wx-title">MADERA</text>
+                        <text y="3" class="wx-zang">Zang: Hígado (H)</text>
+                        <text y="17" class="wx-fu">Fu: Ves. Biliar</text>
+                        <text x="40" y="-17" class="wx-state-ind"></text>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <!-- Barra compacta al seleccionar un punto de la muñeca o un elemento (sin repetir lista de pulsos) -->
+                  <div class="wrist-pos-editor" id="wristPosEditor">
+                    <div class="wrist-editor-head">
+                      <span id="wristEditorTitle">Haga clic en <strong>CUN, GUAN o CHI</strong> en las manos (o en un Elemento) para marcar su estado:</span>
+                      <button type="button" class="btn btn-danger-ghost btn-sm" id="btnClearSinglePos" hidden style="font-size:0.73rem; padding:0.12rem 0.45rem;">Limpiar</button>
                     </div>
-                    <input type="text" id="wristPosCustomNote" placeholder="Detalle adicional de esta posición (opcional)..." style="margin-top:0.5rem; font-size:0.82rem; padding:0.44rem 0.65rem;" />
+                    <div class="wrist-editor-controls" id="wristEditorControls" hidden>
+                      <div class="pos-quick-states" id="wristStateToggle">
+                        <button type="button" class="wrist-q-chip state-xu" data-state="Deficiencia">↓ En Deficiencia (Xu)</button>
+                        <button type="button" class="wrist-q-chip state-shi" data-state="Exceso / Bloqueo">↑ En Exceso / Bloqueo (Shi)</button>
+                      </div>
+                      <input type="text" id="wristPosCustomNote" placeholder="Observación puntual de esta posición (ej. afecta más Zang o Fu)..." style="margin-top:0.45rem; font-size:0.8rem; padding:0.4rem 0.65rem;" />
+                    </div>
                   </div>
                 </div>
 
@@ -1115,12 +1185,12 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js"></script>
-  <script src="js/db.js"></script>
-  <script src="js/signature.js"></script>
-  <script src="js/bodymap.js"></script>
-  <script src="js/pulse-analyzer.js"></script>
-  <script src="js/syndromes.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/rut.js?v=6"></script>
+  <script src="js/db.js?v=6"></script>
+  <script src="js/signature.js?v=6"></script>
+  <script src="js/bodymap.js?v=6"></script>
+  <script src="js/pulse-analyzer.js?v=6"></script>
+  <script src="js/syndromes.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

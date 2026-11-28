@@ -370,12 +370,13 @@ window.PulseAnalyzerModule = (function () {
   const SYNDROME_AXES = [
     { key: 'xue_yin_xu', label: 'Deficiencia de Sangre (Xue) / Yin', color: '#7c3aed' },
     { key: 'qi_yang_xu', label: 'Deficiencia de Qi / Yang Interno', color: '#0d9488' },
-    { key: 'qi_yu', label: 'Estancamiento de Qi / Fuego Ministerial (Shaoyang)', color: '#d97706' },
+    { key: 'qi_yu', label: 'Estancamiento de Qi / Hígado–VB (Shaoyang)', color: '#d97706' },
     { key: 'flema_humedad', label: 'Humedad / Flema (Taiyin)', color: '#ca8a04' },
-    { key: 'calor', label: 'Calor / Fuego (Yangming)', color: '#dc2626' },
+    { key: 'calor', label: 'Síndrome de Calor / Fuego (Yangming)', color: '#dc2626' },
     { key: 'frio', label: 'Síndrome de Frío (Taiyang / Shaoyin)', color: '#0284c7' },
     { key: 'xue_yu', label: 'Estasis de Sangre (Jueyin)', color: '#be185d' },
     { key: 'fuga_yang', label: 'Yang No Anclado / Viento Interno', color: '#9333ea' },
+    { key: 'exceso', label: 'Exceso / Plenitud (Shi)', color: '#ea580c' },
     { key: 'exterior', label: 'Compromiso Exterior (Taiyang)', color: '#2563eb' }
   ];
 
@@ -537,6 +538,16 @@ window.PulseAnalyzerModule = (function () {
           : 'Qi contracorriente de Pulmón (disnea, opresión torácica, tos).';
         cat = 'fuga_yang';
         totals.fuga_yang += 3.2;
+      } else if (/deficiencia/.test(low)) {
+        interp = r.key.startsWith('der')
+          ? `Deficiencia energética (Xu) en sistema ${r.pos.split('(')[1]?.replace(')', '') || r.pos}`
+          : `Deficiencia de Sangre / Yin (Xu) en sistema ${r.pos.split('(')[1]?.replace(')', '') || r.pos}`;
+        cat = r.key.startsWith('der') ? 'qi_yang_xu' : 'xue_yin_xu';
+        totals[cat] += 2.6;
+      } else if (/exceso|bloqueo/.test(low)) {
+        interp = `Exceso / Estancamiento (Shi) en sistema ${r.pos.split('(')[1]?.replace(')', '') || r.pos}`;
+        cat = r.key === 'izqGuan' ? 'qi_yu' : 'exceso';
+        totals[cat] += 2.6;
       } else if (/blando|ru\b/.test(low)) {
         interp = `Deficiencia de Qi/Yin combinada con Humedad en ${r.pos}`;
         cat = 'flema_humedad';
@@ -683,6 +694,15 @@ window.PulseAnalyzerModule = (function () {
     if (patList.length === 1) {
       const m = getPathologicPulseMeaning(patList[0], lp);
       if (m) return { titulo: m.titulo, lectura: m.significado };
+    }
+    if (patList.length >= 2) {
+      const titles = patList
+        .map((p) => getPathologicPulseMeaning(p, lp)?.titulo?.split('(')[0]?.trim() || p)
+        .join(' + ');
+      return {
+        titulo: `Combinación Seleccionada: ${titles}`,
+        lectura: 'Revise abajo el desglose individual de cada cualidad marcada y la tendencia resultante en el gráfico.'
+      };
     }
     return null;
   }

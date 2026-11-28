@@ -1180,10 +1180,163 @@ input.input-invalid {
 }
 
 .wrist-pos-editor {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.8rem;
+  margin-top: 0.45rem;
+}
+
+/* Diagrama Interactivo de los Cinco Elementos (Wu Xing: Zang y Fu) */
+.wuxing-panel {
   background: var(--bg-subtle);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
-  padding: 0.7rem 0.85rem;
+  padding: 0.75rem 0.85rem;
+}
+
+.wuxing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.wuxing-legend {
+  display: inline-flex;
+  gap: 0.65rem;
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wuxing-svg-wrap {
+  background: #ffffff;
+  border: 1px solid #e6efeb;
+  border-radius: 10px;
+  padding: 0.25rem;
+}
+
+.wuxing-svg {
+  width: 100%;
+  max-height: 275px;
+  height: auto;
+  display: block;
+}
+
+.sheng-line {
+  stroke: #7fa093;
+  stroke-width: 1.9;
+  transition: stroke 0.18s ease, stroke-width 0.18s ease;
+}
+
+.sheng-line.active-cycle {
+  stroke: #15803d;
+  stroke-width: 2.8;
+}
+
+.ke-line {
+  stroke: #cbd5e1;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  transition: stroke 0.18s ease, stroke-width 0.18s ease;
+}
+
+.ke-line.active-cycle {
+  stroke: #d97706;
+  stroke-width: 2.6;
+  stroke-dasharray: none;
+}
+
+.wuxing-node {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.wuxing-node .wx-box {
+  fill: #ffffff;
+  stroke-width: 2;
+  transition: all 0.15s ease;
+}
+
+.wuxing-node.el-fuego .wx-box { stroke: #ef4444; fill: #fef2f2; }
+.wuxing-node.el-tierra .wx-box { stroke: #eab308; fill: #fefce8; }
+.wuxing-node.el-metal .wx-box { stroke: #64748b; fill: #f8fafc; }
+.wuxing-node.el-agua .wx-box { stroke: #0284c7; fill: #f0f9ff; }
+.wuxing-node.el-madera .wx-box { stroke: #16a34a; fill: #f0fdf4; }
+
+.wuxing-node.selected .wx-box {
+  stroke-width: 3.2;
+  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.16));
+}
+
+.wx-title {
+  text-anchor: middle;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.el-fuego .wx-title { fill: #b91c1c; }
+.el-tierra .wx-title { fill: #a16207; }
+.el-metal .wx-title { fill: #334155; }
+.el-agua .wx-title { fill: #0369a1; }
+.el-madera .wx-title { fill: #15803d; }
+
+.wx-zang {
+  text-anchor: middle;
+  font-size: 9.6px;
+  font-weight: 700;
+  fill: #1e293b;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.wx-fu {
+  text-anchor: middle;
+  font-size: 9px;
+  font-weight: 600;
+  fill: #475569;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.wx-state-ind {
+  text-anchor: middle;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.pos-quick-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.wrist-q-chip.state-xu.active {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  color: #ffffff;
+}
+
+.wrist-q-chip.state-shi.active {
+  background: #d97706;
+  border-color: #d97706;
+  color: #ffffff;
+}
+
+.wrist-spot.state-xu .spot-dot {
+  background: #7c3aed;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.wrist-spot.state-shi .spot-dot {
+  background: #d97706;
+  border-color: #ffffff;
+  color: #ffffff;
 }
 
 .wrist-editor-head {

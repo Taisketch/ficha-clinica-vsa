@@ -410,14 +410,50 @@
     });
   }
 
-  // ==================== MAPA INTERACTIVO DE MUÑECAS (CUN · GUAN · CHI) ====================
+  // ==================== MAPA INTERACTIVO DE MUÑECAS (CUN · GUAN · CHI) + 5 ELEMENTOS ====================
   const WRIST_POS_LABELS = {
-    derCun: { short: 'Cun Der. (P/IG)', full: 'CUN Derecha · Pulmón / Intestino Grueso', inputId: 'pulsoDerCun' },
-    derGuan: { short: 'Guan Der. (B/E)', full: 'GUAN Derecha · Bazo / Estómago', inputId: 'pulsoDerGuan' },
-    derChi: { short: 'Chi Der. (R.Yang)', full: 'CHI Derecha · Riñón Yang (Mingmen) / San Jiao', inputId: 'pulsoDerChi' },
-    izqCun: { short: 'Cun Izq. (C/ID)', full: 'CUN Izquierda · Corazón / Intestino Delgado', inputId: 'pulsoIzqCun' },
-    izqGuan: { short: 'Guan Izq. (H/VB)', full: 'GUAN Izquierda · Hígado / Vesícula Biliar', inputId: 'pulsoIzqGuan' },
-    izqChi: { short: 'Chi Izq. (R.Yin/V)', full: 'CHI Izquierda · Riñón Yin / Vejiga', inputId: 'pulsoIzqChi' }
+    derCun: {
+      short: 'Cun Der. (P/IG)',
+      full: 'CUN Derecha · METAL — Zang: Pulmón · Fu: Intestino Grueso',
+      element: 'metal',
+      cycleHint: 'Tierra genera Metal · Metal controla Madera',
+      inputId: 'pulsoDerCun'
+    },
+    derGuan: {
+      short: 'Guan Der. (B/E)',
+      full: 'GUAN Derecha · TIERRA — Zang: Bazo · Fu: Estómago',
+      element: 'tierra',
+      cycleHint: 'Fuego genera Tierra · Tierra controla Agua',
+      inputId: 'pulsoDerGuan'
+    },
+    derChi: {
+      short: 'Chi Der. (R.Yang/SJ)',
+      full: 'CHI Derecha · FUEGO MINISTERIAL — Riñón Yang (Mingmen) · Fu: San Jiao',
+      element: 'fuego',
+      cycleHint: 'Raíz del Yang / Fuego Ministerial',
+      inputId: 'pulsoDerChi'
+    },
+    izqCun: {
+      short: 'Cun Izq. (C/ID)',
+      full: 'CUN Izquierda · FUEGO — Zang: Corazón (MC) · Fu: Intestino Delgado (SJ)',
+      element: 'fuego',
+      cycleHint: 'Madera genera Fuego · Fuego controla Metal',
+      inputId: 'pulsoIzqCun'
+    },
+    izqGuan: {
+      short: 'Guan Izq. (H/VB)',
+      full: 'GUAN Izquierda · MADERA — Zang: Hígado · Fu: Vesícula Biliar',
+      element: 'madera',
+      cycleHint: 'Agua genera Madera · Madera controla Tierra',
+      inputId: 'pulsoIzqGuan'
+    },
+    izqChi: {
+      short: 'Chi Izq. (R.Yin/V)',
+      full: 'CHI Izquierda · AGUA — Zang: Riñón Yin · Fu: Vejiga',
+      element: 'agua',
+      cycleHint: 'Metal genera Agua · Agua controla Fuego',
+      inputId: 'pulsoIzqChi'
+    }
   };
 
   let activeWristPos = null;
@@ -433,9 +469,12 @@
   function initWristPulseMap() {
     resetWristStateObject();
     const spots = document.querySelectorAll('.wrist-spot');
+    const wxNodes = document.querySelectorAll('.wuxing-node');
+    const shengLines = document.querySelectorAll('.sheng-line');
+    const keLines = document.querySelectorAll('.ke-line');
     const editorTitle = document.getElementById('wristEditorTitle');
     const editorControls = document.getElementById('wristEditorControls');
-    const qChips = document.querySelectorAll('#wristQualitiesChips .wrist-q-chip');
+    const stateBtns = document.querySelectorAll('#wristStateToggle .wrist-q-chip');
     const noteInput = document.getElementById('wristPosCustomNote');
     const clearSingleBtn = document.getElementById('btnClearSinglePos');
     const clearAllBtn = document.getElementById('btnClearWristMap');
@@ -447,14 +486,22 @@
       });
     });
 
-    qChips.forEach((chip) => {
-      chip.addEventListener('click', () => {
+    wxNodes.forEach((node) => {
+      node.addEventListener('click', () => {
+        const defaultPos = node.dataset.defaultPos;
+        if (defaultPos) {
+          activeWristPos = defaultPos;
+          renderWristMapUI();
+        }
+      });
+    });
+
+    stateBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
         if (!activeWristPos) return;
-        const q = chip.dataset.q;
-        const arr = wristPositionsState[activeWristPos].qualities;
-        const idx = arr.indexOf(q);
-        if (idx >= 0) arr.splice(idx, 1);
-        else arr.push(q);
+        const targetState = btn.dataset.state;
+        const cur = wristPositionsState[activeWristPos].qualities[0] || '';
+        wristPositionsState[activeWristPos].qualities = cur === targetState ? [] : [targetState];
         syncHiddenWristInputs();
         renderWristMapUI();
         refreshSyndromeSuggestions();
@@ -482,6 +529,7 @@
 
     clearAllBtn?.addEventListener('click', () => {
       resetWristStateObject();
+      activeWristPos = null;
       syncHiddenWristInputs();
       renderWristMapUI();
       refreshSyndromeSuggestions();
@@ -491,26 +539,67 @@
     window._renderWristMapUI = renderWristMapUI;
 
     function renderWristMapUI(updateNoteField = true) {
+      const activeElement = activeWristPos ? WRIST_POS_LABELS[activeWristPos]?.element : null;
+
       spots.forEach((spot) => {
         const k = spot.dataset.pos;
         const st = wristPositionsState[k] || { qualities: [], note: '' };
+        const q0 = st.qualities[0] || '';
         const has = st.qualities.length > 0 || Boolean(st.note.trim());
         spot.classList.toggle('selected', k === activeWristPos);
         spot.classList.toggle('has-data', has);
+        spot.classList.toggle('state-xu', q0 === 'Deficiencia');
+        spot.classList.toggle('state-shi', q0 === 'Exceso / Bloqueo');
+      });
+
+      // Actualizar nodos y flechas del Diagrama de 5 Elementos
+      wxNodes.forEach((node) => {
+        const elName = node.dataset.element;
+        node.classList.toggle('selected', elName === activeElement);
+
+        // Indicador ↑ o ↓ en la esquina del nodo si alguna posición de ese elemento fue marcada
+        const matchingPos = Object.entries(WRIST_POS_LABELS).filter(([, m]) => m.element === elName);
+        let symbol = '';
+        let fill = '#475569';
+        for (const [posKey] of matchingPos) {
+          const q0 = wristPositionsState[posKey]?.qualities?.[0] || '';
+          if (q0 === 'Deficiencia') {
+            symbol = '↓';
+            fill = '#7c3aed';
+          } else if (q0 === 'Exceso / Bloqueo') {
+            symbol = '↑';
+            fill = '#d97706';
+          }
+        }
+        const indTxt = node.querySelector('.wx-state-ind');
+        if (indTxt) {
+          indTxt.textContent = symbol;
+          indTxt.setAttribute('fill', fill);
+        }
+      });
+
+      shengLines.forEach((line) => {
+        line.classList.toggle('active-cycle', Boolean(activeElement && line.dataset.from === activeElement));
+      });
+      keLines.forEach((line) => {
+        const isActiveKe = Boolean(activeElement && line.dataset.from === activeElement);
+        line.classList.toggle('active-cycle', isActiveKe);
+        line.setAttribute('marker-end', isActiveKe ? 'url(#arrowKeActive)' : 'url(#arrowKe)');
       });
 
       if (!activeWristPos) {
-        editorTitle.textContent = 'Haga clic en CUN, GUAN o CHI sobre cualquiera de las muñecas para registrar cómo se siente:';
+        editorTitle.innerHTML = 'Haga clic en <strong>CUN, GUAN o CHI</strong> en las manos (o en un Elemento) para marcar su estado:';
         editorControls.hidden = true;
         clearSingleBtn.hidden = true;
       } else {
         const meta = WRIST_POS_LABELS[activeWristPos];
         const st = wristPositionsState[activeWristPos];
-        editorTitle.textContent = meta.full;
+        const q0 = st.qualities[0] || '';
+        editorTitle.innerHTML = `${escapeHtml(meta.full)} <span style="font-weight:500; color:var(--text-muted); font-size:0.74rem;">(${escapeHtml(meta.cycleHint)})</span>`;
         editorControls.hidden = false;
         clearSingleBtn.hidden = !(st.qualities.length > 0 || st.note.trim());
-        qChips.forEach((chip) => {
-          chip.classList.toggle('active', st.qualities.includes(chip.dataset.q));
+        stateBtns.forEach((b) => {
+          b.classList.toggle('active', b.dataset.state === q0);
         });
         if (updateNoteField && noteInput) {
           noteInput.value = st.note || '';
@@ -531,7 +620,7 @@
         summaryEl.innerHTML = filled
           .map(([k, meta]) => {
             const st = wristPositionsState[k];
-            const txt = [...st.qualities, st.note.trim()].filter(Boolean).join(', ');
+            const txt = [...st.qualities, st.note.trim()].filter(Boolean).join(' · ');
             return `<span class="wrist-summary-pill"><strong>${escapeHtml(meta.short)}:</strong> ${escapeHtml(txt)}</span>`;
           })
           .join('');

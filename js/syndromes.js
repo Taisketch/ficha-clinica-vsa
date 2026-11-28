@@ -248,14 +248,14 @@ window.TcmSyndromeEngine = (function () {
   function buildSyndromeCatalog(lp, s, zd, hasArr, hasPinType) {
     const wm = lp.wristMap || {};
     const mapCode = {
-      debil: ['Vacío', 'Débil', 'Diminuto', 'Blando'],
-      filiforme: ['Filiforme', 'Blando'],
-      profundo: ['Profundo'],
+      debil: ['Deficiencia', 'Vacío', 'Débil', 'Diminuto', 'Blando'],
+      filiforme: ['Deficiencia', 'Filiforme', 'Blando'],
+      profundo: ['Deficiencia', 'Profundo'],
       superficial: ['Superficial', 'Hueco'],
-      cuerda: ['De Cuerda', 'Tenso'],
-      calor: ['Lleno / Fuerte', 'Fuerte', 'Rápido', 'Desbordante'],
-      resbaladizo: ['Resbaladizo', 'Suave / Moderado'],
-      rugoso: ['Rugoso', 'Corto']
+      cuerda: ['Exceso / Bloqueo', 'De Cuerda', 'Tenso'],
+      calor: ['Exceso / Bloqueo', 'Lleno / Fuerte', 'Fuerte', 'Rápido', 'Desbordante'],
+      resbaladizo: ['Exceso / Bloqueo', 'Resbaladizo', 'Suave / Moderado'],
+      rugoso: ['Exceso / Bloqueo', 'Rugoso', 'Corto']
     };
     const posMatch = (posKey, _allowedScopes, states) => {
       const cell = wm[posKey];
