@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=19" />
+  <link rel="stylesheet" href="css/styles.css?v=20" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -1380,7 +1380,7 @@
               </div>
 
               <div class="treat-search-wrap">
-                <input type="text" id="treatPointSearch" placeholder="Buscar punto Shu Antiguo (ej. E-36, VB-34, C-7, R-3, Pozo, Mar)..." autocomplete="off" />
+                <input type="text" id="treatPointSearch" placeholder="Buscar punto (ej. E-36, IG-4, Pc-6, V-23, C-7, R-3)..." autocomplete="off" />
                 <div class="pt-search-dropdown" id="treatPointSearchDropdown" hidden></div>
               </div>
 
@@ -1388,54 +1388,35 @@
             </div>
           </div>
 
-          <!-- Matriz Interactiva de los 5 Puntos Shu Antiguos (5 Elementos: Canales Yin y Canales Yang) -->
+          <!-- Tabla Interactiva de Puntos Comando (Xi · Luo · Yuan · Mu · Shu · Horario) -->
           <details class="cmd-table-drawer no-print" open>
             <summary>
-              <span>Matriz de los 5 Puntos Shu Antiguos (5 Elementos: Pozo · Manantial · Arroyo · Río · Mar)</span>
-              <span class="cmd-drawer-hint">▲Ton = Madre (Tonificación) · ▼Sed = Hijo (Sedación) ▾</span>
+              <span>Tabla Rápida de Puntos Comando (Xi · Luo · Yuan · Mu · Shu · Horario)</span>
+              <span class="cmd-drawer-hint">Clic en cualquier punto para agregarlo a la receta y ver qué hace ▾</span>
             </summary>
-
-            <div class="shu-matrices-grid">
-              <!-- Órganos Yin -->
-              <div>
-                <div class="shu-subtable-title">Meridianos Yin (Pozo = Madera → Mar = Agua)</div>
-                <div class="cmd-table-scroll" style="margin-top:0.35rem;">
-                  <table class="cmd-points-table shu-compact-table">
-                    <thead>
-                      <tr>
-                        <th style="background:#f8fafc;">CANAL YIN</th>
-                        <th class="cmd-head-madera">Pozo<br/><small>Madera</small></th>
-                        <th class="cmd-head-fuego">Manantial<br/><small>Fuego</small></th>
-                        <th class="cmd-head-tierra">Arroyo/Yuan<br/><small>Tierra</small></th>
-                        <th class="cmd-head-metal">Río<br/><small>Metal</small></th>
-                        <th class="cmd-head-agua">Mar<br/><small>Agua</small></th>
-                      </tr>
-                    </thead>
-                    <tbody id="treatShuYinBody"></tbody>
-                  </table>
-                </div>
-              </div>
-
-              <!-- Entrañas Yang -->
-              <div>
-                <div class="shu-subtable-title">Meridianos Yang (Pozo = Metal → Mar = Tierra)</div>
-                <div class="cmd-table-scroll" style="margin-top:0.35rem;">
-                  <table class="cmd-points-table shu-compact-table">
-                    <thead>
-                      <tr>
-                        <th style="background:#f8fafc;">CANAL YANG</th>
-                        <th class="cmd-head-metal">Pozo<br/><small>Metal</small></th>
-                        <th class="cmd-head-agua">Manantial<br/><small>Agua</small></th>
-                        <th class="cmd-head-madera">Arroyo<br/><small>Madera</small></th>
-                        <th class="cmd-head-fuego">Río<br/><small>Fuego</small></th>
-                        <th class="cmd-head-tierra">Mar<br/><small>Tierra</small></th>
-                      </tr>
-                    </thead>
-                    <tbody id="treatShuYangBody"></tbody>
-                  </table>
-                </div>
-              </div>
+            <div class="cmd-table-scroll">
+              <table class="cmd-points-table">
+                <thead>
+                  <tr>
+                    <th style="background:#f8fafc;">CATEGORÍA</th>
+                    <th class="cmd-head-metal">P</th>
+                    <th class="cmd-head-metal">I.G</th>
+                    <th class="cmd-head-tierra">E</th>
+                    <th class="cmd-head-tierra">B</th>
+                    <th class="cmd-head-fuego">C</th>
+                    <th class="cmd-head-fuego">I.D</th>
+                    <th class="cmd-head-agua">V</th>
+                    <th class="cmd-head-agua">R</th>
+                    <th class="cmd-head-fuego_min">Pc</th>
+                    <th class="cmd-head-fuego_min">S.J</th>
+                    <th class="cmd-head-madera">V.B</th>
+                    <th class="cmd-head-madera">H</th>
+                  </tr>
+                </thead>
+                <tbody id="treatCommandTableBody"></tbody>
+              </table>
             </div>
+            <div class="cmd-extra-wrap" id="treatExtraCommandContainer"></div>
           </details>
 
           <!-- Técnicas Terapéuticas, Notas y Envío a Seguimiento -->
@@ -1519,13 +1500,13 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js?v=19"></script>
-  <script src="js/db.js?v=19"></script>
-  <script src="js/signature.js?v=19"></script>
-  <script src="js/bodymap.js?v=19"></script>
-  <script src="js/pulse-analyzer.js?v=19"></script>
-  <script src="js/syndromes.js?v=19"></script>
-  <script src="js/acupoints.js?v=19"></script>
-  <script src="js/app.js?v=19"></script>
+  <script src="js/rut.js?v=20"></script>
+  <script src="js/db.js?v=20"></script>
+  <script src="js/signature.js?v=20"></script>
+  <script src="js/bodymap.js?v=20"></script>
+  <script src="js/pulse-analyzer.js?v=20"></script>
+  <script src="js/syndromes.js?v=20"></script>
+  <script src="js/acupoints.js?v=20"></script>
+  <script src="js/app.js?v=20"></script>
 </body>
 </html>

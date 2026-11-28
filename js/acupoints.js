@@ -604,22 +604,118 @@ window.TreatmentModule = (function () {
     }
   };
 
+  // Tabla de Puntos Comando por los 12 Meridianos Principales + Horario circadiano
+  const COMMAND_TABLE = [
+    { mer: 'P', nombre: 'Pulmón', element: 'metal', xi: 'P-6', luo: 'P-7', yuan: 'P-9', mu: 'P-1', shu: 'V-13', hora: '03–05' },
+    { mer: 'IG', nombre: 'Int. Grueso', element: 'metal', xi: 'IG-7', luo: 'IG-6', yuan: 'IG-4', mu: 'E-25', shu: 'V-25', hora: '05–07' },
+    { mer: 'E', nombre: 'Estómago', element: 'tierra', xi: 'E-34', luo: 'E-40', yuan: 'E-42', mu: 'Ren-12', shu: 'V-21', hora: '07–09' },
+    { mer: 'B', nombre: 'Bazo', element: 'tierra', xi: 'B-8', luo: 'B-4', yuan: 'B-3', mu: 'H-13', shu: 'V-20', hora: '09–11' },
+    { mer: 'C', nombre: 'Corazón', element: 'fuego', xi: 'C-6', luo: 'C-5', yuan: 'C-7', mu: 'Ren-14', shu: 'V-15', hora: '11–13' },
+    { mer: 'ID', nombre: 'Int. Delgado', element: 'fuego', xi: 'ID-6', luo: 'ID-7', yuan: 'ID-4', mu: 'Ren-4', shu: 'V-27', hora: '13–15' },
+    { mer: 'V', nombre: 'Vejiga', element: 'agua', xi: 'V-63', luo: 'V-58', yuan: 'V-64', mu: 'Ren-3', shu: 'V-28', hora: '15–17' },
+    { mer: 'R', nombre: 'Riñón', element: 'agua', xi: 'R-5', luo: 'R-4', yuan: 'R-3', mu: 'VB-25', shu: 'V-23', hora: '17–19' },
+    { mer: 'Pc', nombre: 'Pericardio', element: 'fuego_min', xi: 'Pc-4', luo: 'Pc-6', yuan: 'Pc-7', mu: 'Ren-17', shu: 'V-14', hora: '19–21' },
+    { mer: 'SJ', nombre: 'San Jiao', element: 'fuego_min', xi: 'SJ-7', luo: 'SJ-5', yuan: 'SJ-4', mu: 'Ren-5', shu: 'V-22', hora: '21–23' },
+    { mer: 'VB', nombre: 'Vesícula Biliar', element: 'madera', xi: 'VB-36', luo: 'VB-37', yuan: 'VB-40', mu: 'VB-24', shu: 'V-19', hora: '23–01' },
+    { mer: 'H', nombre: 'Hígado', element: 'madera', xi: 'H-6', luo: 'H-5', yuan: 'H-3', mu: 'H-14', shu: 'V-18', hora: '01–03' }
+  ];
+
+  const EXTRA_COMMAND_POINTS = {
+    luoExtra: [
+      { label: 'Luo Ren Mai', code: 'Ren-15' },
+      { label: 'Luo Du Mai', code: 'Du-1' },
+      { label: 'Gran Luo Bazo', code: 'B-21' },
+      { label: 'Gran Luo Estómago', code: 'E-18' }
+    ],
+    xiExtra: [
+      { label: 'Xi Yin Wei Mai', code: 'R-9' },
+      { label: 'Xi Yang Wei Mai', code: 'VB-35' },
+      { label: 'Xi Yin Qiao Mai', code: 'R-8' },
+      { label: 'Xi Yang Qiao Mai', code: 'V-59' }
+    ]
+  };
+
+  // Base completa de Puntos Comando (Xi, Luo, Yuan, Mu, Shu dorsales y Vasos Extraordinarios)
   const EXTRA_REFERENCE_POINTS = {
-    'IG-4': { code: 'IG-4', name: 'Hegu', meridian: 'IG', shuCat: 'Yuan de IG · Comando Cara/Boca', ptElement: 'metal', loc: 'Dorso de la mano, entre 1.er y 2.º metacarpiano.', accion: 'Gran analgésico general, comanda cara/boca/cefalea y junto a H-3 mueve intensamente el Qi.' },
-    'P-7': { code: 'P-7', name: 'Lieque', meridian: 'P', shuCat: 'Luo · Apertura Ren Mai · Comando Cabeza/Nuca', ptElement: 'metal', loc: '1.5 cun sobre el pliegue radial de la muñeca.', accion: 'Libera el Exterior, comanda cabeza y nuca y abre Ren Mai.' },
-    'Pc-6': { code: 'Pc-6', name: 'Neiguan', meridian: 'Pc', shuCat: 'Luo · Apertura Yin Wei · Comando Tórax/Epigastrio', ptElement: 'fuego', loc: '2 cun sobre el pliegue ventral de la muñeca.', accion: 'Abre el pecho, calma ansiedad/insomnio y controla náuseas, reflujo e hipo.' },
-    'SJ-5': { code: 'SJ-5', name: 'Waiguan', meridian: 'SJ', shuCat: 'Luo · Apertura Yang Wei Mai', ptElement: 'fuego', loc: '2 cun sobre el pliegue dorsal de la muñeca.', accion: 'Desbloquea Shaoyang en migraña, tinnitus, cuello y hombro.' },
-    'B-4': { code: 'B-4', name: 'Gongsun', meridian: 'B', shuCat: 'Luo · Apertura Chong Mai', ptElement: 'tierra', loc: 'Borde medial del pie, base del 1.er metatarsiano.', accion: 'Armoniza Estómago/Intestinos y regula Chong Mai y ciclo menstrual.' },
+    // XI (Hendidura)
+    'P-6': { code: 'P-6', name: 'Kongzui', meridian: 'P', shuCat: 'Xi (Hendidura) de Pulmón', ptElement: 'metal', loc: 'Cara anterorradial del antebrazo, 7 cun sobre el pliegue de la muñeca.', accion: 'Punto de urgencia pulmonar: detiene tos intensa, crisis asmática, afonía aguda y hemoptisis.' },
+    'IG-7': { code: 'IG-7', name: 'Wenliu', meridian: 'IG', shuCat: 'Xi (Hendidura) de Int. Grueso', ptElement: 'metal', loc: 'Cara posterorradial del antebrazo, 5 cun sobre la tabaquera anatómica.', accion: 'Desbloquea dolor agudo del canal (antebrazo, hombro, boca/encías) y armoniza Estómago e Intestinos.' },
+    'E-34': { code: 'E-34', name: 'Liangqiu', meridian: 'E', shuCat: 'Xi (Hendidura) de Estómago', ptElement: 'tierra', loc: 'Muslo anterolateral, 2 cun por encima del borde superolateral de la rótula.', accion: 'Calma epigastralgia aguda/acidez y trata dolor agudo anterior de rodilla y cuádriceps.' },
+    'B-8': { code: 'B-8', name: 'Diji', meridian: 'B', shuCat: 'Xi (Hendidura) de Bazo', ptElement: 'tierra', loc: 'Cara medial de la pierna, 3 cun bajo B-9 tras el borde posterior de la tibia.', accion: 'Punto de elección en dismenorrea aguda con coágulos, cólico abdominal y estasis uterina.' },
+    'C-6': { code: 'C-6', name: 'Yinxi', meridian: 'C', shuCat: 'Xi (Hendidura) de Corazón', ptElement: 'fuego', loc: 'Cara anteromedial del antebrazo, 0.5 cun proximal al pliegue de la muñeca (C-7).', accion: 'Nutre el Yin, frena de forma específica la sudoración nocturna/bochornos y alivia precordalgia aguda.' },
+    'ID-6': { code: 'ID-6', name: 'Yanglao', meridian: 'ID', shuCat: 'Xi (Hendidura) de Int. Delgado', ptElement: 'fuego', loc: 'Cara dorsal de la cabeza del cúbito al supinar ligeramente la palma.', accion: 'Desbloquea dolor agudo cervical, escapular y lumbar (esguince agudo) e ilumina la visión.' },
+    'V-63': { code: 'V-63', name: 'Jinmen', meridian: 'V', shuCat: 'Xi (Hendidura) de Vejiga', ptElement: 'agua', loc: 'Cara lateral del pie, depresión anteroinferior al maléolo externo tras el cuboides.', accion: 'Calma crisis agudas de lumbago, espasmos musculares y dolor en el trayecto de Vejiga.' },
+    'R-5': { code: 'R-5', name: 'Shuiquan', meridian: 'R', shuCat: 'Xi (Hendidura) de Riñón', ptElement: 'agua', loc: '1 cun directamente debajo de R-3, en la depresión medial del calcáneo.', accion: 'Regula Chong y Ren Mai en dismenorrea, ciclos irregulares, amenorrea y alteraciones urinarias.' },
+    'Pc-4': { code: 'Pc-4', name: 'Ximen', meridian: 'Pc', shuCat: 'Xi (Hendidura) de Pericardio', ptElement: 'fuego', loc: 'Cara anterior del antebrazo, 5 cun sobre la muñeca entre ambos tendones palmares.', accion: 'Calma crisis agudas de angustia, taquicardia/palpitaciones, opresión precordial e insomnio.' },
+    'SJ-7': { code: 'SJ-7', name: 'Huizong', meridian: 'SJ', shuCat: 'Xi (Hendidura) de San Jiao', ptElement: 'fuego', loc: 'Cara dorsal del antebrazo, 3 cun sobre la muñeca un través de dedo cubital a SJ-6.', accion: 'Trata otalgia, tinnitus/hipoacusia súbita y dolor agudo en el miembro superior.' },
+    'VB-36': { code: 'VB-36', name: 'Waiqiu', meridian: 'VB', shuCat: 'Xi (Hendidura) de Vesícula Biliar', ptElement: 'madera', loc: '7 cun sobre el maléolo externo, en el borde anterior del peroné.', accion: 'Desbloquea dolor agudo cervical, hipocondrial y lateral de pierna.' },
+    'H-6': { code: 'H-6', name: 'Zhongdu', meridian: 'H', shuCat: 'Xi (Hendidura) de Hígado', ptElement: 'madera', loc: 'Cara anteromedial de la tibia, 7 cun por encima del maléolo medial.', accion: 'Mueve Sangre y Qi de Hígado en dolor hipogástrico/uterino agudo y metrorragia.' },
+
+    // LUO (Enlace)
+    'P-7': { code: 'P-7', name: 'Lieque', meridian: 'P', shuCat: 'Luo de Pulmón · Apertura Ren Mai · Comando Cabeza/Nuca', ptElement: 'metal', loc: '1.5 cun sobre el pliegue radial de la muñeca (sobre estiloides radial).', accion: 'Libera el Exterior (resfríos, rinitis), comanda cabeza y nuca y abre Ren Mai.' },
+    'IG-6': { code: 'IG-6', name: 'Pianli', meridian: 'IG', shuCat: 'Luo de Intestino Grueso', ptElement: 'metal', loc: 'Borde posterorradial del antebrazo, 3 cun sobre el pliegue dorsal de la muñeca.', accion: 'Abre la vía de las aguas (edema facial/superior), despeja Calor de oído/nariz y trata muñeca radial.' },
+    'E-40': { code: 'E-40', name: 'Fenglong', meridian: 'E', shuCat: 'Luo de Estómago · Maestro de la Flema', ptElement: 'tierra', loc: '8 cun bajo la rodilla, 2 traveses de dedo lateral a la cresta tibial.', accion: 'Transforma Flema visible e invisible (mucosidad, sinusitis, vértigo, pesadez cefálica, nódulos).' },
+    'B-4': { code: 'B-4', name: 'Gongsun', meridian: 'B', shuCat: 'Luo de Bazo · Apertura Chong Mai', ptElement: 'tierra', loc: 'Borde medial del pie, depresión distal a la base del 1.er metatarsiano.', accion: 'Armoniza Estómago/Intestinos (reflujo, náuseas, distensión) y regula Chong Mai y ciclo menstrual.' },
+    'C-5': { code: 'C-5', name: 'Tongli', meridian: 'C', shuCat: 'Luo de Corazón', ptElement: 'fuego', loc: 'Cara anteromedial del antebrazo, 1 cun proximal a C-7.', accion: 'Tonifica Qi de Corazón, regula palpitaciones, calma ansiedad y beneficia lengua y habla.' },
+    'ID-7': { code: 'ID-7', name: 'Zhizheng', meridian: 'ID', shuCat: 'Luo de Intestino Delgado', ptElement: 'fuego', loc: 'Borde posterocubital del antebrazo, 5 cun sobre la muñeca.', accion: 'Relaja cuello y hombro y estabiliza ansiedad/temor por su conexión Luo con Corazón.' },
+    'V-58': { code: 'V-58', name: 'Feiyang', meridian: 'V', shuCat: 'Luo de Vejiga', ptElement: 'agua', loc: 'Pantorrilla posterolateral, 7 cun sobre V-60.', accion: 'Desbloquea ciática posterior/lateral, alivia calambres gemelares y despeja cefalea y congestión.' },
+    'R-4': { code: 'R-4', name: 'Dazhong', meridian: 'R', shuCat: 'Luo de Riñón', ptElement: 'agua', loc: '0.5 cun posteroinferior a R-3, delante de la inserción del tendón de Aquiles.', accion: 'Refuerza la zona lumbar, trata talalgia, miedo/inseguridad y disnea por deficiencia renal.' },
+    'Pc-6': { code: 'Pc-6', name: 'Neiguan', meridian: 'Pc', shuCat: 'Luo de Pericardio · Apertura Yin Wei · Comando Tórax/Epigastrio', ptElement: 'fuego', loc: '2 cun sobre el pliegue ventral de la muñeca entre ambos tendones palmares.', accion: 'Abre el pecho, calma ansiedad/insomnio, controla náuseas/reflujo/hipo y libera túnel carpiano.' },
+    'SJ-5': { code: 'SJ-5', name: 'Waiguan', meridian: 'SJ', shuCat: 'Luo de San Jiao · Apertura Yang Wei Mai', ptElement: 'fuego', loc: '2 cun sobre el pliegue dorsal de la muñeca entre radio y cúbito.', accion: 'Desbloquea Shaoyang en migraña temporal, tinnitus, tortícolis y dolor de hombro/brazo.' },
+    'VB-37': { code: 'VB-37', name: 'Guangming', meridian: 'VB', shuCat: 'Luo de Vesícula Biliar · Maestro Ocular', ptElement: 'madera', loc: 'Cara lateral de la pierna, 5 cun sobre el maléolo externo en el borde anterior del peroné.', accion: 'Ilumina los ojos (visión borrosa, migraña con aura) y despeja Calor-Humedad hepatobiliar.' },
+    'H-5': { code: 'H-5', name: 'Ligou', meridian: 'H', shuCat: 'Luo de Hígado', ptElement: 'madera', loc: 'Cara anteromedial de la tibia, 5 cun por encima del maléolo medial.', accion: 'Específico para nudo en garganta (Mei He Qi), dismenorrea, afecciones urogenitales y estrés.' },
+
+    // YUAN DE CANALES YANG (los Yuan Yin ya están en SHU_POINTS_DB: P-9, B-3, C-7, R-3, Pc-7, H-3)
+    'IG-4': { code: 'IG-4', name: 'Hegu', meridian: 'IG', shuCat: 'Yuan de IG · Comando Cara y Boca', ptElement: 'metal', loc: 'Dorso de la mano, entre el 1.er y 2.º metacarpiano.', accion: 'Gran analgésico general, comanda cara/boca/ATM/cefaleas, libera el Exterior y junto a H-3 mueve el Qi.' },
+    'E-42': { code: 'E-42', name: 'Chongyang', meridian: 'E', shuCat: 'Yuan de Estómago', ptElement: 'tierra', loc: 'Cima del dorso del pie, entre 2.º y 3.er metatarsiano y cuneiforme.', accion: 'Armoniza Estómago, despeja Calor Yangming facial y alivia dolor dorsal del pie.' },
+    'ID-4': { code: 'ID-4', name: 'Wangu', meridian: 'ID', shuCat: 'Yuan de Intestino Delgado', ptElement: 'fuego', loc: 'Borde cubital de la mano, entre base del 5.º metacarpiano y hueso ganchoso.', accion: 'Alivia dolor cubital de muñeca/dedos, rigidez cervical y despeja Calor-Humedad hepatobiliar.' },
+    'V-64': { code: 'V-64', name: 'Jinggu', meridian: 'V', shuCat: 'Yuan de Vejiga', ptElement: 'agua', loc: 'Borde lateral del pie, bajo la tuberosidad del 5.º metatarsiano.', accion: 'Despeja viento-calor cefálico, rigidez de nuca, lumbalgia y calma el espíritu.' },
+    'SJ-4': { code: 'SJ-4', name: 'Yangchi', meridian: 'SJ', shuCat: 'Yuan de San Jiao', ptElement: 'fuego', loc: 'Pliegue dorsal de la muñeca, depresión cubital al extensor común de los dedos.', accion: 'Relaja la muñeca, regula el Yuan Qi a través de San Jiao y alivia sequedad bucal.' },
+    'VB-40': { code: 'VB-40', name: 'Qiuxu', meridian: 'VB', shuCat: 'Yuan de Vesícula Biliar', ptElement: 'madera', loc: 'Depresión anterior e inferior al maléolo lateral.', accion: 'Moviliza Qi de VB e Hígado (suspiros, dolor costal) y es punto clave en esguince lateral de tobillo.' },
+
+    // MU (Alarma Anterior)
+    'P-1': { code: 'P-1', name: 'Zhongfu', meridian: 'P', shuCat: 'Mu de Pulmón', ptElement: 'metal', loc: 'Región infraclavicular lateral, 1.er espacio intercostal a 6 cun de la línea media.', accion: 'Despeja y hace descender el Qi de Pulmón, alivia tos, disnea, asma y opresión torácica.' },
+    'E-25': { code: 'E-25', name: 'Tianshu', meridian: 'E', shuCat: 'Mu de Intestino Grueso', ptElement: 'tierra', loc: 'Abdomen medio, 2 cun lateral al centro del ombligo.', accion: 'Regula tránsito intestinal (estreñimiento y diarrea), distensión, gases y colon irritable.' },
+    'Ren-12': { code: 'Ren-12', name: 'Zhongwan', meridian: 'Ren', shuCat: 'Mu de Estómago · Maestro de los Fu', ptElement: 'tierra', loc: 'Línea media epigástrica, 4 cun sobre el ombligo.', accion: 'Eje central digestivo: gastritis, reflujo, distensión, náuseas y transformación de Humedad-Flema.' },
+    'H-13': { code: 'H-13', name: 'Zhangmen', meridian: 'H', shuCat: 'Mu de Bazo · Maestro de los Zang', ptElement: 'tierra', loc: 'Flanco abdominal, justo bajo el extremo libre de la 11.ª costilla.', accion: 'Armoniza Hígado-Bazo: distensión abdominal, gases/borborigmos y colon irritable por estrés.' },
+    'Ren-14': { code: 'Ren-14', name: 'Juque', meridian: 'Ren', shuCat: 'Mu de Corazón', ptElement: 'fuego', loc: 'Línea media epigástrica alta, 6 cun sobre el ombligo.', accion: 'Calma ansiedad/palpitaciones de origen emocional y desciende el Qi rebelde de Estómago.' },
+    'Ren-4': { code: 'Ren-4', name: 'Guanyuan', meridian: 'Ren', shuCat: 'Mu de Intestino Delgado · Cruce 3 Yin', ptElement: 'fuego', loc: 'Línea media infraumbilical, 3 cun bajo el ombligo.', accion: 'Tonifica profundamente Yuan Qi, Riñón (Yin/Yang) y Sangre: agotamiento, frío interno y ginecología.' },
+    'Ren-3': { code: 'Ren-3', name: 'Zhongji', meridian: 'Ren', shuCat: 'Mu de Vejiga · Cruce 3 Yin', ptElement: 'agua', loc: 'Línea media infraumbilical, 4 cun bajo el ombligo.', accion: 'Regula Vejiga y Útero: cistitis, incontinencia, nocturia, leucorrea y dismenorrea.' },
+    'VB-25': { code: 'VB-25', name: 'Jingmen', meridian: 'VB', shuCat: 'Mu de Riñón', ptElement: 'agua', loc: 'Flanco posterolateral, bajo el extremo libre de la 12.ª costilla.', accion: 'Tonifica Riñón, regula vías del agua, alivia dolor lumbar lateral y diarrea fría.' },
+    'Ren-17': { code: 'Ren-17', name: 'Danzhong', meridian: 'Ren', shuCat: 'Mu de Pericardio · Maestro del Qi', ptElement: 'fuego', loc: 'Centro esternal, 4.º espacio intercostal (línea intermamilar).', accion: 'Desbloquea el Qi torácico: angustia, opresión en el pecho, suspiros, ansiedad y disnea.' },
+    'Ren-5': { code: 'Ren-5', name: 'Shimen', meridian: 'Ren', shuCat: 'Mu de San Jiao', ptElement: 'fuego', loc: 'Línea media infraumbilical, 2 cun bajo el ombligo.', accion: 'Activa el Yuan Qi y la transformación de líquidos en el Jiao Inferior.' },
+    'VB-24': { code: 'VB-24', name: 'Riyue', meridian: 'VB', shuCat: 'Mu de Vesícula Biliar', ptElement: 'madera', loc: 'Hipocondrio anterior, 7.º espacio intercostal sobre la línea mamilar.', accion: 'Drena Calor-Humedad de Hígado y VB, alivia dolor hipocondrial, boca amarga y náuseas.' },
+    'H-14': { code: 'H-14', name: 'Qimen', meridian: 'H', shuCat: 'Mu de Hígado', ptElement: 'madera', loc: 'Tórax inferior, 6.º espacio intercostal sobre la línea mamilar.', accion: 'Desbloquea Qi de Hígado invadiendo Estómago (reflujo, eructos, opresión costal y suspiros).' },
+
+    // SHU DORSALES (Asentimiento)
+    'V-13': { code: 'V-13', name: 'Feishu', meridian: 'V', shuCat: 'Shu Dorsal de Pulmón (T3)', ptElement: 'metal', loc: 'Espalda alta, 1.5 cun lateral al borde inferior de T3.', accion: 'Tonifica Qi y Yin de Pulmón, refuerza defensas (rinitis, asma, tos crónica) y alivia pena.' },
+    'V-14': { code: 'V-14', name: 'Jueyinshu', meridian: 'V', shuCat: 'Shu Dorsal de Pericardio (T4)', ptElement: 'fuego', loc: 'Espalda alta, 1.5 cun lateral al borde inferior de T4.', accion: 'Desahoga opresión torácica emocional, regula palpitaciones y calma ansiedad.' },
+    'V-15': { code: 'V-15', name: 'Xinshu', meridian: 'V', shuCat: 'Shu Dorsal de Corazón (T5)', ptElement: 'fuego', loc: 'Región interescapular, 1.5 cun lateral al borde inferior de T5.', accion: 'Nutre Corazón, calma el Shen, mejora sueño/memoria y alivia dorsalgia interescapular.' },
+    'V-17': { code: 'V-17', name: 'Geshu', meridian: 'V', shuCat: 'Maestro de la Sangre y Diafragma (T7)', ptElement: 'fuego', loc: '1.5 cun lateral al borde inferior de T7.', accion: 'Nutre y aviva la Sangre y relaja el diafragma (hipo, reflujo, suspiros).' },
+    'V-18': { code: 'V-18', name: 'Ganshu', meridian: 'V', shuCat: 'Shu Dorsal de Hígado (T9)', ptElement: 'madera', loc: 'Región dorsal media, 1.5 cun lateral al borde inferior de T9.', accion: 'Moviliza Qi de Hígado, nutre Sangre hepática, beneficia ojos/tendones y contracturas dorsales.' },
+    'V-19': { code: 'V-19', name: 'Danshu', meridian: 'V', shuCat: 'Shu Dorsal de Vesícula Biliar (T10)', ptElement: 'madera', loc: '1.5 cun lateral al borde inferior de T10.', accion: 'Despeja Calor-Humedad hepatobiliar (boca amarga) y armoniza Shaoyang.' },
+    'V-20': { code: 'V-20', name: 'Pishu', meridian: 'V', shuCat: 'Shu Dorsal de Bazo (T11)', ptElement: 'tierra', loc: 'Región dorsolumbar, 1.5 cun lateral al borde inferior de T11.', accion: 'Tonifica Qi y Yang de Bazo, mejora digestión/energía, transforma Humedad y genera Sangre.' },
+    'V-21': { code: 'V-21', name: 'Weishu', meridian: 'V', shuCat: 'Shu Dorsal de Estómago (T12)', ptElement: 'tierra', loc: 'Unión toracolumbar, 1.5 cun lateral al borde inferior de T12.', accion: 'Armoniza Estómago, desciende el Qi rebelde (gastritis, reflujo, pesadez) y alivia dorsolumbalgia.' },
+    'V-22': { code: 'V-22', name: 'Sanjiaoshu', meridian: 'V', shuCat: 'Shu Dorsal de San Jiao (L1)', ptElement: 'fuego', loc: 'Región lumbar alta, 1.5 cun lateral al borde inferior de L1.', accion: 'Regula los tres calentadores, el metabolismo del agua (edema, distensión) y zona lumbar.' },
+    'V-23': { code: 'V-23', name: 'Shenshu', meridian: 'V', shuCat: 'Shu Dorsal de Riñón (L2)', ptElement: 'agua', loc: 'Región lumbar, 1.5 cun lateral al borde inferior de L2.', accion: 'Tonifica Yin, Yang y Jing de Riñón; pilar en lumbalgia crónica, agotamiento, tinnitus y nocturia.' },
+    'V-25': { code: 'V-25', name: 'Dachangshu', meridian: 'V', shuCat: 'Shu Dorsal de Int. Grueso (L4)', ptElement: 'metal', loc: 'Región lumbar baja (cresta ilíaca), 1.5 cun lateral a L4.', accion: 'Punto local clave en lumbalgia baja, discopatía L4–L5, ciática y tránsito intestinal.' },
+    'V-27': { code: 'V-27', name: 'Xiaochangshu', meridian: 'V', shuCat: 'Shu Dorsal de Int. Delgado (S1)', ptElement: 'fuego', loc: 'Región sacra, 1.5 cun lateral a nivel del 1.er agujero sacro.', accion: 'Trata sacroileítis, dolor lumbosacro, leucorrea y alteraciones urinarias.' },
+    'V-28': { code: 'V-28', name: 'Pangguangshu', meridian: 'V', shuCat: 'Shu Dorsal de Vejiga (S2)', ptElement: 'agua', loc: 'Región sacra, 1.5 cun lateral a nivel del 2.º agujero sacro.', accion: 'Regula micción (cistitis, incontinencia, nocturia), Calor-Humedad inferior y dolor sacro.' },
+
+    // LUO EXTRAORDINARIOS Y XI DE VASOS MARAVILLOSOS + APOYO CLÍNICO
+    'Ren-15': { code: 'Ren-15', name: 'Jiuwei', meridian: 'Ren', shuCat: 'Luo de Ren Mai', ptElement: 'extra', loc: 'Línea media, 1 cun bajo la unión xifoesternal.', accion: 'Abre el pecho, serena profundamente el Shen y nutre los órganos Yin.' },
+    'Du-1': { code: 'Du-1', name: 'Changqiang', meridian: 'Du', shuCat: 'Luo de Du Mai', ptElement: 'extra', loc: 'Punto medio entre la punta del cóccix y el ano.', accion: 'Comunica Du y Ren Mai, trata coccigodinia, hemorroides y regula la base de la columna.' },
+    'B-21': { code: 'B-21', name: 'Dabao', meridian: 'B', shuCat: 'Gran Luo del Bazo', ptElement: 'tierra', loc: 'Línea axilar media, 6.º espacio intercostal.', accion: 'Gobierna todos los Luo sanguíneos: alivia dolor muscular generalizado (fibromialgia).' },
+    'E-18': { code: 'E-18', name: 'Rugen', meridian: 'E', shuCat: 'Salida del Gran Luo de Estómago (Xuli)', ptElement: 'tierra', loc: '5.º espacio intercostal sobre la línea mamilar.', accion: 'Descongestiona tórax y diafragma, regula Zong Qi y alivia opresión costal.' },
+    'R-9': { code: 'R-9', name: 'Zhubin', meridian: 'R', shuCat: 'Xi de Yin Wei Mai', ptElement: 'agua', loc: 'Cara medial de la pierna, 5 cun sobre R-3.', accion: 'Despeja Flema del Corazón, calma fuerte ansiedad/angustia emocional.' },
+    'VB-35': { code: 'VB-35', name: 'Yangjiao', meridian: 'VB', shuCat: 'Xi de Yang Wei Mai', ptElement: 'madera', loc: 'Cara lateral de la pierna, 7 cun sobre el maléolo externo tras el peroné.', accion: 'Alivia dolor agudo en el canal Shaoyang (ciática lateral) y opresión hipocondrial.' },
+    'R-8': { code: 'R-8', name: 'Jiaoxin', meridian: 'R', shuCat: 'Xi de Yin Qiao Mai', ptElement: 'agua', loc: '2 cun sobre R-3, 0.5 cun anterior a R-7 tras el borde tibial.', accion: 'Regula sangrados uterinos funcionales, menstruación irregular y dolor pélvico.' },
+    'V-59': { code: 'V-59', name: 'Fuyang', meridian: 'V', shuCat: 'Xi de Yang Qiao Mai', ptElement: 'agua', loc: 'Pierna posterolateral, 3 cun directamente sobre V-60.', accion: 'Activa Yang Qiao Mai en lumbociática unilateral, pesadez de piernas y tobillo externo.' },
     'B-6': { code: 'B-6', name: 'Sanyinjiao', meridian: 'B', shuCat: 'Cruce de los 3 Yin de Pierna', ptElement: 'tierra', loc: '3 cun sobre la punta del maléolo medial.', accion: 'Fortalece Bazo, nutre Sangre/Yin de Hígado y Riñón, regula ginecología y calma el Shen.' },
     'B-10': { code: 'B-10', name: 'Xuehai', meridian: 'B', shuCat: 'Mar de la Sangre', ptElement: 'tierra', loc: '2 cun sobre el borde superomedial de la rótula.', accion: 'Nutre, aviva y refresca la Sangre (ginecología, piel y rodilla).' },
-    'E-40': { code: 'E-40', name: 'Fenglong', meridian: 'E', shuCat: 'Luo de Estómago · Maestro Flema', ptElement: 'tierra', loc: '8 cun bajo la rodilla, 2 traveses lateral a la tibia.', accion: 'Transforma Flema física y sutil en vías respiratorias, cabeza y digestión.' },
     'R-6': { code: 'R-6', name: 'Zhaohai', meridian: 'R', shuCat: 'Apertura Yin Qiao Mai', ptElement: 'agua', loc: '1 cun bajo el maléolo medial.', accion: 'Nutre el Yin renal, humedece garganta y regula el sueño.' },
     'VB-20': { code: 'VB-20', name: 'Fengchi', meridian: 'VB', shuCat: 'Punto Local Occipital', ptElement: 'madera', loc: 'Base occipital entre ECOM y trapecio.', accion: 'Elimina Viento, subyuga Yang de Hígado y trata cefalea, vértigo y cervicalgia.' },
-    'V-23': { code: 'V-23', name: 'Shenshu', meridian: 'V', shuCat: 'Shu Dorsal de Riñón (L2)', ptElement: 'agua', loc: '1.5 cun lateral a L2.', accion: 'Tonifica Riñón y trata lumbalgia crónica y agotamiento.' },
-    'Ren-4': { code: 'Ren-4', name: 'Guanyuan', meridian: 'Ren', shuCat: 'Mu de ID · Tonificador Yuan Qi', ptElement: 'extra', loc: '3 cun bajo el ombligo.', accion: 'Tonifica profundamente Riñón, Yuan Qi y Útero.' },
     'Ren-6': { code: 'Ren-6', name: 'Qihai', meridian: 'Ren', shuCat: 'Mar del Qi', ptElement: 'extra', loc: '1.5 cun bajo el ombligo.', accion: 'Tonifica y moviliza el Qi original.' },
-    'Ren-12': { code: 'Ren-12', name: 'Zhongwan', meridian: 'Ren', shuCat: 'Mu de Estómago · Maestro Fu', ptElement: 'tierra', loc: '4 cun sobre el ombligo.', accion: 'Armoniza Estómago y Bazo en gastritis, reflujo y distensión.' },
-    'Ren-17': { code: 'Ren-17', name: 'Danzhong', meridian: 'Ren', shuCat: 'Mu de Pericardio · Maestro Qi', ptElement: 'fuego', loc: 'Centro esternal, 4.º espacio intercostal.', accion: 'Desbloquea opresión emocional y respiratoria del tórax.' },
     'Du-4': { code: 'Du-4', name: 'Mingmen', meridian: 'Du', shuCat: 'Puerta de la Vida (L2)', ptElement: 'fuego', loc: 'Bajo la apófisis espinosa de L2.', accion: 'Calienta el Yang de Riñón y fortalece la columna lumbar.' },
     'Du-20': { code: 'Du-20', name: 'Baihui', meridian: 'Du', shuCat: 'Cima del Yang', ptElement: 'extra', loc: 'Vértice craneal.', accion: 'Calma el Shen, eleva el Qi y despeja la mente.' }
   };
@@ -949,8 +1045,8 @@ window.TreatmentModule = (function () {
       selectedCountBadge: document.getElementById('treatSelectedCountBadge'),
       btnClearPoints: document.getElementById('btnClearTreatPoints'),
       selectedPointsList: document.getElementById('treatSelectedPointsList'),
-      shuYinTableBody: document.getElementById('treatShuYinBody'),
-      shuYangTableBody: document.getElementById('treatShuYangBody'),
+      commandTableBody: document.getElementById('treatCommandTableBody'),
+      extraCommandContainer: document.getElementById('treatExtraCommandContainer'),
       techniquesContainer: document.getElementById('treatTechniquesChips'),
       notesTextarea: document.getElementById('treatNotasPlan'),
       btnSendToSession: document.getElementById('btnSendTreatToSession'),
@@ -969,7 +1065,7 @@ window.TreatmentModule = (function () {
     function init() {
       if (!els.markersLayer) return;
       renderProtocolOptions();
-      renderShuAntiguosTables();
+      renderCommandTable();
       renderTechniquesChips();
       bindUIEvents();
       renderAll();
@@ -993,48 +1089,52 @@ window.TreatmentModule = (function () {
       els.protocolSelect.innerHTML = html;
     }
 
-    function renderShuAntiguosTables() {
-      const renderRows = (rows, stagesColors) =>
-        rows
-          .map((r) => {
-            const cell = (code, elKey) => {
-              const pt = SHU_POINTS_DB[code];
-              const isTon = r.tonif === code;
-              const isSed = r.sed === code;
-              const badge = isTon
-                ? '<span class="wuxing-mod-tag tonif" title="Punto Madre (Tonificación)">▲Ton</span>'
-                : isSed
-                  ? '<span class="wuxing-mod-tag sed" title="Punto Hijo (Sedación)">▼Sed</span>'
-                  : '';
-              const cMeta = FIVE_ELEMENT_COLORS[elKey];
-              return `
-                <td style="background:${cMeta.cellBg};">
-                  <button type="button" class="cmd-pt-btn shu-cell-btn" data-pt="${escapeHtml(code)}" title="${escapeHtml(pt?.name || '')} (${escapeHtml(pt?.shuCat || '')}) — ${escapeHtml(pt?.accion || '')}">
-                    <span>${escapeHtml(code)}</span>${badge}
-                  </button>
-                </td>`;
-            };
-            return `
-              <tr>
-                <th class="cmd-row-head">
-                  <button type="button" class="mer-jump-btn" data-jump-mer="${escapeHtml(r.mer)}" title="Ver recorrido del canal ${escapeHtml(r.nombre)} en la figura">
-                    <strong>${escapeHtml(r.mer)}</strong> <small>${escapeHtml(r.nombre)}</small>
-                  </button>
-                </th>
-                ${cell(r.pozo, stagesColors[0])}
-                ${cell(r.manantial, stagesColors[1])}
-                ${cell(r.arroyo, stagesColors[2])}
-                ${cell(r.rio, stagesColors[3])}
-                ${cell(r.mar, stagesColors[4])}
-              </tr>`;
-          })
-          .join('');
+    function renderCommandTable() {
+      if (!els.commandTableBody) return;
+      const rowsMeta = [
+        { key: 'xi', label: 'XI (Urgencia / Agudo)' },
+        { key: 'luo', label: 'LUO (Enlace / Cupla)' },
+        { key: 'yuan', label: 'YUAN (Fuente)' },
+        { key: 'mu', label: 'MU (Alarma Anterior)' },
+        { key: 'shu', label: 'SHU (Asentimiento Dorsal)' },
+        { key: 'hora', label: 'HORARIO MÁXIMO', isStatic: true }
+      ];
 
-      if (els.shuYinTableBody) {
-        els.shuYinTableBody.innerHTML = renderRows(SHU_ANTIGUOS_MATRIX.yin, ['madera', 'fuego', 'tierra', 'metal', 'agua']);
-      }
-      if (els.shuYangTableBody) {
-        els.shuYangTableBody.innerHTML = renderRows(SHU_ANTIGUOS_MATRIX.yang, ['metal', 'agua', 'madera', 'fuego', 'tierra']);
+      let html = '';
+      rowsMeta.forEach((rm) => {
+        html += '<tr>';
+        html += `<th class="cmd-row-head">${escapeHtml(rm.label)}</th>`;
+        COMMAND_TABLE.forEach((col) => {
+          const val = col[rm.key];
+          if (rm.isStatic) {
+            html += `<td class="cmd-hour-cell">${escapeHtml(val)}</td>`;
+          } else {
+            const pInfo = getPointInfo(val);
+            html += `<td class="cmd-el-${col.element}"><button type="button" class="cmd-pt-btn" data-pt="${escapeHtml(val)}" title="${escapeHtml(pInfo?.name || '')} (${escapeHtml(pInfo?.shuCat || '')}) — ${escapeHtml(pInfo?.accion || '')}">${escapeHtml(val)}</button></td>`;
+          }
+        });
+        html += '</tr>';
+      });
+      els.commandTableBody.innerHTML = html;
+
+      if (els.extraCommandContainer) {
+        const makeGroup = (title, items) => `
+          <div class="cmd-extra-group">
+            <span class="cmd-extra-title">${escapeHtml(title)}:</span>
+            ${items
+              .map((it) => {
+                const pInfo = getPointInfo(it.code);
+                return `
+                  <button type="button" class="cmd-pt-btn cmd-extra-btn" data-pt="${escapeHtml(it.code)}" title="${escapeHtml(pInfo?.name || '')} — ${escapeHtml(pInfo?.accion || '')}">
+                    <strong>${escapeHtml(it.code)}</strong> <small>${escapeHtml(it.label)}</small>
+                  </button>`;
+              })
+              .join('')}
+          </div>
+        `;
+        els.extraCommandContainer.innerHTML =
+          makeGroup('Luo Extraordinarios', EXTRA_COMMAND_POINTS.luoExtra) +
+          makeGroup('Xi Vasos Maravillosos', EXTRA_COMMAND_POINTS.xiExtra);
       }
     }
 
@@ -1326,7 +1426,7 @@ window.TreatmentModule = (function () {
             els.pointSearchDropdown.hidden = true;
             return;
           }
-          const matches = Object.values(SHU_POINTS_DB)
+          const matches = Object.values({ ...EXTRA_REFERENCE_POINTS, ...SHU_POINTS_DB })
             .filter(
               (p) =>
                 p.code.toLowerCase().includes(q) ||
@@ -1353,7 +1453,7 @@ window.TreatmentModule = (function () {
             .join('');
 
           const normExact = normalizePointCode(els.pointSearchInput.value.trim());
-          if ((!normExact || !SHU_POINTS_DB[normExact]) && els.pointSearchInput.value.trim().length >= 2) {
+          if (!normExact && els.pointSearchInput.value.trim().length >= 2) {
             const rawCustom = normExact || els.pointSearchInput.value.trim();
             html += `
               <button type="button" class="pt-search-option" data-pick-custom="${escapeHtml(rawCustom)}">
@@ -1635,7 +1735,7 @@ window.TreatmentModule = (function () {
         els.selectedPointsList.innerHTML = `
           <div class="treat-empty-points">
             <strong>Seleccione un protocolo o punto Shu Antiguo.</strong>
-            <span>Haga clic sobre cualquiera de los <strong>5 Puntos Shu Antiguos</strong> a lo largo de los canales en la figura (puede usar <strong>🔍 Brazos y Manos</strong> o <strong>🔍 Piernas y Pies</strong> para ampliar), elija una <strong>patología</strong> arriba o use la <strong>Matriz de los 5 Elementos</strong> abajo.</span>
+            <span>Haga clic sobre cualquiera de los <strong>5 Puntos Shu Antiguos</strong> a lo largo de los canales en la figura (puede usar <strong>🔍 Brazos y Manos</strong> o <strong>🔍 Piernas y Pies</strong> para ampliar), elija una <strong>patología</strong> arriba o use la <strong>Tabla de Puntos Comando</strong> abajo.</span>
           </div>`;
         return;
       }
@@ -1665,7 +1765,7 @@ window.TreatmentModule = (function () {
                   <strong class="treat-pt-name">${escapeHtml(pt.name)}</strong>
                   <span class="treat-pt-role">${escapeHtml(pt.shuCat)} · Elem. ${escapeHtml(elColor.label)}</span>
                   ${modPill}
-                  ${!isOnMap ? '<span class="pt-offmap-note">(Complementario fuera de Shu Antiguos)</span>' : ''}
+                  
                 </div>
                 <button type="button" class="treat-pt-remove no-print" data-remove-pt="${escapeHtml(code)}" title="Quitar punto">✕</button>
               </div>
@@ -1846,6 +1946,8 @@ window.TreatmentModule = (function () {
     SHU_POINTS_DB,
     MERIDIANS_INFO,
     SHU_ANTIGUOS_MATRIX,
+    COMMAND_TABLE,
+    EXTRA_COMMAND_POINTS,
     PATHOLOGY_PROTOCOLS,
     resolveCalloutLayout,
     normalizePointCode,
