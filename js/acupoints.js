@@ -916,6 +916,16 @@ window.TreatmentModule = (function () {
 
     let activeChannelFilter = 'all';
     let zoomRegion = 'full'; // 'full' | 'hands' | 'feet'
+    let zoomScale = 1;
+    let panX = 0;
+    let panY = 0;
+    let activePointerId = null;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let originPanX = 0;
+    let originPanY = 0;
+    let hasDragged = false;
+    let suppressClickUntil = 0;
     let hoveredCode = null;
     let focusedCode = null;
 
@@ -928,6 +938,9 @@ window.TreatmentModule = (function () {
       filterBar: document.getElementById('treatMapFilterBar'),
       zoomBtnsWrap: document.getElementById('treatZoomBtns'),
       figureFrame: document.getElementById('treatFigureFrame'),
+      zoomStage: document.getElementById('treatZoomStage'),
+      zoomPanPill: document.getElementById('treatZoomPanPill'),
+      btnResetZoomPan: document.getElementById('btnResetZoomPan'),
       channelDetailStrip: document.getElementById('treatChannelDetailStrip'),
       svgPathsContainer: document.getElementById('treatMeridianSvg'),
       markersLayer: document.getElementById('treatAcupointsLayer'),
@@ -1032,18 +1045,68 @@ window.TreatmentModule = (function () {
       ).join('');
     }
 
+    function getPanLimits() {
+      if (!els.figureFrame || zoomScale <= 1) return { maxX: 0, maxY: 0, w: 600, h: 450 };
+      const rect = els.figureFrame.getBoundingClientRect();
+      const w = rect.width || 600;
+      const h = rect.height || 450;
+      const maxX = ((zoomScale - 1) * w) / 2 + 44;
+      const maxY = ((zoomScale - 1) * h) / 2 + 34;
+      return { maxX, maxY, w, h };
+    }
+
+    function applyPanZoomTransform() {
+      if (!els.zoomStage) return;
+      if (zoomRegion === 'full') {
+        zoomScale = 1;
+        panX = 0;
+        panY = 0;
+      } else {
+        const { maxX, maxY } = getPanLimits();
+        panX = Math.max(-maxX, Math.min(maxX, panX));
+        panY = Math.max(-maxY, Math.min(maxY, panY));
+      }
+      els.zoomStage.style.setProperty('--zoom-scale', String(zoomScale));
+      els.zoomStage.style.setProperty('--pan-x', `${panX.toFixed(1)}px`);
+      els.zoomStage.style.setProperty('--pan-y', `${panY.toFixed(1)}px`);
+    }
+
+    function resetZoomPanForRegion(regionKey) {
+      if (regionKey === 'hands') {
+        zoomScale = 1.82;
+        const { maxY, h } = getPanLimits();
+        panX = 0;
+        panY = Math.max(-maxY, Math.min(maxY, h * 0.04));
+      } else if (regionKey === 'feet') {
+        zoomScale = 1.92;
+        const { maxY, h } = getPanLimits();
+        panX = 0;
+        panY = Math.max(-maxY, Math.min(maxY, -h * 0.62));
+      } else {
+        zoomScale = 1;
+        panX = 0;
+        panY = 0;
+      }
+      applyPanZoomTransform();
+    }
+
     function setZoomRegion(regionKey) {
       zoomRegion = regionKey;
+      const isZoomed = regionKey === 'hands' || regionKey === 'feet';
       if (els.figureFrame) {
-        els.figureFrame.classList.remove('zoom-hands', 'zoom-feet');
-        if (regionKey === 'hands') els.figureFrame.classList.add('zoom-hands');
-        if (regionKey === 'feet') els.figureFrame.classList.add('zoom-feet');
+        els.figureFrame.classList.remove('zoom-hands', 'zoom-feet', 'is-zoomed', 'is-dragging');
+        if (regionKey === 'hands') els.figureFrame.classList.add('zoom-hands', 'is-zoomed');
+        if (regionKey === 'feet') els.figureFrame.classList.add('zoom-feet', 'is-zoomed');
+      }
+      if (els.zoomPanPill) {
+        els.zoomPanPill.hidden = !isZoomed;
       }
       if (els.zoomBtnsWrap) {
         els.zoomBtnsWrap.querySelectorAll('[data-zoom-region]').forEach((b) => {
           b.classList.toggle('active', b.dataset.zoomRegion === regionKey);
         });
       }
+      resetZoomPanForRegion(regionKey);
       renderMeridianPathsAndMarkers();
     }
 
@@ -1123,6 +1186,76 @@ window.TreatmentModule = (function () {
         if (!btn) return;
         setZoomRegion(btn.dataset.zoomRegion);
       });
+
+      els.btnResetZoomPan?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetZoomPanForRegion(zoomRegion);
+      });
+
+      // Arrastre táctil / mouse EXCLUSIVAMENTE cuando está activo el zoom de Brazos/Manos o Piernas/Pies
+      if (els.figureFrame) {
+        els.figureFrame.addEventListener(
+          'click',
+          (e) => {
+            if (Date.now() < suppressClickUntil) {
+              e.preventDefault();
+              e.stopPropagation();
+              suppressClickUntil = 0;
+            }
+          },
+          true
+        );
+
+        els.figureFrame.addEventListener('pointerdown', (e) => {
+          if (zoomRegion !== 'hands' && zoomRegion !== 'feet') return;
+          if (e.button !== undefined && e.button !== 0) return;
+          if (e.target.closest('#treatZoomPanPill')) return;
+
+          activePointerId = e.pointerId;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          originPanX = panX;
+          originPanY = panY;
+          hasDragged = false;
+        });
+
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            if (activePointerId === null || e.pointerId !== activePointerId) return;
+            if (zoomRegion !== 'hands' && zoomRegion !== 'feet') {
+              activePointerId = null;
+              return;
+            }
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+            if (!hasDragged && Math.hypot(dx, dy) > 6) {
+              hasDragged = true;
+              els.figureFrame?.classList.add('is-dragging');
+            }
+            if (hasDragged) {
+              e.preventDefault();
+              panX = originPanX + dx;
+              panY = originPanY + dy;
+              applyPanZoomTransform();
+            }
+          },
+          { passive: false }
+        );
+
+        const finishPan = (e) => {
+          if (activePointerId === null || e.pointerId !== activePointerId) return;
+          activePointerId = null;
+          els.figureFrame?.classList.remove('is-dragging');
+          if (hasDragged) {
+            suppressClickUntil = Date.now() + 340;
+            hasDragged = false;
+          }
+        };
+
+        window.addEventListener('pointerup', finishPan);
+        window.addEventListener('pointercancel', finishPan);
+      }
 
       els.markersLayer?.addEventListener('click', (e) => {
         const hit = e.target.closest('[data-pt-marker]');
