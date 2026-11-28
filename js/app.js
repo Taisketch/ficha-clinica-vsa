@@ -14,6 +14,7 @@
 
   let signaturePad = null;
   let bodyMap = null;
+  let treatmentCtrl = null;
 
   // Referencias DOM
   const form = document.getElementById('clinicalForm');
@@ -51,6 +52,7 @@
     initWristPulseMap();
     initPulseStopwatch();
     initEvaSlider();
+    initTreatmentModule();
     renderSessionRows(DEFAULT_SESSIONS_COUNT);
     bindActions();
 
@@ -59,6 +61,63 @@
     refreshSyndromeSuggestions();
     markClean();
   });
+
+  function initTreatmentModule() {
+    if (!window.TreatmentModule) return;
+    treatmentCtrl = TreatmentModule.createController({
+      onChange: (_data, reason) => {
+        markDirty();
+        if (reason === 'syndrome_loaded') {
+          showToast('✓ Puntos del síndrome cargados en la figura humana');
+        } else if (reason === 'copied_to_diag') {
+          showToast('✓ Plan de tratamiento copiado al Diagnóstico MTC');
+        }
+      },
+      onSendToSession: (summary) => {
+        if (!summary || !summary.hasContent) {
+          showToast('Seleccione primero un protocolo o puntos antes de pasar a Seguimiento');
+          return;
+        }
+        sendTreatmentToNextSession(summary);
+      }
+    });
+  }
+
+  function sendTreatmentToNextSession(summary) {
+    const rows = Array.from(sessionsTbody.querySelectorAll('.session-row'));
+    let targetRow = rows.find((tr) => {
+      const trat = tr.querySelector('.ses-tratamiento')?.value.trim();
+      const evo = tr.querySelector('.ses-evolucion')?.value.trim();
+      return !trat && !evo;
+    });
+    if (!targetRow) {
+      targetRow = rows.find((tr) => !tr.querySelector('.ses-tratamiento')?.value.trim());
+    }
+    if (!targetRow) {
+      const nextNum = rows.length + 1;
+      appendSingleSessionRow(nextNum, {});
+      const updated = sessionsTbody.querySelectorAll('.session-row');
+      targetRow = updated[updated.length - 1];
+    }
+
+    const sesNum = targetRow.querySelector('.session-num-badge')?.textContent || '';
+    const fechaEl = targetRow.querySelector('.ses-fecha');
+    const tratEl = targetRow.querySelector('.ses-tratamiento');
+
+    if (fechaEl && !fechaEl.value) {
+      const d = new Date();
+      fechaEl.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    if (tratEl) {
+      tratEl.value = summary.tratamientoTexto;
+    }
+
+    markDirty();
+    const tab6Btn = document.querySelector('.tab-btn[data-tab="tab-6"]');
+    tab6Btn?.click();
+    tratEl?.focus();
+    showToast(`✓ Fórmula pasada a la Sesión #${sesNum} en Seguimiento`);
+  }
 
   function setTodayIfEmpty() {
     const fechaIngreso = document.getElementById('fechaIngreso');
@@ -1079,6 +1138,7 @@
         descripcionDolor: document.getElementById('descripcionDolor').value.trim(),
         diagnosticoMtc: document.getElementById('diagnosticoMtc').value.trim()
       },
+      tratamiento: treatmentCtrl ? treatmentCtrl.getData() : null,
       seguimiento: collectSessionsData()
     };
   }
@@ -1199,6 +1259,10 @@
     window._updateEvaUI?.();
     document.getElementById('descripcionDolor').value = zd.descripcionDolor || '';
     document.getElementById('diagnosticoMtc').value = zd.diagnosticoMtc || '';
+
+    if (treatmentCtrl) {
+      treatmentCtrl.setData(rec?.tratamiento || null);
+    }
 
     const seg = Array.isArray(rec?.seguimiento) ? rec.seguimiento : [];
     renderSessionRows(DEFAULT_SESSIONS_COUNT, seg);
@@ -1560,6 +1624,7 @@
     if (!resultsContainer) return;
 
     const analysis = TcmSyndromeEngine.analyzeRecord(rec);
+    treatmentCtrl?.updateSyndromeSuggestions(analysis);
     signalsBadge.textContent = `${analysis.totalSignals} ${analysis.totalSignals === 1 ? 'hallazgo activo' : 'hallazgos activos'}`;
 
     if (analysis.totalSignals === 0) {

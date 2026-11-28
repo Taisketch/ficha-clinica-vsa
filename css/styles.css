@@ -2599,11 +2599,714 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
 }
 
 /* Imagen compuesta solo para impresión */
-.print-only-bodymap {
+.print-only-bodymap,
+.print-only-treatment {
   display: none;
+}
+
+.print-only-bodymap {
   width: 100%;
   max-width: 680px;
   margin: 0 auto;
+}
+
+/* ======================== TAB 5: TRATAMIENTO Y PROTOCOLOS ACUPUNTURALES ======================== */
+.treat-top-card {
+  background: linear-gradient(150deg, #ffffff 0%, #f5faf7 100%);
+  border: 1px solid var(--vsa-sage-200);
+}
+
+.treat-syndrome-sync {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0.65rem 0.9rem;
+  background: #ffffff;
+  border: 1px dashed var(--vsa-sage-300, #a7d7c0);
+  border-radius: var(--radius-md);
+  margin-bottom: 0.9rem;
+}
+
+.syn-sync-empty {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.syn-sync-label {
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--vsa-forest-900);
+}
+
+.syn-sync-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.syn-load-pts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--vsa-sage-100);
+  color: var(--vsa-forest-900);
+  border: 1px solid var(--vsa-sage-500);
+  border-radius: 999px;
+  padding: 0.32rem 0.78rem;
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.syn-load-pts-btn:hover {
+  background: var(--vsa-forest-800);
+  color: #ffffff;
+}
+
+.syn-load-pts-btn small {
+  opacity: 0.85;
+  font-weight: 500;
+}
+
+.treat-proto-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.treat-proto-btns {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.treat-proto-banner {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--vsa-forest-800);
+}
+
+.proto-banner-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.proto-cat-tag {
+  display: inline-block;
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vsa-sage-600);
+}
+
+.proto-banner-head h4 {
+  margin: 0.1rem 0 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--vsa-forest-900);
+}
+
+.proto-pts-pill {
+  background: var(--vsa-sage-100);
+  color: var(--vsa-forest-800);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.proto-banner-goal {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.proto-banner-exp {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+/* Estudio central: Figura Humana + Prescripción de Puntos */
+.treat-studio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(320px, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+  margin-bottom: 1.15rem;
+}
+
+.treat-figure-card,
+.treat-points-panel {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.treat-map-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+  margin-bottom: 0.75rem;
+}
+
+.map-filter-chip {
+  border: 1px solid var(--border-light);
+  background: #f8fafc;
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 0.26rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.map-filter-chip:hover {
+  border-color: var(--vsa-sage-500);
+  color: var(--vsa-forest-900);
+}
+
+.map-filter-chip.active {
+  background: var(--vsa-forest-800);
+  border-color: var(--vsa-forest-800);
+  color: #ffffff;
+}
+
+.treat-figure-frame {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid #e2ece7;
+  background: #ffffff;
+  user-select: none;
+}
+
+.treat-figure-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.treat-view-labels {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.treat-view-labels span {
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--vsa-forest-800);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  justify-self: center;
+  border: 1px solid #d7e6de;
+}
+
+.treat-acupoints-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.acupoint-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+}
+
+.acupoint-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pt-color, #15803d);
+  border: 1.8px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.acupoint-marker.unselected .acupoint-dot {
+  width: 7.5px;
+  height: 7.5px;
+  opacity: 0.68;
+}
+
+.acupoint-marker.unselected .acupoint-tag {
+  display: none;
+}
+
+.acupoint-marker.unselected:hover {
+  z-index: 45 !important;
+}
+
+.acupoint-marker.unselected:hover .acupoint-dot {
+  opacity: 1;
+  transform: scale(1.35);
+}
+
+.acupoint-marker.unselected:hover .acupoint-tag {
+  display: inline-block;
+}
+
+.acupoint-marker.selected .acupoint-dot {
+  width: 12px;
+  height: 12px;
+  background: var(--pt-color, #15803d);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.24), 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+
+.acupoint-marker.focused .acupoint-dot {
+  transform: scale(1.28);
+  box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.34), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.acupoint-tag {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 0.16rem 0.36rem;
+  border-radius: 5px;
+  background: var(--pt-color, #14533c);
+  color: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+.acupoint-marker.dir-right .acupoint-tag {
+  left: calc(100% + 4px);
+}
+
+.acupoint-marker.dir-left .acupoint-tag {
+  right: calc(100% + 4px);
+}
+
+.treat-figure-caption {
+  margin-top: 0.55rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Columna derecha: Buscador y Tarjetas explicativas de cada punto */
+.treat-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.treat-panel-header h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--vsa-forest-900);
+}
+
+.treat-panel-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.treat-search-wrap {
+  position: relative;
+  margin-bottom: 0.75rem;
+}
+
+.pt-search-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  max-height: 270px;
+  overflow-y: auto;
+  z-index: 60;
+}
+
+.pt-search-option {
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0.52rem 0.75rem;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+}
+
+.pt-search-option:hover {
+  background: #f0fdf4;
+}
+
+.pt-search-option.selected {
+  background: #ecfdf5;
+}
+
+.pt-search-option strong {
+  font-size: 0.81rem;
+  color: var(--vsa-forest-900);
+}
+
+.pt-search-role {
+  font-size: 0.71rem;
+  color: var(--vsa-sage-600);
+  margin-left: 0.35rem;
+  font-weight: 600;
+}
+
+.pt-search-option small {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.pt-search-empty {
+  padding: 0.65rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.treat-selected-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.treat-empty-points {
+  padding: 1.25rem 1rem;
+  border-radius: var(--radius-md);
+  background: #f8fbf9;
+  border: 1px dashed #cbd5e1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+}
+
+.treat-pt-card {
+  background: #fcfefd;
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--vsa-forest-800);
+  border-radius: var(--radius-sm);
+  padding: 0.62rem 0.75rem;
+  cursor: pointer;
+  transition: box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.treat-pt-card.focused {
+  background: #f3faf6;
+  box-shadow: 0 3px 10px rgba(20, 83, 60, 0.11);
+}
+
+.treat-pt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.28rem;
+}
+
+.treat-pt-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.treat-pt-num {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  min-width: 14px;
+}
+
+.treat-pt-code {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.treat-pt-name {
+  font-size: 0.83rem;
+  color: var(--vsa-forest-900);
+}
+
+.treat-pt-role {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.treat-pt-remove {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+}
+
+.treat-pt-remove:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.treat-pt-loc {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.2rem;
+  line-height: 1.38;
+}
+
+.treat-pt-action {
+  font-size: 0.78rem;
+  color: var(--text-primary);
+  line-height: 1.42;
+}
+
+/* Tabla Interactiva de Puntos Comando (5 Elementos) */
+.cmd-table-drawer {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.15rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.cmd-table-drawer summary {
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--vsa-forest-900);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.cmd-table-drawer summary::-webkit-details-marker {
+  display: none;
+}
+
+.cmd-drawer-hint {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--vsa-sage-600);
+}
+
+.cmd-table-scroll {
+  overflow-x: auto;
+  margin-top: 0.8rem;
+}
+
+.cmd-points-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.77rem;
+  text-align: center;
+  min-width: 760px;
+}
+
+.cmd-points-table th,
+.cmd-points-table td {
+  border: 1px solid #cbd5e1;
+  padding: 0.32rem 0.28rem;
+}
+
+.cmd-points-table thead th {
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 0.42rem 0.3rem;
+}
+
+.cmd-head-metal { background: #f1f5f9; color: #334155; }
+.cmd-head-tierra { background: #fef08a; color: #854d0e; }
+.cmd-head-fuego { background: #fca5a5; color: #7f1d1d; }
+.cmd-head-agua { background: #7dd3fc; color: #0c4a6e; }
+.cmd-head-fuego_min { background: #fda4af; color: #881337; }
+.cmd-head-madera { background: #86efac; color: #14532d; }
+
+.cmd-el-metal { background: #f8fafc; }
+.cmd-el-tierra { background: #fefce8; }
+.cmd-el-fuego { background: #fef2f2; }
+.cmd-el-agua { background: #f0f9ff; }
+.cmd-el-fuego_min { background: #fff1f2; }
+.cmd-el-madera { background: #f0fdf4; }
+
+.cmd-row-head {
+  text-align: left;
+  padding-left: 0.6rem !important;
+  background: #f8fafc;
+  color: var(--vsa-forest-900);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cmd-hour-cell {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+  background: #f8fafc;
+}
+
+.cmd-pt-btn {
+  width: 100%;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.72);
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.24rem 0.3rem;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.cmd-pt-btn:hover {
+  border-color: var(--vsa-forest-800);
+  background: #ffffff;
+}
+
+.cmd-pt-btn.active {
+  background: var(--vsa-forest-800) !important;
+  color: #ffffff !important;
+  border-color: var(--vsa-forest-900);
+  box-shadow: 0 2px 5px rgba(20, 83, 60, 0.28);
+}
+
+.cmd-extra-wrap {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.cmd-extra-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.cmd-extra-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--vsa-forest-900);
+}
+
+.cmd-extra-btn {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  padding: 0.25rem 0.58rem;
+}
+
+.cmd-extra-btn small {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.cmd-extra-btn.active small {
+  color: #e2e8f0;
+}
+
+/* Técnicas complementarias y envío a Seguimiento */
+.treat-tech-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+}
+
+.treat-tech-chip {
+  border: 1px solid var(--border-light);
+  background: #ffffff;
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 0.36rem 0.82rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.treat-tech-chip:hover {
+  border-color: var(--vsa-sage-500);
+  color: var(--vsa-forest-900);
+}
+
+.treat-tech-chip.active {
+  background: var(--vsa-forest-800);
+  border-color: var(--vsa-forest-800);
+  color: #ffffff;
+}
+
+.treat-bottom-actions {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
 /* ======================== RESPONSIVE ======================== */
@@ -2621,6 +3324,8 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .bodymap-layout,
+  .treat-studio-grid,
+  .treat-proto-bar,
   .tongue-grid,
   .pulse-grid,
   .pulse-charts-grid,
@@ -2711,7 +3416,8 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   .bodymap-canvas-container {
     display: none !important;
   }
-  .print-only-bodymap {
+  .print-only-bodymap,
+  .print-only-treatment {
     display: block !important;
   }
 }
