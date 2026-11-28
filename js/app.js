@@ -47,6 +47,7 @@
     initPhotos();
     initSignature();
     initBodyMap();
+    initWristPulseMap();
     initEvaSlider();
     renderSessionRows(DEFAULT_SESSIONS_COUNT);
     bindActions();
@@ -409,6 +410,169 @@
     });
   }
 
+  // ==================== MAPA INTERACTIVO DE MUÑECAS (CUN · GUAN · CHI) ====================
+  const WRIST_POS_LABELS = {
+    derCun: { short: 'Cun Der. (P/IG)', full: 'CUN Derecha · Pulmón / Intestino Grueso', inputId: 'pulsoDerCun' },
+    derGuan: { short: 'Guan Der. (B/E)', full: 'GUAN Derecha · Bazo / Estómago', inputId: 'pulsoDerGuan' },
+    derChi: { short: 'Chi Der. (R.Yang)', full: 'CHI Derecha · Riñón Yang (Mingmen) / San Jiao', inputId: 'pulsoDerChi' },
+    izqCun: { short: 'Cun Izq. (C/ID)', full: 'CUN Izquierda · Corazón / Intestino Delgado', inputId: 'pulsoIzqCun' },
+    izqGuan: { short: 'Guan Izq. (H/VB)', full: 'GUAN Izquierda · Hígado / Vesícula Biliar', inputId: 'pulsoIzqGuan' },
+    izqChi: { short: 'Chi Izq. (R.Yin/V)', full: 'CHI Izquierda · Riñón Yin / Vejiga', inputId: 'pulsoIzqChi' }
+  };
+
+  let activeWristPos = null;
+  let wristPositionsState = {}; // { derCun: { qualities: [], note: '' }, ... }
+
+  function resetWristStateObject() {
+    wristPositionsState = {};
+    Object.keys(WRIST_POS_LABELS).forEach((k) => {
+      wristPositionsState[k] = { qualities: [], note: '' };
+    });
+  }
+
+  function initWristPulseMap() {
+    resetWristStateObject();
+    const spots = document.querySelectorAll('.wrist-spot');
+    const editorTitle = document.getElementById('wristEditorTitle');
+    const editorControls = document.getElementById('wristEditorControls');
+    const qChips = document.querySelectorAll('#wristQualitiesChips .wrist-q-chip');
+    const noteInput = document.getElementById('wristPosCustomNote');
+    const clearSingleBtn = document.getElementById('btnClearSinglePos');
+    const clearAllBtn = document.getElementById('btnClearWristMap');
+
+    spots.forEach((spot) => {
+      spot.addEventListener('click', () => {
+        activeWristPos = spot.dataset.pos;
+        renderWristMapUI();
+      });
+    });
+
+    qChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (!activeWristPos) return;
+        const q = chip.dataset.q;
+        const arr = wristPositionsState[activeWristPos].qualities;
+        const idx = arr.indexOf(q);
+        if (idx >= 0) arr.splice(idx, 1);
+        else arr.push(q);
+        syncHiddenWristInputs();
+        renderWristMapUI();
+        refreshSyndromeSuggestions();
+        markDirty();
+      });
+    });
+
+    noteInput?.addEventListener('input', () => {
+      if (!activeWristPos) return;
+      wristPositionsState[activeWristPos].note = noteInput.value;
+      syncHiddenWristInputs();
+      renderWristMapUI(false);
+      refreshSyndromeSuggestions();
+      markDirty();
+    });
+
+    clearSingleBtn?.addEventListener('click', () => {
+      if (!activeWristPos) return;
+      wristPositionsState[activeWristPos] = { qualities: [], note: '' };
+      syncHiddenWristInputs();
+      renderWristMapUI();
+      refreshSyndromeSuggestions();
+      markDirty();
+    });
+
+    clearAllBtn?.addEventListener('click', () => {
+      resetWristStateObject();
+      syncHiddenWristInputs();
+      renderWristMapUI();
+      refreshSyndromeSuggestions();
+      markDirty();
+    });
+
+    window._renderWristMapUI = renderWristMapUI;
+
+    function renderWristMapUI(updateNoteField = true) {
+      spots.forEach((spot) => {
+        const k = spot.dataset.pos;
+        const st = wristPositionsState[k] || { qualities: [], note: '' };
+        const has = st.qualities.length > 0 || Boolean(st.note.trim());
+        spot.classList.toggle('selected', k === activeWristPos);
+        spot.classList.toggle('has-data', has);
+      });
+
+      if (!activeWristPos) {
+        editorTitle.textContent = 'Haga clic en CUN, GUAN o CHI sobre cualquiera de las muñecas para registrar cómo se siente:';
+        editorControls.hidden = true;
+        clearSingleBtn.hidden = true;
+      } else {
+        const meta = WRIST_POS_LABELS[activeWristPos];
+        const st = wristPositionsState[activeWristPos];
+        editorTitle.textContent = meta.full;
+        editorControls.hidden = false;
+        clearSingleBtn.hidden = !(st.qualities.length > 0 || st.note.trim());
+        qChips.forEach((chip) => {
+          chip.classList.toggle('active', st.qualities.includes(chip.dataset.q));
+        });
+        if (updateNoteField && noteInput) {
+          noteInput.value = st.note || '';
+        }
+      }
+
+      const summaryEl = document.getElementById('wristFindingsSummary');
+      const filled = Object.entries(WRIST_POS_LABELS).filter(([k]) => {
+        const st = wristPositionsState[k];
+        return st && (st.qualities.length > 0 || st.note.trim());
+      });
+
+      if (filled.length === 0) {
+        summaryEl.hidden = true;
+        summaryEl.innerHTML = '';
+      } else {
+        summaryEl.hidden = false;
+        summaryEl.innerHTML = filled
+          .map(([k, meta]) => {
+            const st = wristPositionsState[k];
+            const txt = [...st.qualities, st.note.trim()].filter(Boolean).join(', ');
+            return `<span class="wrist-summary-pill"><strong>${escapeHtml(meta.short)}:</strong> ${escapeHtml(txt)}</span>`;
+          })
+          .join('');
+      }
+    }
+  }
+
+  function syncHiddenWristInputs() {
+    Object.entries(WRIST_POS_LABELS).forEach(([k, meta]) => {
+      const st = wristPositionsState[k] || { qualities: [], note: '' };
+      const combined = [...st.qualities, st.note.trim()].filter(Boolean).join(', ');
+      const el = document.getElementById(meta.inputId);
+      if (el) el.value = combined;
+    });
+  }
+
+  function loadWristStateFromRecord(lp = {}) {
+    resetWristStateObject();
+    if (lp.wristMap && typeof lp.wristMap === 'object') {
+      Object.keys(WRIST_POS_LABELS).forEach((k) => {
+        if (lp.wristMap[k]) {
+          wristPositionsState[k] = {
+            qualities: Array.isArray(lp.wristMap[k].qualities) ? [...lp.wristMap[k].qualities] : [],
+            note: lp.wristMap[k].note || ''
+          };
+        }
+      });
+    } else {
+      // Compatibilidad con fichas anteriores que tenían texto libre en pulsoDerCun...
+      Object.entries(WRIST_POS_LABELS).forEach(([k, meta]) => {
+        const raw = (lp[meta.inputId] || '').trim();
+        if (raw) {
+          wristPositionsState[k] = { qualities: [], note: raw };
+        }
+      });
+    }
+    syncHiddenWristInputs();
+    activeWristPos = null;
+    window._renderWristMapUI?.();
+  }
+
   // ==================== ESCALA EVA ====================
   function initEvaSlider() {
     const updateEvaUI = () => {
@@ -573,7 +737,7 @@
         pulsoIzqGuan: document.getElementById('pulsoIzqGuan').value.trim(),
         pulsoDerChi: document.getElementById('pulsoDerChi').value.trim(),
         pulsoIzqChi: document.getElementById('pulsoIzqChi').value.trim(),
-        pulsoBalanceManos: document.getElementById('pulsoBalanceManos').value,
+        wristMap: JSON.parse(JSON.stringify(wristPositionsState)),
         pulsoNotas: document.getElementById('pulsoNotas').value.trim()
       },
       sintomas: {
@@ -679,7 +843,7 @@
     document.getElementById('pulsoIzqGuan').value = lp.pulsoIzqGuan || '';
     document.getElementById('pulsoDerChi').value = lp.pulsoDerChi || '';
     document.getElementById('pulsoIzqChi').value = lp.pulsoIzqChi || '';
-    document.getElementById('pulsoBalanceManos').value = lp.pulsoBalanceManos || '';
+    loadWristStateFromRecord(lp);
     document.getElementById('pulsoNotas').value = lp.pulsoNotas || '';
 
     const s = rec?.sintomas || {};
@@ -984,13 +1148,9 @@
     const emptyEl = document.getElementById('pulseAnalyzerEmpty');
     const contentEl = document.getElementById('pulseAnalyzerContent');
     const discordanceEl = document.getElementById('pulseDiscordanceAlert');
-    const bagangEl = document.getElementById('pulseBaGangBanner');
     const combinedEl = document.getElementById('pulseCombinedBanner');
-    const confRowEl = document.getElementById('pulseConformationsRow');
-    const waveEl = document.getElementById('pulseWaveContainer');
     const barsEl = document.getElementById('pulseBarsContainer');
     const meaningsEl = document.getElementById('pulseMeaningsList');
-    const copyBtn = document.getElementById('btnCopyPulseSummary');
 
     if (!emptyEl || !contentEl) return;
 
@@ -1000,13 +1160,11 @@
     if (!res.hasAnySelection) {
       emptyEl.hidden = false;
       contentEl.hidden = true;
-      if (copyBtn) copyBtn.hidden = true;
       return;
     }
 
     emptyEl.hidden = true;
     contentEl.hidden = false;
-    if (copyBtn) copyBtn.hidden = false;
 
     if (discordanceEl) {
       if (res.discordance) {
@@ -1017,37 +1175,15 @@
       }
     }
 
-    if (bagangEl) {
-      if (res.eightCombo) {
-        bagangEl.hidden = false;
-        bagangEl.innerHTML = `<strong>Ocho Principios en el Pulso (${escapeHtml(res.eightCombo.code)}) → ${escapeHtml(res.eightCombo.title)}:</strong> ${escapeHtml(res.eightCombo.detail)}`;
-      } else {
-        bagangEl.hidden = true;
-      }
-    }
-
     if (res.combinedFormula) {
       combinedEl.hidden = false;
-      combinedEl.innerHTML = `<strong>Síntesis Esfigmológica: ${escapeHtml(res.combinedFormula.titulo)}</strong>${escapeHtml(res.combinedFormula.lectura)}`;
+      combinedEl.innerHTML = `<strong>Orientación del Pulso: ${escapeHtml(res.combinedFormula.titulo)}</strong>${escapeHtml(res.combinedFormula.lectura)}`;
     } else {
       combinedEl.hidden = true;
     }
 
-    if (confRowEl) {
-      if (res.conformations && res.conformations.length > 0) {
-        confRowEl.hidden = false;
-        confRowEl.innerHTML = res.conformations
-          .map((c) => `<span class="conf-pill">Conformación: ${escapeHtml(c)}</span>`)
-          .join('');
-      } else {
-        confRowEl.hidden = true;
-      }
-    }
-
-    waveEl.innerHTML = res.svgMarkup;
-
     if (res.bars.length === 0) {
-      barsEl.innerHTML = '<div style="font-size:0.81rem; color:#15803d; font-weight:600; padding:0.6rem 0;">✓ Parámetros dentro del rango fisiológico / armónico (sin tendencia patológica marcada).</div>';
+      barsEl.innerHTML = '<div style="font-size:0.81rem; color:#15803d; font-weight:600; padding:0.6rem 0;">✓ Parámetros dentro del rango fisiológico / armónico.</div>';
     } else {
       barsEl.innerHTML = res.bars
         .map(

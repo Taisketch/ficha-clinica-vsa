@@ -442,161 +442,169 @@
           <div class="clinical-card">
             <h3 class="clinical-card-title">Parámetros de Pulso</h3>
             <div class="pulse-grid">
+              <!-- Columna Izquierda: Cualidades generales y notas -->
               <div>
                 <div class="sub-block">
                   <h4 class="sub-block-title">Cualidades Básicas</h4>
                   <div class="fields-grid-2">
                     <select id="pulsoVelocidad">
                       <option value="">Velocidad...</option>
-                      <option value="Normal (Moderado)">Moderado / Normal (60–80 lpm · Huan)</option>
+                      <option value="Normal (Moderado)">Normal (60–80 lpm)</option>
                       <option value="Lento (Chi)">Lento (&lt;60 lpm · Chi)</option>
-                      <option value="Rápido (Shuo)">Rápido (90–120 lpm · Shuo)</option>
-                      <option value="Acelerado (Ji)">Muy rápido / Acelerado (&gt;120 lpm · Ji)</option>
+                      <option value="Rápido (Shuo)">Rápido (&gt;90 lpm · Shuo)</option>
                     </select>
                     <select id="pulsoProfundidad">
                       <option value="">Profundidad...</option>
-                      <option value="Normal">Nivel medio / Escalonado normal</option>
+                      <option value="Normal">Nivel medio (Normal)</option>
                       <option value="Superficial / Flotante (Fu)">Superficial / Flotante (Fu)</option>
                       <option value="Profundo / Hundido (Chen)">Profundo / Hundido (Chen)</option>
-                      <option value="Escondido (Fu profundo)">Escondido pegado al hueso (Fuxie)</option>
                     </select>
                     <select id="pulsoFuerza">
-                      <option value="">Potencia / Fuerza...</option>
-                      <option value="Moderada">Armónica / Con Qi de Estómago</option>
-                      <option value="Fuerte / Exceso (Shi)">Potente / Lleno (Exceso · Shi)</option>
-                      <option value="Débil / Deficiente (Xu)">Sin fuerza / Vacío (Deficiencia · Xu)</option>
+                      <option value="">Fuerza...</option>
+                      <option value="Moderada">Moderada / Armónica</option>
+                      <option value="Fuerte / Exceso (Shi)">Fuerte / Exceso (Shi)</option>
+                      <option value="Débil / Deficiente (Xu)">Débil / Sin fuerza (Xu)</option>
                     </select>
                     <select id="pulsoRitmo">
                       <option value="">Ritmo...</option>
                       <option value="Regular">Regular</option>
-                      <option value="Anudado (Jie)">Anudado (Jie · pausas irregulares)</option>
-                      <option value="Apresurado (Cu)">Precipitado (Cu · rápido irregular)</option>
-                      <option value="Intermitente (Dai)">Intermitente (Dai · pausas fijas)</option>
+                      <option value="Anudado (Jie)">Anudado (Jie)</option>
+                      <option value="Apresurado (Cu)">Precipitado (Cu)</option>
+                      <option value="Intermitente (Dai)">Intermitente (Dai)</option>
                     </select>
                   </div>
                 </div>
 
                 <div class="sub-block">
-                  <h4 class="sub-block-title">Cualidades Clásicas del Pulso</h4>
+                  <h4 class="sub-block-title">Tipos de Pulso</h4>
                   <div class="chips-wrap">
-                    <label class="chip-option" title="Shaoyang / Hígado: estrés, estancamiento de Qi o dolor"><input type="checkbox" name="pulsoPatologico" value="De Cuerda" /><span>De Cuerda (Xian)</span></label>
-                    <label class="chip-option" title="Humedad/Flema (vel. normal = Taiyin) o Calor-Flema (rápido = Yangming)"><input type="checkbox" name="pulsoPatologico" value="Resbaladizo" /><span>Resbaladizo (Hua)</span></label>
-                    <label class="chip-option" title="Estasis de Sangre (con fuerza) o déficit de Xue/Jing (débil)"><input type="checkbox" name="pulsoPatologico" value="Rugoso/Áspero" /><span>Rugoso (Se)</span></label>
-                    <label class="chip-option" title="Frío patógeno y dolor (Taiyang / Shaoyin / Jueyin según profundidad)"><input type="checkbox" name="pulsoPatologico" value="Tenso" /><span>Tenso (Jin)</span></label>
-                    <label class="chip-option" title="Def. de Sangre (vel. normal), Def. de Yin (rápido) o Def. de Yang (profundo/débil)"><input type="checkbox" name="pulsoPatologico" value="Filiforme" /><span>Filiforme (Xi)</span></label>
-                    <label class="chip-option" title="Profundo, fino y blando: deficiencia profunda (Shaoyin / Taiyin / Jueyin)"><input type="checkbox" name="pulsoPatologico" value="Débil" /><span>Débil (Ruo)</span></label>
-                    <label class="chip-option" title="Amplio en oleadas: Calor Yangming ('Cuatro Grandes')"><input type="checkbox" name="pulsoPatologico" value="Rebosante" /><span>Desbordante (Hong)</span></label>
-                    <label class="chip-option" title="Abombado arriba y vacío al centro: Viento interno Jueyin (Guan izq.) o Shulao (Guan der.)"><input type="checkbox" name="pulsoPatologico" value="Hueco" /><span>Hueco (Kou)</span></label>
-                    <label class="chip-option" title="Superficial sin raíz (desaparece al presionar): Fuga de Yang / Shaoyin no pivotea"><input type="checkbox" name="pulsoPatologico" value="Disperso" /><span>Disperso sin raíz (San)</span></label>
-                    <label class="chip-option" title="De Cun a Chi recto: afectación del Taiyang / exceso"><input type="checkbox" name="pulsoPatologico" value="Largo" /><span>Largo (Chang)</span></label>
-                    <label class="chip-option" title="No llena Cun/Chi: bloqueo/glomus (con fuerza) o def. Qi/Xue (débil) / estasis Jueyin"><input type="checkbox" name="pulsoPatologico" value="Corto" /><span>Corto (Duan)</span></label>
-                    <label class="chip-option" title="Desplazado hacia eminencia tenar: fuga de Yang arriba (Cun izq. Corazón / Cun der. Pulmón)"><input type="checkbox" name="pulsoPatologico" value="Rodante" /><span>Rodante (Fuga Yang)</span></label>
-                    <label class="chip-option" title="Entre posiciones (Cun-Guan o Guan-Chi): bloqueo entre calentadores (Jiao)"><input type="checkbox" name="pulsoPatologico" value="Agitado" /><span>Agitado (Dong)</span></label>
-                    <label class="chip-option" title="Profundo, tenso, largo y fijo al hueso: Frío interno + Estasis / masas (Jueyin)"><input type="checkbox" name="pulsoPatologico" value="Confinado" /><span>Confinado (Lao)</span></label>
+                    <label class="chip-option" title="Estancamiento de Qi, Hígado/VB o dolor"><input type="checkbox" name="pulsoPatologico" value="De Cuerda" /><span>De Cuerda (Xian)</span></label>
+                    <label class="chip-option" title="Humedad, Flema o Calor-Humedad"><input type="checkbox" name="pulsoPatologico" value="Resbaladizo" /><span>Resbaladizo (Hua)</span></label>
+                    <label class="chip-option" title="Estasis de Sangre o deficiencia de Xue"><input type="checkbox" name="pulsoPatologico" value="Rugoso/Áspero" /><span>Rugoso (Se)</span></label>
+                    <label class="chip-option" title="Frío y dolor"><input type="checkbox" name="pulsoPatologico" value="Tenso" /><span>Tenso (Jin)</span></label>
+                    <label class="chip-option" title="Deficiencia de Sangre (Xue) o Yin"><input type="checkbox" name="pulsoPatologico" value="Filiforme" /><span>Filiforme (Xi)</span></label>
+                    <label class="chip-option" title="Deficiencia profunda de Yang, Qi o Sangre"><input type="checkbox" name="pulsoPatologico" value="Débil" /><span>Débil (Ruo)</span></label>
+                    <label class="chip-option" title="Calor pleno / Yangming"><input type="checkbox" name="pulsoPatologico" value="Rebosante" /><span>Desbordante (Hong)</span></label>
+                    <label class="chip-option" title="Abombado arriba y vacío al centro"><input type="checkbox" name="pulsoPatologico" value="Hueco" /><span>Hueco (Kou)</span></label>
+                    <label class="chip-option" title="Exceso o afectación de canal exterior"><input type="checkbox" name="pulsoPatologico" value="Largo" /><span>Largo (Chang)</span></label>
+                    <label class="chip-option" title="Deficiencia de Qi o bloqueo local"><input type="checkbox" name="pulsoPatologico" value="Corto" /><span>Corto (Duan)</span></label>
                   </div>
+                </div>
+
+                <div class="sub-block">
+                  <label class="field-label" for="pulsoNotas" style="display:block; margin-bottom:0.4rem;">Observaciones generales del pulso</label>
+                  <textarea id="pulsoNotas" rows="3" placeholder="Notas adicionales sobre el pulso..."></textarea>
                 </div>
               </div>
 
-              <div class="sub-block">
-                <h4 class="sub-block-title">Posición Bilateral (Derecha / Izquierda)</h4>
-                <table class="pulse-positions-table">
-                  <thead>
-                    <tr>
-                      <th></th>
-                      <th>Derecha (Qi · Postnatal)</th>
-                      <th>Izquierda (Sangre · Prenatal)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="pos-name">CUN</td>
-                      <td>
-                        <div class="pos-organ-tag">Pulmón / IG · <small>Estructura</small></div>
-                        <input type="text" id="pulsoDerCun" placeholder="Ej. superficial, débil, rodante..." />
-                      </td>
-                      <td>
-                        <div class="pos-organ-tag">Corazón / ID · <small>Función / Shen</small></div>
-                        <input type="text" id="pulsoIzqCun" placeholder="Ej. flotante tenso, profundo débil..." />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="pos-name">GUAN</td>
-                      <td>
-                        <div class="pos-organ-tag">Bazo / Estómago · <small>Taiyin / Yangming</small></div>
-                        <input type="text" id="pulsoDerGuan" placeholder="Ej. resbaladizo, profundo débil..." />
-                      </td>
-                      <td>
-                        <div class="pos-organ-tag">Hígado / VB · <small>Shaoyang / Jueyin</small></div>
-                        <input type="text" id="pulsoIzqGuan" placeholder="Ej. cuerda sup. + resbaladizo prof..." />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="pos-name">CHI</td>
-                      <td>
-                        <div class="pos-organ-tag">Riñón Yang / SJ · <small>Mingmen</small></div>
-                        <input type="text" id="pulsoDerChi" placeholder="Ej. profundo débil, tenso..." />
-                      </td>
-                      <td>
-                        <div class="pos-organ-tag">Riñón Yin / Vejiga · <small>Shaoyin / Taiyang</small></div>
-                        <input type="text" id="pulsoIzqChi" placeholder="Ej. profundo fino, tenso..." />
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-
-                <div class="form-group" style="margin-top:0.55rem;">
-                  <label class="field-label" for="pulsoBalanceManos">Comparación Bimanual (Derecha vs. Izquierda)</label>
-                  <select id="pulsoBalanceManos">
-                    <option value="">Equilibrado / Derecha levemente dominante (Fisiológico)</option>
-                    <option value="izq_dominante">Izquierda más fuerte que Derecha (Postnatal no nutre Prenatal · Shulao)</option>
-                    <option value="seis_yin">Seis pulsos profundos y débiles (Seis Pulsos Yin)</option>
-                    <option value="seis_yang">Seis pulsos fuertes y desbordantes (Seis Pulsos Yang · Yangming)</option>
-                  </select>
+              <!-- Columna Derecha: Mapa Anatómico Interactivo de Ambas Manos (Cun · Guan · Chi) -->
+              <div class="sub-block wrist-map-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;">
+                  <h4 class="sub-block-title" style="margin:0;">Mapa de Pulso Radial (Clic en Cun · Guan · Chi)</h4>
+                  <button type="button" class="btn btn-outline btn-sm no-print" id="btnClearWristMap" style="padding:0.22rem 0.55rem; font-size:0.74rem;">Limpiar manos</button>
                 </div>
 
-                <div class="form-group" style="margin-top:0.65rem;">
-                  <label class="field-label" for="pulsoNotas">Síntesis del pulso</label>
-                  <textarea id="pulsoNotas" rows="2" placeholder="Notas adicionales sobre hallazgos del pulso..."></textarea>
+                <div class="wrists-orientation-row">
+                  <span>Mano Derecha (Qi)<small>P/IG · B/E · R.Yang/SJ</small></span>
+                  <span>Mano Izquierda (Sangre)<small>C/ID · H/VB · R.Yin/V</small></span>
                 </div>
+
+                <div class="wrists-figure-stage" id="wristsFigureStage">
+                  <img src="assets/wrists-pulse-map.jpg" alt="Ilustración anatómica de muñeca derecha e izquierda con posiciones Cun, Guan y Chi" class="wrists-bg-img" />
+
+                  <!-- Puntos Mano Derecha (lado izquierdo de la lámina, arteria radial junto al pulgar) -->
+                  <button type="button" class="wrist-spot side-right" data-pos="derCun" style="left:19.5%; top:64.8%;" title="Cun Derecha: Pulmón / Intestino Grueso">
+                    <span class="spot-dot">CUN</span>
+                    <span class="spot-callout left-Tag">P / IG</span>
+                  </button>
+                  <button type="button" class="wrist-spot side-right" data-pos="derGuan" style="left:19.7%; top:74.8%;" title="Guan Derecha: Bazo / Estómago">
+                    <span class="spot-dot">GUAN</span>
+                    <span class="spot-callout left-Tag">B / E</span>
+                  </button>
+                  <button type="button" class="wrist-spot side-right" data-pos="derChi" style="left:19.9%; top:84.8%;" title="Chi Derecha: Riñón Yang (Mingmen) / San Jiao">
+                    <span class="spot-dot">CHI</span>
+                    <span class="spot-callout left-Tag">R.Yang</span>
+                  </button>
+
+                  <!-- Puntos Mano Izquierda (lado derecho de la lámina, arteria radial junto al pulgar) -->
+                  <button type="button" class="wrist-spot side-left" data-pos="izqCun" style="left:80.5%; top:64.8%;" title="Cun Izquierda: Corazón / Intestino Delgado">
+                    <span class="spot-dot">CUN</span>
+                    <span class="spot-callout right-Tag">C / ID</span>
+                  </button>
+                  <button type="button" class="wrist-spot side-left" data-pos="izqGuan" style="left:80.3%; top:74.8%;" title="Guan Izquierda: Hígado / Vesícula Biliar">
+                    <span class="spot-dot">GUAN</span>
+                    <span class="spot-callout right-Tag">H / VB</span>
+                  </button>
+                  <button type="button" class="wrist-spot side-left" data-pos="izqChi" style="left:80.1%; top:84.8%;" title="Chi Izquierda: Riñón Yin / Vejiga">
+                    <span class="spot-dot">CHI</span>
+                    <span class="spot-callout right-Tag">R.Yin/V</span>
+                  </button>
+                </div>
+
+                <!-- Panel selector simple al hacer clic en una posición -->
+                <div class="wrist-pos-editor" id="wristPosEditor">
+                  <div class="wrist-editor-head">
+                    <span id="wristEditorTitle">Seleccione un punto (CUN, GUAN o CHI) en cualquiera de las muñecas para registrar cómo se siente:</span>
+                    <button type="button" class="btn btn-danger-ghost btn-sm" id="btnClearSinglePos" hidden style="font-size:0.74rem; padding:0.15rem 0.45rem;">Borrar punto</button>
+                  </div>
+                  <div class="wrist-editor-controls" id="wristEditorControls" hidden>
+                    <div class="chips-wrap" id="wristQualitiesChips">
+                      <button type="button" class="wrist-q-chip" data-q="Débil">Débil / Vacío</button>
+                      <button type="button" class="wrist-q-chip" data-q="Fuerte">Fuerte / Lleno</button>
+                      <button type="button" class="wrist-q-chip" data-q="Superficial">Superficial</button>
+                      <button type="button" class="wrist-q-chip" data-q="Profundo">Profundo</button>
+                      <button type="button" class="wrist-q-chip" data-q="De Cuerda">De Cuerda</button>
+                      <button type="button" class="wrist-q-chip" data-q="Resbaladizo">Resbaladizo</button>
+                      <button type="button" class="wrist-q-chip" data-q="Filiforme">Filiforme</button>
+                      <button type="button" class="wrist-q-chip" data-q="Tenso">Tenso (Frío)</button>
+                      <button type="button" class="wrist-q-chip" data-q="Hueco">Hueco</button>
+                      <button type="button" class="wrist-q-chip" data-q="Rugoso">Rugoso</button>
+                    </div>
+                    <input type="text" id="wristPosCustomNote" placeholder="Detalle adicional de esta posición (opcional)..." style="margin-top:0.5rem; font-size:0.82rem; padding:0.44rem 0.65rem;" />
+                  </div>
+                </div>
+
+                <!-- Resumen compacto de posiciones con hallazgos (también visible al imprimir) -->
+                <div id="wristFindingsSummary" class="wrist-findings-summary" hidden></div>
+
+                <!-- Inputs ocultos para compatibilidad total de guardado/importación -->
+                <input type="hidden" id="pulsoDerCun" />
+                <input type="hidden" id="pulsoIzqCun" />
+                <input type="hidden" id="pulsoDerGuan" />
+                <input type="hidden" id="pulsoIzqGuan" />
+                <input type="hidden" id="pulsoDerChi" />
+                <input type="hidden" id="pulsoIzqChi" />
               </div>
             </div>
 
-            <!-- PANEL GRÁFICO E INTERPRETATIVO DEL PULSO EN TIEMPO REAL -->
+            <!-- RESUMEN VISUAL Y SIGNIFICADO DEL PULSO (LIMPIO Y SIMPLE) -->
             <div class="pulse-analyzer-box" id="pulseAnalyzerBox">
               <div class="pulse-analyzer-header">
                 <div>
-                  <h4>Gráfico e Interpretación Clínica del Pulso</h4>
-                  <p>Seleccione cualidades o tipos de pulso arriba para ver su onda esfigmográfica, qué significa cada parámetro y qué síndromes orienta.</p>
+                  <h4>Interpretación y Orientación Sindrómica del Pulso</h4>
+                  <p>Muestra qué significa cada cualidad marcada y hacia qué síndrome orienta el pulso.</p>
                 </div>
-                <button type="button" class="btn btn-outline btn-sm no-print" id="btnCopyPulseSummary" hidden>
-                  Copiar lectura a Síntesis del pulso
-                </button>
               </div>
 
               <div id="pulseAnalyzerEmpty" class="pulse-empty-hint">
-                Aún no se han seleccionado parámetros de pulso. Al elegir por ejemplo <strong>Filiforme (Xi)</strong>, <strong>De Cuerda (Xian)</strong> o <strong>Rápido (Shuo)</strong>, verá aquí su significado clínico y el gráfico de orientación sindrómica.
+                Seleccione un tipo de pulso o haga clic en <strong>Cun, Guan o Chi</strong> en las manos para ver su significado clínico y el gráfico orientativo.
               </div>
 
               <div id="pulseAnalyzerContent" hidden>
                 <div id="pulseDiscordanceAlert" class="pulse-discordance-alert" hidden></div>
-                <div id="pulseBaGangBanner" class="pulse-bagang-banner" hidden></div>
                 <div id="pulseCombinedBanner" class="pulse-combined-banner" hidden></div>
 
-                <div class="pulse-charts-grid">
-                  <div class="pulse-wave-card">
-                    <div class="mini-sublabel" style="margin-bottom:0.45rem;">Simulación Esfigmográfica (Superficial · Medio · Profundo)</div>
-                    <div id="pulseWaveContainer"></div>
-                  </div>
-
+                <div class="pulse-simple-grid">
                   <div class="pulse-bars-card">
-                    <div class="mini-sublabel" style="margin-bottom:0.55rem;">Orientación Sindrómica y Seis Conformaciones (Liu Jing)</div>
-                    <div id="pulseConformationsRow" class="pulse-conformations-row" hidden></div>
+                    <div class="mini-sublabel" style="margin-bottom:0.55rem;">¿Qué síndrome expresa este pulso?</div>
                     <div id="pulseBarsContainer" class="pulse-bars-list"></div>
                   </div>
-                </div>
 
-                <div class="mini-sublabel" style="margin: 0.95rem 0 0.5rem;">Significado Clínico de cada Parámetro Seleccionado</div>
-                <div id="pulseMeaningsList" class="pulse-meanings-grid"></div>
+                  <div>
+                    <div class="mini-sublabel" style="margin-bottom:0.5rem;">Significado de los parámetros marcados</div>
+                    <div id="pulseMeaningsList" class="pulse-meanings-stack"></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

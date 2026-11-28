@@ -1052,65 +1052,205 @@ input.input-invalid {
 
 .pulse-grid {
   display: grid;
-  grid-template-columns: 1.12fr 1fr;
+  grid-template-columns: 0.95fr 1.15fr;
   gap: 1.25rem;
   align-items: start;
 }
 
-.pulse-positions-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 0.55rem;
+/* ======================== MAPA ANATÓMICO INTERACTIVO DE MUÑECAS (CUN · GUAN · CHI) ======================== */
+.wrist-map-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
 }
 
-.pulse-positions-table th {
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-  padding: 0.2rem 0.4rem;
-  text-align: left;
-}
-
-.pulse-positions-table td.pos-name {
+.wrists-orientation-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  font-size: 0.78rem;
   font-weight: 800;
-  font-size: 0.85rem;
   color: var(--vsa-forest-900);
-  width: 56px;
-  vertical-align: bottom;
-  padding-bottom: 0.48rem;
 }
 
-.pulse-positions-table td {
-  padding: 0 0.3rem;
-}
-
-.pos-organ-tag {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--vsa-forest-800);
-  margin-bottom: 0.2rem;
-}
-
-.pos-organ-tag small {
-  color: var(--text-muted);
+.wrists-orientation-row span small {
+  display: block;
+  font-size: 0.7rem;
   font-weight: 600;
+  color: var(--text-muted);
 }
 
-.pulse-positions-table input {
-  font-size: 0.83rem;
-  padding: 0.48rem 0.65rem;
+.wrists-figure-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #e6efeb;
+  background: #ffffff;
+  overflow: hidden;
+  user-select: none;
 }
 
-.pulse-bagang-banner {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-left: 4px solid #1d4ed8;
+.wrists-bg-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.wrist-spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  z-index: 4;
+}
+
+.wrist-spot .spot-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid var(--vsa-sage-600);
+  color: var(--vsa-forest-900);
+  font-family: inherit;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(13, 59, 42, 0.18);
+  transition: all 0.15s ease;
+}
+
+.wrist-spot:hover .spot-dot {
+  transform: scale(1.12);
+  border-color: var(--vsa-forest-900);
+}
+
+.wrist-spot.selected .spot-dot {
+  box-shadow: 0 0 0 4px rgba(42, 133, 99, 0.28), 0 3px 8px rgba(13, 59, 42, 0.25);
+  border-color: var(--vsa-forest-900);
+  transform: scale(1.14);
+}
+
+.wrist-spot.has-data .spot-dot {
+  background: var(--vsa-forest-800);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.spot-callout {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.spot-callout strong {
+  color: var(--vsa-forest-900);
+}
+
+.wrist-spot.has-data .spot-callout {
+  border-color: var(--vsa-sage-500);
+  background: var(--vsa-sage-50);
+  color: var(--vsa-forest-900);
+}
+
+.spot-callout.left-Tag {
+  right: calc(100% + 6px);
+}
+
+.spot-callout.right-Tag {
+  left: calc(100% + 6px);
+}
+
+.wrist-pos-editor {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
-  padding: 0.65rem 0.9rem;
-  margin-bottom: 0.65rem;
-  font-size: 0.83rem;
-  color: #1e3a8a;
+  padding: 0.7rem 0.85rem;
+}
+
+.wrist-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--vsa-forest-900);
+}
+
+.wrist-editor-controls {
+  margin-top: 0.55rem;
+}
+
+.wrist-q-chip {
+  border: 1px solid var(--border-light);
+  background: #ffffff;
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.wrist-q-chip:hover {
+  border-color: var(--vsa-sage-500);
+  color: var(--vsa-forest-900);
+}
+
+.wrist-q-chip.active {
+  background: var(--vsa-forest-800);
+  border-color: var(--vsa-forest-800);
+  color: #ffffff;
+}
+
+.wrist-findings-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  padding-top: 0.2rem;
+}
+
+.wrist-summary-pill {
+  font-size: 0.74rem;
+  background: var(--vsa-sage-50);
+  border: 1px solid var(--vsa-sage-200);
+  color: var(--vsa-forest-900);
+  padding: 0.2rem 0.58rem;
+  border-radius: 6px;
+}
+
+.pulse-simple-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.pulse-meanings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .pulse-discordance-alert {
@@ -1122,26 +1262,6 @@ input.input-invalid {
   margin-bottom: 0.65rem;
   font-size: 0.82rem;
   color: #78350f;
-}
-
-.pulse-conformations-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.38rem;
-  margin-bottom: 0.7rem;
-}
-
-.conf-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  background: var(--vsa-sage-100);
-  color: var(--vsa-forest-900);
-  border: 1px solid var(--vsa-sage-200);
 }
 
 /* ======================== ANALIZADOR GRÁFICO Y CLÍNICO DEL PULSO ======================== */
@@ -2027,6 +2147,7 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   .tongue-grid,
   .pulse-grid,
   .pulse-charts-grid,
+  .pulse-simple-grid,
   .pulse-meanings-grid {
     grid-template-columns: 1fr;
   }

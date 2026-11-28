@@ -114,9 +114,9 @@ window.TcmSyndromeEngine = (function () {
     addIf(lp.pulsoFuerza);
     addIf(lp.pulsoRitmo);
     addIf(lp.pulsoPatologico);
-    if (lp.zangFuPosiciones) {
-      Object.values(lp.zangFuPosiciones).forEach((p) => {
-        if (p && (p.state || p.note)) count += 1;
+    if (lp.wristMap) {
+      Object.values(lp.wristMap).forEach((p) => {
+        if (p && ((Array.isArray(p.qualities) && p.qualities.length > 0) || p.note)) count += 1;
       });
     }
     if (Array.isArray(zd?.mapaCorporal?.pins) && zd.mapaCorporal.pins.length > 0) count += 1;
@@ -246,12 +246,21 @@ window.TcmSyndromeEngine = (function () {
   }
 
   function buildSyndromeCatalog(lp, s, zd, hasArr, hasPinType) {
-    const zf = lp.zangFuPosiciones || {};
-    const posMatch = (posKey, allowedScopes, states) => {
-      const cell = zf[posKey];
-      if (!cell || !cell.state) return false;
-      const scopeOk = !allowedScopes || allowedScopes.includes(cell.scope || 'zang') || cell.scope === 'ambos';
-      return scopeOk && states.includes(cell.state);
+    const wm = lp.wristMap || {};
+    const mapCode = {
+      debil: ['Débil'],
+      filiforme: ['Filiforme'],
+      profundo: ['Profundo'],
+      superficial: ['Superficial', 'Hueco'],
+      cuerda: ['De Cuerda', 'Tenso'],
+      calor: ['Fuerte'],
+      resbaladizo: ['Resbaladizo'],
+      rugoso: ['Rugoso']
+    };
+    const posMatch = (posKey, _allowedScopes, states) => {
+      const cell = wm[posKey];
+      if (!cell || !Array.isArray(cell.qualities) || cell.qualities.length === 0) return false;
+      return states.some((st) => (mapCode[st] || []).some((q) => cell.qualities.includes(q)));
     };
 
     return [
