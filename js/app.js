@@ -567,7 +567,6 @@
         pulsoFuerza: document.getElementById('pulsoFuerza').value,
         pulsoRitmo: document.getElementById('pulsoRitmo').value,
         pulsoPatologico: getCheckedValues('pulsoPatologico'),
-        pulsoTesoros: getCheckedValues('pulsoTesoros'),
         pulsoDerCun: document.getElementById('pulsoDerCun').value.trim(),
         pulsoIzqCun: document.getElementById('pulsoIzqCun').value.trim(),
         pulsoDerGuan: document.getElementById('pulsoDerGuan').value.trim(),
@@ -673,7 +672,6 @@
     document.getElementById('pulsoFuerza').value = lp.pulsoFuerza || '';
     document.getElementById('pulsoRitmo').value = lp.pulsoRitmo || '';
     setCheckedValues('pulsoPatologico', lp.pulsoPatologico);
-    setCheckedValues('pulsoTesoros', lp.pulsoTesoros);
     document.getElementById('pulsoDerCun').value = lp.pulsoDerCun || '';
     document.getElementById('pulsoIzqCun').value = lp.pulsoIzqCun || '';
     document.getElementById('pulsoDerGuan').value = lp.pulsoDerGuan || '';
@@ -928,6 +926,26 @@
       }
       setTimeout(() => window.print(), 120);
     });
+
+    const copyPulseBtn = document.getElementById('btnCopyPulseSummary');
+    if (copyPulseBtn) {
+      copyPulseBtn.addEventListener('click', () => {
+        const res = window._latestPulseAnalysis;
+        if (!res || !res.hasAnySelection) return;
+        const pulsoNotas = document.getElementById('pulsoNotas');
+        const parts = [];
+        if (res.combinedFormula) {
+          parts.push(`${res.combinedFormula.titulo}: ${res.combinedFormula.lectura}`);
+        }
+        if (res.bars.length > 0) {
+          parts.push('Tendencia sindrómica del pulso: ' + res.bars.slice(0, 3).map((b) => `${b.label} (${b.pct}%)`).join(', ') + '.');
+        }
+        const summaryText = parts.join('\n');
+        pulsoNotas.value = pulsoNotas.value.trim() ? `${pulsoNotas.value.trim()}\n${summaryText}` : summaryText;
+        markDirty();
+        showToast('✓ Lectura agregada a Síntesis del pulso');
+      });
+    }
   }
 
   /**
@@ -959,7 +977,96 @@
   }
 
   // ==================== MOTOR EN TIEMPO REAL DE SÍNDROMES MTC ====================
+  function refreshPulseAnalysisUI(lpData) {
+    if (!window.PulseAnalyzerModule) return;
+    const emptyEl = document.getElementById('pulseAnalyzerEmpty');
+    const contentEl = document.getElementById('pulseAnalyzerContent');
+    const combinedEl = document.getElementById('pulseCombinedBanner');
+    const waveEl = document.getElementById('pulseWaveContainer');
+    const barsEl = document.getElementById('pulseBarsContainer');
+    const meaningsEl = document.getElementById('pulseMeaningsList');
+    const copyBtn = document.getElementById('btnCopyPulseSummary');
+
+    if (!emptyEl || !contentEl) return;
+
+    const res = PulseAnalyzerModule.analyzePulse(lpData);
+    window._latestPulseAnalysis = res;
+
+    if (!res.hasAnySelection) {
+      emptyEl.hidden = false;
+      contentEl.hidden = true;
+      if (copyBtn) copyBtn.hidden = true;
+      return;
+    }
+
+    emptyEl.hidden = true;
+    contentEl.hidden = false;
+    if (copyBtn) copyBtn.hidden = false;
+
+    if (res.combinedFormula) {
+      combinedEl.hidden = false;
+      combinedEl.innerHTML = `<strong>Síntesis Esfigmológica: ${escapeHtml(res.combinedFormula.titulo)}</strong>${escapeHtml(res.combinedFormula.lectura)}`;
+    } else {
+      combinedEl.hidden = true;
+    }
+
+    waveEl.innerHTML = res.svgMarkup;
+
+    if (res.bars.length === 0) {
+      barsEl.innerHTML = '<div style="font-size:0.81rem; color:#15803d; font-weight:600; padding:0.6rem 0;">✓ Parámetros dentro del rango fisiológico / armónico (sin tendencia patológica marcada).</div>';
+    } else {
+      barsEl.innerHTML = res.bars
+        .map(
+          (b) => `
+          <div class="pulse-bar-row">
+            <div class="pulse-bar-label-row">
+              <span>${escapeHtml(b.label)}</span>
+              <span style="color:${b.color}">${b.pct}%</span>
+            </div>
+            <div class="pulse-bar-track">
+              <div class="pulse-bar-fill" style="width:${b.pct}%; background:${b.color};"></div>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    const cardsHtml = res.items
+      .map(
+        (it) => `
+        <div class="pulse-meaning-item" style="border-left-color:${it.catMeta.color}; background:${it.catMeta.bg}45;">
+          <div class="pulse-meaning-top">
+            <span class="pulse-meaning-title">${escapeHtml(it.titulo)}</span>
+            <span class="pulse-meaning-badge" style="background:${it.catMeta.bg}; color:${it.catMeta.text}; border:1px solid ${it.catMeta.border};">
+              ${escapeHtml(it.catMeta.label)}
+            </span>
+          </div>
+          <div class="pulse-meaning-desc">${escapeHtml(it.significado)}</div>
+        </div>`
+      )
+      .join('');
+
+    const posHtml = res.posFindings
+      .map(
+        (pf) => `
+        <div class="pulse-meaning-item" style="border-left-color:${pf.catMeta.color};">
+          <div class="pulse-meaning-top">
+            <span class="pulse-meaning-title">${escapeHtml(pf.pos)} ("${escapeHtml(pf.raw)}")</span>
+            <span class="pulse-meaning-badge" style="background:${pf.catMeta.bg}; color:${pf.catMeta.text}; border:1px solid ${pf.catMeta.border};">
+              ${escapeHtml(pf.catMeta.label)}
+            </span>
+          </div>
+          <div class="pulse-meaning-desc">${escapeHtml(pf.interp)}</div>
+        </div>`
+      )
+      .join('');
+
+    meaningsEl.innerHTML = cardsHtml + posHtml;
+  }
+
   function refreshSyndromeSuggestions() {
+    const rec = collectFormRecord();
+    refreshPulseAnalysisUI(rec.lenguaPulso);
     if (!window.TcmSyndromeEngine) return;
     const stripSummary = document.getElementById('syndromeStripSummary');
     const signalsBadge = document.getElementById('syndromeSignalsBadge');
@@ -969,7 +1076,7 @@
 
     if (!resultsContainer) return;
 
-    const analysis = TcmSyndromeEngine.analyzeRecord(collectFormRecord());
+    const analysis = TcmSyndromeEngine.analyzeRecord(rec);
     signalsBadge.textContent = `${analysis.totalSignals} ${analysis.totalSignals === 1 ? 'hallazgo activo' : 'hallazgos activos'}`;
 
     if (analysis.totalSignals === 0) {

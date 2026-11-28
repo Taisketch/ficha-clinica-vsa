@@ -1089,6 +1089,169 @@ input.input-invalid {
   font-size: 0.86rem;
 }
 
+/* ======================== ANALIZADOR GRÁFICO Y CLÍNICO DEL PULSO ======================== */
+.pulse-analyzer-box {
+  margin-top: 1.15rem;
+  background: linear-gradient(160deg, #ffffff 0%, #f6fbf8 100%);
+  border: 1.5px solid var(--vsa-sage-200);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+}
+
+.pulse-analyzer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.pulse-analyzer-header h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--vsa-forest-900);
+}
+
+.pulse-analyzer-header p {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.pulse-empty-hint {
+  text-align: center;
+  padding: 1.15rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.pulse-combined-banner {
+  background: var(--vsa-sage-50);
+  border: 1px solid var(--vsa-sage-200);
+  border-left: 4px solid var(--vsa-forest-800);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.95rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.pulse-combined-banner strong {
+  color: var(--vsa-forest-900);
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.pulse-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.pulse-wave-card,
+.pulse-bars-card {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 0.95rem;
+}
+
+.pulse-wave-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.wave-lvl-txt {
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #64748b;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.pulse-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.pulse-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.pulse-bar-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pulse-bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: #eef2f0;
+  overflow: hidden;
+}
+
+.pulse-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.pulse-meanings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.pulse-meaning-item {
+  border-radius: var(--radius-sm);
+  padding: 0.68rem 0.85rem;
+  border: 1px solid var(--border-light);
+  border-left-width: 4px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pulse-meaning-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pulse-meaning-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.pulse-meaning-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+}
+
+.pulse-meaning-desc {
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
 /* ======================== TAB 3: CUESTIONARIO DE SÍNTOMAS ======================== */
 .symptoms-masonry {
   display: grid;
@@ -1807,7 +1970,9 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   }
   .bodymap-layout,
   .tongue-grid,
-  .pulse-grid {
+  .pulse-grid,
+  .pulse-charts-grid,
+  .pulse-meanings-grid {
     grid-template-columns: 1fr;
   }
 }
