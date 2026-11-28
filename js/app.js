@@ -1014,6 +1014,7 @@
         lenguaTextura: getRadioValue('lenguaTextura'),
         lenguaLubricacion: getRadioValue('lenguaLubricacion'),
         lenguaMovimiento: getCheckedValues('lenguaMovimiento'),
+        venasSublinguales: getCheckedValues('venasSublinguales'),
         saburraColor: document.getElementById('saburraColor').value,
         saburraEspesor: document.getElementById('saburraEspesor').value,
         saburraNaturaleza: getCheckedValues('saburraNaturaleza'),
@@ -1123,6 +1124,7 @@
     setRadioValue('lenguaTextura', lp.lenguaTextura);
     setRadioValue('lenguaLubricacion', lp.lenguaLubricacion);
     setCheckedValues('lenguaMovimiento', lp.lenguaMovimiento);
+    setCheckedValues('venasSublinguales', lp.venasSublinguales);
     document.getElementById('saburraColor').value = lp.saburraColor || '';
     document.getElementById('saburraEspesor').value = lp.saburraEspesor || '';
     setCheckedValues('saburraNaturaleza', lp.saburraNaturaleza);

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=10" />
+  <link rel="stylesheet" href="css/styles.css?v=11" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -321,12 +321,16 @@
                       </select>
                     </div>
                     <div class="form-group">
-                      <label class="field-label">Forma</label>
+                      <label class="field-label">Forma y Marcas</label>
                       <div class="chips-wrap">
                         <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Delgada" /><span>Delgada</span></label>
                         <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Hinchada/Obesa" /><span>Hinchada/Obesa</span></label>
                         <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Dentada" /><span>Dentada</span></label>
                         <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Agrietada" /><span>Agrietada</span></label>
+                        <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Corta / Contraída" /><span>Corta / Contraída</span></label>
+                        <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Larga" /><span>Larga</span></label>
+                        <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Puntos rojos" /><span>Puntos rojos</span></label>
+                        <label class="chip-option"><input type="checkbox" name="lenguaForma" value="Manchas púrpuras" /><span>Manchas púrpuras</span></label>
                       </div>
                     </div>
                   </div>
@@ -356,7 +360,7 @@
                     </div>
                   </div>
 
-                  <div class="form-group">
+                  <div class="form-group" style="margin-bottom:0.8rem;">
                     <label class="field-label">Movimiento y Vitalidad</label>
                     <div class="chips-wrap">
                       <label class="chip-option"><input type="checkbox" name="lenguaMovimiento" value="Rígida" /><span>Rígida</span></label>
@@ -364,6 +368,16 @@
                       <label class="chip-option"><input type="checkbox" name="lenguaMovimiento" value="Desviada" /><span>Desviada</span></label>
                       <label class="chip-option"><input type="checkbox" name="lenguaMovimiento" value="Flácida" /><span>Flácida</span></label>
                       <label class="chip-option"><input type="checkbox" name="lenguaMovimiento" value="Cuchareada" /><span>Cuchareada</span></label>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="field-label">Venas Sublinguales</label>
+                    <div class="chips-wrap">
+                      <label class="chip-option"><input type="checkbox" name="venasSublinguales" value="Normales" /><span>Normales</span></label>
+                      <label class="chip-option" title="Estancamiento de Qi / plenitud"><input type="checkbox" name="venasSublinguales" value="Distendidas / Gruesas" /><span>Distendidas / Gruesas</span></label>
+                      <label class="chip-option" title="Estasis de Sangre (Xue Yu)"><input type="checkbox" name="venasSublinguales" value="Oscuras / Violáceas" /><span>Oscuras / Violáceas</span></label>
+                      <label class="chip-option" title="Deficiencia de Qi y Sangre"><input type="checkbox" name="venasSublinguales" value="Finas / Pálidas" /><span>Finas / Pálidas</span></label>
                     </div>
                   </div>
                 </div>
@@ -395,12 +409,16 @@
                     </div>
                   </div>
                   <div class="form-group">
-                    <label class="field-label">Naturaleza</label>
+                    <label class="field-label">Naturaleza y Raíz de la Saburra</label>
                     <div class="chips-wrap">
                       <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Grasosa" /><span>Grasosa</span></label>
                       <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Pegajosa" /><span>Pegajosa</span></label>
+                      <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Resbaladiza / Acuosa" /><span>Resbaladiza / Acuosa</span></label>
+                      <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Seca / Áspera" /><span>Seca / Áspera</span></label>
+                      <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Cuajada / Requesón" /><span>Cuajada / Requesón</span></label>
                       <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Desprendible" /><span>Desprendible</span></label>
                       <label class="chip-option"><input type="checkbox" name="saburraNaturaleza" value="Con raíz" /><span>Con raíz</span></label>
+                      <label class="chip-option" title="Debilidad de Qi de Estómago / Riñón"><input type="checkbox" name="saburraNaturaleza" value="Sin raíz" /><span>Sin raíz</span></label>
                     </div>
                   </div>
                 </div>
@@ -1303,12 +1321,12 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js?v=10"></script>
-  <script src="js/db.js?v=10"></script>
-  <script src="js/signature.js?v=10"></script>
-  <script src="js/bodymap.js?v=10"></script>
-  <script src="js/pulse-analyzer.js?v=10"></script>
-  <script src="js/syndromes.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/rut.js?v=11"></script>
+  <script src="js/db.js?v=11"></script>
+  <script src="js/signature.js?v=11"></script>
+  <script src="js/bodymap.js?v=11"></script>
+  <script src="js/pulse-analyzer.js?v=11"></script>
+  <script src="js/syndromes.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>

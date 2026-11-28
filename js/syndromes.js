@@ -106,6 +106,9 @@ window.TcmSyndromeEngine = (function () {
     addIf(lp.lenguaForma);
     addIf(lp.lenguaLubricacion);
     addIf(lp.lenguaMovimiento);
+    if (Array.isArray(lp.venasSublinguales)) {
+      count += lp.venasSublinguales.filter((v) => v !== 'Normales').length;
+    }
     addIf(lp.saburraColor);
     addIf(lp.saburraEspesor);
     addIf(lp.saburraNaturaleza);
@@ -144,8 +147,8 @@ window.TcmSyndromeEngine = (function () {
     if (hasArr(s.orina, 'Escasa') || hasArr(s.orina, 'Con dolor')) heatPts += 1.5;
     if (hasArr(s.heces, 'No digeridas') || hasArr(s.heces, 'Diarrea')) coldPts += 1;
     if (hasArr(s.heces, 'Secas') || hasArr(s.heces, 'Duras') || hasArr(s.heces, 'Olor fuerte')) heatPts += 1.5;
-    if (lp.lenguaColor === 'Pálida' || lp.lenguaColor === 'Azulada / Cianótica') coldPts += 2;
-    if (['Roja', 'Roja oscura / Carmesí', 'Punta roja', 'Bordes rojos'].includes(lp.lenguaColor)) heatPts += 2.5;
+    if (lp.lenguaColor === 'Pálida' || lp.lenguaColor === 'Azulada / Cianótica' || hasArr(lp.saburraNaturaleza, 'Resbaladiza / Acuosa')) coldPts += 2;
+    if (['Roja', 'Roja oscura / Carmesí', 'Punta roja', 'Bordes rojos'].includes(lp.lenguaColor) || hasArr(lp.lenguaForma, 'Puntos rojos') || hasArr(lp.saburraNaturaleza, 'Seca / Áspera')) heatPts += 2.5;
     if (lp.saburraColor === 'Blanca') coldPts += 1;
     if (lp.saburraColor === 'Amarilla clara' || lp.saburraColor === 'Amarilla oscura') heatPts += 2;
     if (lp.pulsoVelocidad === 'Lento (Chi)') coldPts += 2;
@@ -162,7 +165,7 @@ window.TcmSyndromeEngine = (function () {
     if (hasArr(s.apetito, 'Distensión') || hasArr(s.apetito, 'Pesadez') || hasArr(s.cefalea, 'Cefalea pulsátil') || hasArr(s.toraxResp, 'Opresión torácica')) shiPts += 1.8;
     if (lp.pulsoFuerza === 'Débil / Deficiente (Xu)' || hasArr(lp.pulsoPatologico, 'Vacío') || hasArr(lp.pulsoPatologico, 'Débil') || hasArr(lp.pulsoPatologico, 'Diminuto') || hasArr(lp.pulsoPatologico, 'Filiforme') || hasArr(lp.pulsoPatologico, 'Blando')) xuPts += 2.5;
     if (lp.pulsoFuerza === 'Fuerte / Exceso (Shi)' || hasArr(lp.pulsoPatologico, 'Lleno') || hasArr(lp.pulsoPatologico, 'Rebosante') || hasArr(lp.pulsoPatologico, 'Grande') || hasArr(lp.pulsoPatologico, 'De Cuerda') || hasArr(lp.pulsoPatologico, 'Tenso')) shiPts += 2.5;
-    if (hasArr(lp.lenguaForma, 'Dentada') || hasArr(lp.lenguaForma, 'Delgada') || lp.saburraColor === 'Sin saburra (Pelada)') xuPts += 2;
+    if (hasArr(lp.lenguaForma, 'Dentada') || hasArr(lp.lenguaForma, 'Delgada') || lp.saburraColor === 'Sin saburra (Pelada)' || hasArr(lp.saburraNaturaleza, 'Sin raíz') || hasArr(lp.venasSublinguales, 'Finas / Pálidas')) xuPts += 2;
     if (lp.saburraEspesor === 'Espesa / Gruesa') shiPts += 2;
 
     // Factores patógenos asociados
@@ -205,6 +208,8 @@ window.TcmSyndromeEngine = (function () {
     if (
       hasArr(s.menstColor, 'Morado y coágulos') ||
       lp.lenguaColor === 'Púrpura / Violácea' ||
+      hasArr(lp.lenguaForma, 'Manchas púrpuras') ||
+      hasArr(lp.venasSublinguales, 'Oscuras / Violáceas') ||
       hasArr(lp.pulsoPatologico, 'Rugoso/Áspero') ||
       hasPinType('agudo')
     ) {
@@ -287,6 +292,7 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.constitucional, 'Manos y pies fríos') && s.frioCalor !== 'Frío', weight: 1.8, label: 'Manos y pies fríos por bloqueo distal de Qi' },
           { when: s.energiaDescanso === 'Empeora', weight: 2, label: 'Cansancio que no alivia con reposo' },
           { when: lp.lenguaColor === 'Bordes rojos', weight: 2.8, core: true, source: 'lengua', label: 'Lengua con bordes rojos' },
+          { when: hasArr(lp.venasSublinguales, 'Distendidas / Gruesas'), weight: 2.2, source: 'lengua', label: 'Venas sublinguales distendidas' },
           { when: Boolean(lp.zonaBordes), weight: 1.8, source: 'lengua', label: 'Hallazgos en bordes linguales (H/VB)' },
           { when: posMatch('izqGuan', ['zang'], ['cuerda']), weight: 3.4, core: true, source: 'pulso', label: 'Guan Izq. (Zang Hígado) en Cuerda' },
           { when: hasArr(lp.pulsoPatologico, 'De Cuerda'), weight: 3.5, core: true, source: 'pulso', label: 'Pulso de Cuerda (Xian)' }
@@ -400,6 +406,7 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.menstCantidad, 'Hipomenorrea') || hasArr(s.menstCantidad, 'Amenorrea'), weight: 3, core: true, label: 'Hipomenorrea / Amenorrea' },
           { when: hasArr(s.menstCiclo, 'Retrasada') || hasArr(s.menstColor, 'Pálido y fino'), weight: 2.4, label: 'Ciclo retrasado o sangre pálida y fluida' },
           { when: lp.lenguaColor === 'Pálida' && hasArr(lp.lenguaForma, 'Delgada'), weight: 3.5, core: true, source: 'lengua', label: 'Lengua pálida y delgada' },
+          { when: hasArr(lp.venasSublinguales, 'Finas / Pálidas'), weight: 2.4, source: 'lengua', label: 'Venas sublinguales finas y pálidas' },
           { when: lp.lenguaColor === 'Pálida', weight: 2, source: 'lengua', label: 'Lengua pálida' },
           { when: posMatch('izqGuan', ['zang'], ['filiforme', 'debil', 'rugoso']), weight: 3.2, core: true, source: 'pulso', label: 'Guan Izq. (Zang Hígado) Filiforme / Débil' },
           { when: hasArr(lp.pulsoPatologico, 'Filiforme') || hasArr(lp.pulsoPatologico, 'Rugoso/Áspero'), weight: 2.8, core: true, source: 'pulso', label: 'Pulso Filiforme o Rugoso (Se)' }
@@ -526,7 +533,7 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.sed, 'Boca seca'), weight: 2.5, core: true, label: 'Boca y garganta secas' },
           { when: hasArr(s.sed, 'Beber a sorbos'), weight: 3, core: true, label: 'Deseo de beber en pequeños sorbos' },
           { when: hasArr(s.heces, 'Secas') || hasArr(s.heces, 'Estreñimiento'), weight: 2, label: 'Heces secas por déficit de líquidos' },
-          { when: lp.saburraColor === 'Sin saburra (Pelada)' || lp.saburraEspesor === 'Geográfica / Parcheada', weight: 3.5, core: true, source: 'lengua', label: 'Lengua pelada o saburra geográfica' },
+          { when: lp.saburraColor === 'Sin saburra (Pelada)' || lp.saburraEspesor === 'Geográfica / Parcheada' || hasArr(lp.saburraNaturaleza, 'Sin raíz'), weight: 3.5, core: true, source: 'lengua', label: 'Lengua pelada, geográfica o saburra sin raíz' },
           { when: hasArr(lp.lenguaForma, 'Agrietada') || lp.lenguaLubricacion === 'Seca', weight: 2.4, source: 'lengua', label: 'Lengua seca o agrietada en el centro' },
           { when: posMatch('derGuan', ['fu'], ['filiforme', 'superficial']), weight: 3, core: true, source: 'pulso', label: 'Guan Der. (Fu Estómago) Filiforme / Flotante-vacío' },
           { when: hasArr(lp.pulsoPatologico, 'Filiforme'), weight: 2, source: 'pulso', label: 'Pulso Filiforme (Xi)' }
@@ -733,6 +740,7 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.toraxResp, 'Opresión torácica') && hasPinType('agudo'), weight: 2.2, label: 'Dolor/opresión punzante localizada' },
           { when: hasPinType('agudo'), weight: 2.5, core: true, source: 'dolor', label: 'Dolor agudo / punzante localizado en mapa' },
           { when: lp.lenguaColor === 'Púrpura / Violácea' || lp.lenguaColor === 'Azulada / Cianótica', weight: 4.2, core: true, source: 'lengua', label: 'Lengua púrpura, violácea o azulada' },
+          { when: hasArr(lp.venasSublinguales, 'Oscuras / Violáceas') || hasArr(lp.lenguaForma, 'Manchas púrpuras'), weight: 4, core: true, source: 'lengua', label: 'Venas sublinguales oscuras/violáceas o manchas púrpuras' },
           { when: hasArr(lp.pulsoPatologico, 'Rugoso/Áspero') || lp.pulsoRitmo === 'Anudado (Jie)', weight: 3.4, core: true, source: 'pulso', label: 'Pulso Rugoso (Se) o Anudado' }
         ]
       },
