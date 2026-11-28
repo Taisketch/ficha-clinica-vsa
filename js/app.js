@@ -589,6 +589,10 @@
         hecesObs: document.getElementById('hecesObs').value.trim(),
         orina: getCheckedValues('orina'),
         orinaColor: document.getElementById('orinaColor').value.trim(),
+        toraxResp: getCheckedValues('toraxResp'),
+        cefalea: getCheckedValues('cefalea'),
+        bocaEstomago: getCheckedValues('bocaEstomago'),
+        constitucional: getCheckedValues('constitucional'),
         menstCiclo: getCheckedValues('menstCiclo'),
         menstCantidad: getCheckedValues('menstCantidad'),
         menstColor: getCheckedValues('menstColor'),
@@ -691,6 +695,10 @@
     document.getElementById('hecesObs').value = s.hecesObs || '';
     setCheckedValues('orina', s.orina);
     document.getElementById('orinaColor').value = s.orinaColor || '';
+    setCheckedValues('toraxResp', s.toraxResp);
+    setCheckedValues('cefalea', s.cefalea);
+    setCheckedValues('bocaEstomago', s.bocaEstomago);
+    setCheckedValues('constitucional', s.constitucional);
     setCheckedValues('menstCiclo', s.menstCiclo);
     setCheckedValues('menstCantidad', s.menstCantidad);
     setCheckedValues('menstColor', s.menstColor);

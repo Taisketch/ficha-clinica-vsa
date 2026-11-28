@@ -1,15 +1,9 @@
 /**
  * Motor Clínico de Diferenciación de Síndromes en Medicina Tradicional China (Bian Zheng)
- * Basado en los criterios clásicos de Zang-Fu, Sustancias Vitales y Ocho Principios (G. Maciocia).
+ * Basado en las Diez Preguntas (Shi Wen), Zang-Fu, Sustancias Vitales y Ocho Principios (G. Maciocia).
  * Cruza en tiempo real: 3. Síntomas + 2. Lengua y Pulso + 4. Carácter del dolor.
  */
 window.TcmSyndromeEngine = (function () {
-  /**
-   * Evalúa el estado completo de la ficha y devuelve:
-   * - totalSignals: número total de signos/síntomas clínicos marcados
-   * - eightPrinciples: balance de Ocho Principios (Frío/Calor, Xu/Shi, factores patógenos)
-   * - topSyndromes: lista ordenada de síndromes compatibles con evidencia detallada
-   */
   function analyzeRecord(record) {
     const lp = record?.lenguaPulso || {};
     const s = record?.sintomas || {};
@@ -19,7 +13,6 @@ window.TcmSyndromeEngine = (function () {
     const hasPinType = (type) =>
       Array.isArray(zd?.mapaCorporal?.pins) && zd.mapaCorporal.pins.some((p) => p.type === type);
 
-    // Conteo de señales activas para saber si hay datos suficientes
     const totalSignals = countActiveSignals(lp, s, zd);
     if (totalSignals === 0) {
       return {
@@ -29,10 +22,7 @@ window.TcmSyndromeEngine = (function () {
       };
     }
 
-    // ==================== 1. OCHO PRINCIPIOS (BA GANG) ====================
     const eightPrinciples = computeEightPrinciples(lp, s, zd, hasArr, hasPinType);
-
-    // ==================== 2. SÍNDROMES ZANG-FU Y SUSTANCIAS ====================
     const definitions = buildSyndromeCatalog(lp, s, zd, hasArr, hasPinType);
 
     const scored = [];
@@ -53,8 +43,6 @@ window.TcmSyndromeEngine = (function () {
         }
       }
 
-      // Se requiere al menos 2 hallazgos compatibles (o 1 hallazgo patognomónico fuerte >= 4 pts + otro)
-      // y superar el umbral mínimo clínico para evitar falsos positivos con 1 solo clic aislado.
       const minThreshold = totalSignals <= 2 ? 3.5 : 4.5;
       if (matched.length >= 2 && score >= minThreshold && (coreHits >= 1 || score >= 6.5)) {
         const confidencePct = Math.min(96, Math.round((score / def.refMax) * 100));
@@ -99,11 +87,18 @@ window.TcmSyndromeEngine = (function () {
 
   function countActiveSignals(lp, s, zd) {
     let count = 0;
+    const ignoreValues = new Set([
+      'Normal',
+      'Normal (Moderado)',
+      'Regular',
+      'Moderada',
+      'Rosada pálida (Normal)',
+      'Delgada (Normal)',
+      'Sin dolor'
+    ]);
     const addIf = (v) => {
       if (Array.isArray(v)) count += v.length;
-      else if (v && v !== 'Normal' && v !== 'Normal (Moderado)' && v !== 'Regular' && v !== 'Moderada' && v !== 'Rosada pálida (Normal)' && v !== 'Delgada (Normal)' && v !== 'Sin dolor') {
-        count += 1;
-      }
+      else if (v && !ignoreValues.has(v)) count += 1;
     };
 
     Object.values(s).forEach(addIf);
@@ -133,6 +128,9 @@ window.TcmSyndromeEngine = (function () {
     // Frío vs Calor
     if (s.frioCalor === 'Frío') coldPts += 3;
     if (s.frioCalor === 'Calor') heatPts += 3;
+    if (hasArr(s.constitucional, 'Manos y pies fríos')) coldPts += 2;
+    if (hasArr(s.menstOtros, 'Leucorrea clara/blanca') || hasArr(s.toraxResp, 'Tos con flema clara')) coldPts += 1.8;
+    if (hasArr(s.menstOtros, 'Leucorrea amarilla/densa') || hasArr(s.toraxResp, 'Tos con flema amarilla') || hasArr(s.bocaEstomago, 'Boca amarga') || hasArr(s.bocaEstomago, 'Reflujo / Acidez')) heatPts += 1.8;
     if (hasArr(s.sedTemp, 'Calientes')) coldPts += 2;
     if (hasArr(s.sedTemp, 'Fríos')) heatPts += 2;
     if (hasArr(s.sed, 'Ausencia') || hasArr(s.sed, 'Poca')) coldPts += 1.5;
@@ -154,8 +152,9 @@ window.TcmSyndromeEngine = (function () {
     if (s.energiaDescanso === 'Empeora') shiPts += 2;
     if (Array.isArray(s.energiaHorario) && s.energiaHorario.length > 0) xuPts += 1.5;
     if (hasArr(s.sudor, 'En reposo') || hasArr(s.sudor, 'De noche')) xuPts += 2;
+    if (hasArr(s.toraxResp, 'Voz débil') || hasArr(s.cefalea, 'Cefalea sorda') || hasArr(s.constitucional, 'Debilidad lumbar/rodillas') || hasArr(s.constitucional, 'Caída cabello / uñas frágiles')) xuPts += 2;
     if (hasArr(s.apetito, 'Poco')) xuPts += 1;
-    if (hasArr(s.apetito, 'Distensión') || hasArr(s.apetito, 'Pesadez')) shiPts += 1.5;
+    if (hasArr(s.apetito, 'Distensión') || hasArr(s.apetito, 'Pesadez') || hasArr(s.cefalea, 'Cefalea pulsátil') || hasArr(s.toraxResp, 'Opresión torácica')) shiPts += 1.8;
     if (lp.pulsoFuerza === 'Débil / Deficiente (Xu)' || hasArr(lp.pulsoPatologico, 'Débil') || hasArr(lp.pulsoPatologico, 'Filiforme')) xuPts += 2.5;
     if (lp.pulsoFuerza === 'Fuerte / Exceso (Shi)' || hasArr(lp.pulsoPatologico, 'Rebosante') || hasArr(lp.pulsoPatologico, 'De Cuerda') || hasArr(lp.pulsoPatologico, 'Tenso')) shiPts += 2.5;
     if (hasArr(lp.lenguaForma, 'Dentada') || hasArr(lp.lenguaForma, 'Delgada') || lp.saburraColor === 'Sin saburra (Pelada)') xuPts += 2;
@@ -164,6 +163,12 @@ window.TcmSyndromeEngine = (function () {
     // Factores patógenos asociados
     if (
       hasArr(s.apetito, 'Pesadez') ||
+      hasArr(s.cefalea, 'Cabeza pesada') ||
+      hasArr(s.bocaEstomago, 'Boca pastosa') ||
+      hasArr(s.toraxResp, 'Tos con flema clara') ||
+      hasArr(s.toraxResp, 'Tos con flema amarilla') ||
+      hasArr(s.constitucional, 'Edema tobillos/piernas') ||
+      hasArr(s.constitucional, 'Edema facial/manos') ||
       hasArr(s.sueno, 'Inquieto, pesadez') ||
       hasArr(s.heces, 'Pastosas') ||
       hasArr(lp.saburraNaturaleza, 'Grasosa') ||
@@ -174,12 +179,22 @@ window.TcmSyndromeEngine = (function () {
     }
     if (
       hasArr(s.apetito, 'Distensión') ||
+      hasArr(s.toraxResp, 'Suspiros frecuentes') ||
+      hasArr(s.toraxResp, 'Nudo en garganta') ||
+      hasArr(s.toraxResp, 'Opresión torácica') ||
       hasArr(s.emociones, 'Frustración') ||
       hasArr(s.emociones, 'Rabia') ||
       hasArr(s.menstOtros, 'SPM') ||
       hasArr(lp.pulsoPatologico, 'De Cuerda')
     ) {
       pathogens.add('Estancamiento de Qi');
+    }
+    if (
+      hasArr(s.bocaEstomago, 'Reflujo / Acidez') ||
+      hasArr(s.bocaEstomago, 'Náuseas') ||
+      hasArr(s.bocaEstomago, 'Eructos / Hipo')
+    ) {
+      pathogens.add('Rebeldía de Qi (Qi Ni)');
     }
     if (
       hasArr(s.menstColor, 'Morado y coágulos') ||
@@ -191,6 +206,7 @@ window.TcmSyndromeEngine = (function () {
     }
     if (
       lp.lenguaLubricacion === 'Seca' ||
+      hasArr(s.toraxResp, 'Tos seca') ||
       hasArr(s.ojos, 'Secos') ||
       hasArr(s.sed, 'Boca seca') ||
       hasArr(lp.lenguaForma, 'Agrietada')
@@ -214,7 +230,7 @@ window.TcmSyndromeEngine = (function () {
     let natureLabel = 'Sin predominio Xu/Shi definido';
     if (xuPts >= shiPts + 2.5) natureLabel = 'Tendencia a Deficiencia (Xu)';
     else if (shiPts >= xuPts + 2.5) natureLabel = 'Tendencia a Exceso / Estancamiento (Shi)';
-    else if (xuPts >= 2.5 && shiPts >= 2.5) natureLabel = 'Cuadro Mixto: Deficiencia de raíz + Exceso/Estancamiento (Ben Xu Biao Shi)';
+    else if (xuPts >= 2.5 && shiPts >= 2.5) natureLabel = 'Cuadro Mixto: Deficiencia de raíz + Estancamiento/Exceso (Ben Xu Biao Shi)';
 
     return {
       thermalLabel,
@@ -230,23 +246,45 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Estancamiento de Qi de Hígado',
         pinyin: 'Gan Qi Yu Jie',
         organo: 'Hígado / VB',
-        refMax: 16,
+        refMax: 18,
         resumen: 'Bloqueo de la libre circulación del Qi por tensión emocional, estrés o frustración sostenida.',
         principio: 'Movilizar el Qi de Hígado, desbloquear el mecanismo del Qi y armonizar las emociones (Shu Gan Li Qi).',
         puntos: 'H3 (Taichong), IG4 (Hegu), SJ6 (Zhigou), MC6 (Neiguan), VB34 (Yanglingquan), H14 (Qimen)',
         rules: [
+          { when: hasArr(s.toraxResp, 'Suspiros frecuentes'), weight: 3.4, core: true, label: 'Suspiros frecuentes' },
+          { when: hasArr(s.toraxResp, 'Nudo en garganta'), weight: 3.8, core: true, label: 'Sensación de nudo en garganta (Mei He Qi)' },
+          { when: hasArr(s.toraxResp, 'Opresión torácica'), weight: 2.2, label: 'Opresión torácica / hipocondrial' },
           { when: hasArr(s.emociones, 'Frustración'), weight: 3, core: true, label: 'Frustración' },
           { when: hasArr(s.emociones, 'Rabia'), weight: 2.8, core: true, label: 'Rabia / Irritabilidad' },
           { when: hasArr(s.emociones, 'Ansiedad'), weight: 1.5, label: 'Ansiedad tensional' },
-          { when: hasArr(s.apetito, 'Distensión'), weight: 3, core: true, label: 'Distensión epigástrica/abdominal' },
-          { when: hasArr(s.menstCiclo, 'Irregular'), weight: 2.5, core: true, label: 'Ciclo menstrual irregular' },
+          { when: hasArr(s.apetito, 'Distensión'), weight: 2.8, core: true, label: 'Distensión epigástrica/abdominal' },
+          { when: hasArr(s.menstCiclo, 'Irregular'), weight: 2.4, core: true, label: 'Ciclo menstrual irregular' },
           { when: hasArr(s.menstOtros, 'SPM'), weight: 2.8, core: true, label: 'Síndrome premenstrual (SPM)' },
           { when: hasArr(s.menstOtros, 'Dismenorrea'), weight: 2, label: 'Dismenorrea' },
+          { when: hasArr(s.constitucional, 'Manos y pies fríos') && s.frioCalor !== 'Frío', weight: 1.8, label: 'Manos y pies fríos por bloqueo distal de Qi' },
           { when: s.energiaDescanso === 'Empeora', weight: 2, label: 'Cansancio que no alivia con reposo' },
-          { when: hasArr(s.saborPref, 'Ácido'), weight: 1.2, label: 'Afinidad por sabor ácido (Madera)' },
           { when: lp.lenguaColor === 'Bordes rojos', weight: 2.8, core: true, source: 'lengua', label: 'Lengua con bordes rojos' },
           { when: Boolean(lp.zonaBordes), weight: 1.8, source: 'lengua', label: 'Hallazgos en bordes linguales (H/VB)' },
           { when: hasArr(lp.pulsoPatologico, 'De Cuerda'), weight: 3.5, core: true, source: 'pulso', label: 'Pulso de Cuerda (Xian)' }
+        ]
+      },
+      {
+        id: 'wei_qi_shang_ni',
+        nombre: 'Rebeldía de Qi de Estómago / Hígado invadiendo Estómago',
+        pinyin: 'Wei Qi Shang Ni / Gan Fan Wei',
+        organo: 'Estómago + Hígado',
+        refMax: 16,
+        resumen: 'Fallo en el descenso fisiológico del Qi de Estómago (a menudo disparado por Qi de Hígado estancado).',
+        principio: 'Armonizar el Estómago, hacer descender el Qi rebelde y calmar el Hígado (He Wei Jiang Ni).',
+        puntos: 'MC6 (Neiguan), RM12 (Zhongwan), RM13 (Shangwan), E36 (Zusanli), H3 (Taichong), B4 (Gongsun)',
+        rules: [
+          { when: hasArr(s.bocaEstomago, 'Reflujo / Acidez'), weight: 4, core: true, label: 'Reflujo ácido / regurgitación o acidez' },
+          { when: hasArr(s.bocaEstomago, 'Eructos / Hipo'), weight: 3.5, core: true, label: 'Eructos frecuentes o hipo' },
+          { when: hasArr(s.bocaEstomago, 'Náuseas'), weight: 3.4, core: true, label: 'Náuseas' },
+          { when: hasArr(s.apetito, 'Distensión'), weight: 2.4, label: 'Distensión epigástrica' },
+          { when: hasArr(s.emociones, 'Frustración') || hasArr(s.emociones, 'Rabia') || hasArr(s.emociones, 'Ansiedad'), weight: 2, label: 'Componente emocional / estrés asociado' },
+          { when: hasArr(s.toraxResp, 'Suspiros frecuentes'), weight: 1.6, label: 'Suspiros frecuentes' },
+          { when: hasArr(lp.pulsoPatologico, 'De Cuerda') || hasArr(lp.pulsoPatologico, 'Resbaladizo'), weight: 2.5, source: 'pulso', label: 'Pulso de Cuerda o Resbaladizo en Guan' }
         ]
       },
       {
@@ -259,11 +297,11 @@ window.TcmSyndromeEngine = (function () {
         principio: 'Armonizar el Hígado, desbloquear el Qi y fortalecer el Bazo (Shu Gan Jian Pi).',
         puntos: 'H3 (Taichong), H13 (Zhangmen), E36 (Zusanli), B6 (Sanyinjiao), RM12 (Zhongwan), VB34 (Yanglingquan)',
         rules: [
-          { when: hasArr(s.emociones, 'Frustración') || hasArr(s.emociones, 'Rabia'), weight: 2.8, core: true, label: 'Irritabilidad / Frustración' },
+          { when: hasArr(s.emociones, 'Frustración') || hasArr(s.emociones, 'Rabia') || hasArr(s.toraxResp, 'Suspiros frecuentes'), weight: 2.8, core: true, label: 'Irritabilidad / Frustración / Suspiros' },
           { when: hasArr(s.emociones, 'Preocupación excesiva'), weight: 2, label: 'Preocupación / Rumia' },
           { when: hasArr(s.apetito, 'Distensión'), weight: 3, core: true, label: 'Distensión abdominal' },
           { when: hasArr(s.apetito, 'Poco'), weight: 2, label: 'Poco apetito' },
-          { when: (hasArr(s.heces, 'Diarrea') || hasArr(s.heces, 'Blandas') || hasArr(s.heces, 'Pastosas')) && hasArr(s.heces, 'Estreñimiento'), weight: 3.5, core: true, label: 'Alternancia diarrea / estreñimiento' },
+          { when: (hasArr(s.heces, 'Diarrea') || hasArr(s.heces, 'Blandas') || hasArr(s.heces, 'Pastosas')) && hasArr(s.heces, 'Estreñimiento'), weight: 3.6, core: true, label: 'Alternancia diarrea / estreñimiento' },
           { when: hasArr(s.heces, 'Pastosas') || hasArr(s.heces, 'Blandas'), weight: 2.2, core: true, label: 'Heces blandas o pastosas' },
           { when: s.energiaComidas === 'Empeora', weight: 2, label: 'Energía empeora tras las comidas' },
           { when: hasArr(lp.lenguaForma, 'Dentada') && lp.lenguaColor === 'Bordes rojos', weight: 3.5, core: true, source: 'lengua', label: 'Lengua dentada con bordes rojos' },
@@ -275,7 +313,7 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Ascenso de Fuego de Hígado',
         pinyin: 'Gan Huo Shang Yan',
         organo: 'Hígado / VB',
-        refMax: 17,
+        refMax: 18,
         resumen: 'Calor pleno que asciende a la cabeza y agita la Sangre y el Shen.',
         principio: 'Drenar el Fuego de Hígado, aclarar el Calor y calmar la mente (Xie Gan Huo).',
         puntos: 'H2 (Xingjian), H3 (Taichong), VB20 (Fengchi), Taiyang, VB13 (Benshen), B6 (Sanyinjiao)',
@@ -283,13 +321,13 @@ window.TcmSyndromeEngine = (function () {
           { when: s.frioCalor === 'Calor', weight: 2.5, core: true, label: 'Sensación de Calor' },
           { when: hasArr(s.emociones, 'Rabia'), weight: 3, core: true, label: 'Rabia / Irritabilidad marcada' },
           { when: hasArr(s.ojos, 'Rojos'), weight: 3.2, core: true, label: 'Ojos rojos' },
+          { when: hasArr(s.cefalea, 'Sienes / Hemicránea') || hasArr(s.cefalea, 'Cefalea pulsátil'), weight: 3, core: true, label: 'Cefalea temporal/sienes o pulsátil intensa' },
+          { when: hasArr(s.bocaEstomago, 'Boca amarga'), weight: 2.6, core: true, label: 'Boca amarga al despertar' },
           { when: hasArr(s.oidos, 'Tinnitus'), weight: 2.2, label: 'Tinnitus agudo' },
           { when: hasArr(s.ojos, 'Vértigo'), weight: 2, label: 'Vértigo / Mareos' },
-          { when: hasArr(s.sueno, 'Inquieto, pesadillas'), weight: 2.5, label: 'Sueño inquieto con pesadillas' },
-          { when: hasArr(s.saborPref, 'Amargo'), weight: 1.8, label: 'Sabor amargo' },
+          { when: hasArr(s.sueno, 'Inquieto, pesadillas'), weight: 2.4, label: 'Sueño inquieto con pesadillas' },
           { when: hasArr(s.heces, 'Estreñimiento') || hasArr(s.heces, 'Secas'), weight: 1.8, label: 'Estreñimiento con heces secas' },
           { when: hasArr(s.orina, 'Escasa'), weight: 1.5, label: 'Orina escasa/concentrada' },
-          { when: hasArr(s.sedTemp, 'Fríos') || hasArr(s.sed, 'Insaciable'), weight: 1.8, label: 'Sed con preferencia por bebidas frías' },
           { when: lp.lenguaColor === 'Roja' || lp.lenguaColor === 'Bordes rojos', weight: 2.8, core: true, source: 'lengua', label: 'Lengua roja / bordes rojos' },
           { when: lp.saburraColor === 'Amarilla clara' || lp.saburraColor === 'Amarilla oscura', weight: 2.2, source: 'lengua', label: 'Saburra amarilla' },
           { when: hasArr(lp.pulsoPatologico, 'De Cuerda') && lp.pulsoVelocidad === 'Rápido (Shuo)', weight: 3.5, core: true, source: 'pulso', label: 'Pulso de Cuerda y Rápido' }
@@ -300,16 +338,17 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Ascenso de Yang de Hígado',
         pinyin: 'Gan Yang Shang Kang',
         organo: 'Hígado / Riñón',
-        refMax: 15,
+        refMax: 16,
         resumen: 'Hiperactividad del Yang en la parte superior sobre una base de deficiencia de Yin o Sangre de Hígado/Riñón.',
         principio: 'Subyugar el Yang de Hígado y nutrir el Yin de Hígado y Riñón (Ping Gan Qian Yang).',
         puntos: 'H3 (Taichong), VB20 (Fengchi), IG4 (Hegu), SJ5 (Waiguan), B6 (Sanyinjiao), R3 (Taixi), H8 (Ququan)',
         rules: [
-          { when: hasArr(s.ojos, 'Vértigo'), weight: 3, core: true, label: 'Vértigo / Mareos' },
+          { when: hasArr(s.cefalea, 'Sienes / Hemicránea') || hasArr(s.cefalea, 'Cefalea pulsátil'), weight: 3.2, core: true, label: 'Cefalea en sienes / hemicránea o pulsátil' },
+          { when: hasArr(s.ojos, 'Vértigo'), weight: 2.8, core: true, label: 'Vértigo / Mareos' },
           { when: hasArr(s.oidos, 'Tinnitus'), weight: 2.5, core: true, label: 'Tinnitus / Acúfenos' },
-          { when: hasArr(s.emociones, 'Rabia') || hasArr(s.emociones, 'Frustración'), weight: 2.5, label: 'Irritabilidad / Tensión' },
+          { when: hasArr(s.emociones, 'Rabia') || hasArr(s.emociones, 'Frustración'), weight: 2.2, label: 'Irritabilidad / Tensión' },
           { when: hasArr(s.ojos, 'Secos') || hasArr(s.ojos, 'Visión borrosa'), weight: 2, label: 'Ojos secos o visión borrosa' },
-          { when: hasArr(s.sueno, 'Despierta fácil') || hasArr(s.sueno, 'Dificultad p/dormir'), weight: 1.8, label: 'Insomnio / Sueño superficial' },
+          { when: hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 1.8, label: 'Debilidad lumbar/rodillas (raíz Yin Xu)' },
           { when: lp.saburraColor === 'Sin saburra (Pelada)' || lp.saburraEspesor === 'Escasa', weight: 2.2, source: 'lengua', label: 'Saburra escasa o ausente' },
           { when: hasArr(lp.pulsoPatologico, 'De Cuerda'), weight: 2.8, core: true, source: 'pulso', label: 'Pulso de Cuerda' }
         ]
@@ -319,18 +358,19 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Deficiencia de Sangre de Hígado',
         pinyin: 'Gan Xue Xu',
         organo: 'Hígado',
-        refMax: 15,
-        resumen: 'Insuficiencia de Xue de Hígado para nutrir ojos, tendones, útero y enraizar el Hun.',
+        refMax: 17,
+        resumen: 'Insuficiencia de Xue de Hígado para nutrir ojos, tendones, uñas, cabello, útero y enraizar el Hun.',
         principio: 'Nutrir la Sangre de Hígado y tonificar el Bazo para generar Xue (Bu Gan Yang Xue).',
         puntos: 'H8 (Ququan), E36 (Zusanli), B6 (Sanyinjiao), V17 (Geshu), V18 (Ganshu), V20 (Pishu), RM4 (Guanyuan)',
         rules: [
-          { when: hasArr(s.ojos, 'Visión borrosa'), weight: 3, core: true, label: 'Visión borrosa' },
-          { when: hasArr(s.ojos, 'Secos'), weight: 2.6, core: true, label: 'Ojos secos' },
-          { when: hasArr(s.ojos, 'Vértigo'), weight: 2.2, label: 'Mareos posturales' },
+          { when: hasArr(s.constitucional, 'Calambres musculares'), weight: 3.2, core: true, label: 'Calambres musculares o tics (tendones)' },
+          { when: hasArr(s.constitucional, 'Caída cabello / uñas frágiles'), weight: 2.8, core: true, label: 'Caída de cabello / uñas quebradizas' },
+          { when: hasArr(s.cefalea, 'Coronilla / Vértice') || hasArr(s.cefalea, 'Cefalea sorda'), weight: 2.6, core: true, label: 'Cefalea en coronilla (Jue Yin) o sorda' },
+          { when: hasArr(s.ojos, 'Visión borrosa'), weight: 2.8, core: true, label: 'Visión borrosa' },
+          { when: hasArr(s.ojos, 'Secos'), weight: 2.5, core: true, label: 'Ojos secos' },
+          { when: hasArr(s.ojos, 'Vértigo'), weight: 2, label: 'Mareos posturales' },
           { when: hasArr(s.menstCantidad, 'Hipomenorrea') || hasArr(s.menstCantidad, 'Amenorrea'), weight: 3, core: true, label: 'Hipomenorrea / Amenorrea' },
-          { when: hasArr(s.menstCiclo, 'Retrasada'), weight: 2.2, label: 'Ciclo menstrual retrasado' },
-          { when: hasArr(s.menstColor, 'Pálido y fino'), weight: 2.5, label: 'Sangre menstrual pálida y fluida' },
-          { when: hasArr(s.sueno, 'Dificultad p/dormir') || hasArr(s.sueno, 'Inquieto, pesadillas'), weight: 1.8, label: 'Dificultad para conciliar sueño / ensueños' },
+          { when: hasArr(s.menstCiclo, 'Retrasada') || hasArr(s.menstColor, 'Pálido y fino'), weight: 2.4, label: 'Ciclo retrasado o sangre pálida y fluida' },
           { when: lp.lenguaColor === 'Pálida' && hasArr(lp.lenguaForma, 'Delgada'), weight: 3.5, core: true, source: 'lengua', label: 'Lengua pálida y delgada' },
           { when: lp.lenguaColor === 'Pálida', weight: 2, source: 'lengua', label: 'Lengua pálida' },
           { when: hasArr(lp.pulsoPatologico, 'Filiforme') || hasArr(lp.pulsoPatologico, 'Rugoso/Áspero'), weight: 2.8, core: true, source: 'pulso', label: 'Pulso Filiforme o Rugoso (Se)' }
@@ -352,8 +392,9 @@ window.TcmSyndromeEngine = (function () {
           { when: s.energiaComidas === 'Empeora', weight: 3, core: true, label: 'Somnolencia / baja energía tras comer' },
           { when: s.energiaDescanso === 'Mejora', weight: 1.8, label: 'Energía mejora con el descanso' },
           { when: hasArr(s.energiaHorario, 'En la mañana') || hasArr(s.energiaHorario, 'Durante todo el día'), weight: 2.2, label: 'Baja energía matinal o continua' },
+          { when: hasArr(s.cefalea, 'Frontal') || hasArr(s.cefalea, 'Cefalea sorda'), weight: 1.8, label: 'Cefalea frontal o sorda por fatiga' },
           { when: hasArr(s.emociones, 'Preocupación excesiva'), weight: 2, label: 'Preocupación / pensamiento excesivo' },
-          { when: hasArr(s.saborPref, 'Dulce'), weight: 1.8, label: 'Preferencia por sabor dulce' },
+          { when: hasArr(s.saborPref, 'Dulce'), weight: 1.6, label: 'Preferencia por sabor dulce' },
           { when: hasArr(lp.lenguaForma, 'Dentada'), weight: 3.4, core: true, source: 'lengua', label: 'Lengua con marcas dentales' },
           { when: lp.lenguaColor === 'Pálida' || hasArr(lp.lenguaForma, 'Hinchada/Obesa'), weight: 2, source: 'lengua', label: 'Lengua pálida o hinchada' },
           { when: lp.pulsoFuerza === 'Débil / Deficiente (Xu)' || hasArr(lp.pulsoPatologico, 'Débil'), weight: 2.5, source: 'pulso', label: 'Pulso Débil / Vacío' }
@@ -364,17 +405,17 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Deficiencia de Yang de Bazo',
         pinyin: 'Pi Yang Xu',
         organo: 'Bazo / Estómago',
-        refMax: 17,
-        resumen: 'Deficiencia del Qi de Bazo con Frío interno que impide calentar y transformar alimentos y líquidos.',
-        principio: 'Calentar y tonificar el Yang de Bazo (Wen Zhong Jian Pi) — ideal complementar con Moxibustión.',
+        refMax: 18,
+        resumen: 'Deficiencia del Qi de Bazo con Frío interno que impide calentar alimentos y movilizar líquidos.',
+        principio: 'Calentar y tonificar el Yang de Bazo y eliminar la Humedad fría (Wen Zhong Jian Pi) + Moxibustión.',
         puntos: 'E36 (Zusanli), B3 (Taibai), RM12 (Zhongwan), B9 (Yinlingquan), V20 (Pishu), RM4 (Guanyuan) + Moxa',
         rules: [
-          { when: s.frioCalor === 'Frío', weight: 3, core: true, label: 'Sensación de Frío' },
+          { when: s.frioCalor === 'Frío' || hasArr(s.constitucional, 'Manos y pies fríos'), weight: 3, core: true, label: 'Sensación de Frío / manos y pies fríos' },
           { when: hasArr(s.sedTemp, 'Calientes'), weight: 2.4, core: true, label: 'Preferencia por bebidas calientes' },
-          { when: hasArr(s.sed, 'Ausencia') || hasArr(s.sed, 'Poca'), weight: 1.8, label: 'Ausencia o poca sed' },
+          { when: hasArr(s.constitucional, 'Edema tobillos/piernas'), weight: 2.8, core: true, label: 'Edema en miembros inferiores' },
+          { when: hasArr(s.menstOtros, 'Leucorrea clara/blanca'), weight: 2.4, label: 'Leucorrea blanca/clara fluida' },
           { when: hasArr(s.heces, 'Diarrea') || hasArr(s.heces, 'No digeridas'), weight: 3.2, core: true, label: 'Diarrea o alimentos no digeridos en heces' },
           { when: hasArr(s.apetito, 'Poco') || hasArr(s.apetito, 'Distensión'), weight: 2, label: 'Poco apetito / distensión fría' },
-          { when: hasArr(s.energiaHorario, 'Durante todo el día'), weight: 1.8, label: 'Cansancio durante todo el día' },
           { when: lp.lenguaColor === 'Pálida' && lp.lenguaLubricacion === 'Muy Lubricada', weight: 3.5, core: true, source: 'lengua', label: 'Lengua pálida y muy húmeda' },
           { when: hasArr(lp.lenguaForma, 'Hinchada/Obesa') || hasArr(lp.lenguaForma, 'Dentada'), weight: 2, source: 'lengua', label: 'Lengua hinchada / dentada' },
           { when: lp.pulsoProfundidad === 'Profundo / Hundido (Chen)' && lp.pulsoVelocidad === 'Lento (Chi)', weight: 3, core: true, source: 'pulso', label: 'Pulso Profundo y Lento' }
@@ -385,20 +426,39 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Humedad / Flema-Humedad obstruyendo el Bazo',
         pinyin: 'Shi Kun Pi / Tan Shi',
         organo: 'Bazo / Estómago',
-        refMax: 16,
+        refMax: 18,
         resumen: 'Acumulación de Humedad o Flema que entorpece el ascenso del Yang claro y genera pesadez.',
         principio: 'Resolver la Humedad y transformar la Flema, activar el Bazo y armonizar el Centro (Hua Shi He Wei).',
         puntos: 'B9 (Yinlingquan), E40 (Fenglong), RM12 (Zhongwan), RM9 (Shuifen), B6 (Sanyinjiao), E36 (Zusanli), MC6',
         rules: [
-          { when: hasArr(s.apetito, 'Pesadez'), weight: 3.2, core: true, label: 'Sensación de pesadez digestiva/corporal' },
-          { when: hasArr(s.sueno, 'Inquieto, pesadez'), weight: 2.8, core: true, label: 'Sueño pesado / letargo y embotamiento' },
-          { when: hasArr(s.sed, 'Sed sin deseo') || hasArr(s.sed, 'Ausencia'), weight: 2.6, core: true, label: 'Sed sin deseo de beber o ausencia de sed' },
-          { when: hasArr(s.heces, 'Pastosas'), weight: 2.8, core: true, label: 'Heces pastosas / adherentes' },
-          { when: s.energiaComidas === 'Empeora', weight: 2, label: 'Pesadez/somnolencia postprandial' },
-          { when: hasArr(s.ojos, 'Vértigo'), weight: 1.8, label: 'Mareo con pesadez cefálica' },
+          { when: hasArr(s.cefalea, 'Cabeza pesada') || hasArr(s.cefalea, 'Frontal'), weight: 3.2, core: true, label: 'Cabeza pesada / embotada o cefalea frontal' },
+          { when: hasArr(s.bocaEstomago, 'Boca pastosa'), weight: 3, core: true, label: 'Boca pastosa / pegajosa' },
+          { when: hasArr(s.apetito, 'Pesadez'), weight: 3, core: true, label: 'Sensación de pesadez digestiva/corporal' },
+          { when: hasArr(s.sueno, 'Inquieto, pesadez'), weight: 2.6, core: true, label: 'Sueño pesado / letargo' },
+          { when: hasArr(s.sed, 'Sed sin deseo') || hasArr(s.sed, 'Ausencia'), weight: 2.5, core: true, label: 'Sed sin deseo de beber o ausencia de sed' },
+          { when: hasArr(s.heces, 'Pastosas'), weight: 2.6, core: true, label: 'Heces pastosas / adherentes' },
+          { when: hasArr(s.bocaEstomago, 'Náuseas') || hasArr(s.toraxResp, 'Opresión torácica'), weight: 2, label: 'Náuseas u opresión torácica/epigástrica' },
           { when: hasArr(lp.saburraNaturaleza, 'Grasosa') || hasArr(lp.saburraNaturaleza, 'Pegajosa'), weight: 3.5, core: true, source: 'lengua', label: 'Saburra grasosa o pegajosa' },
-          { when: lp.saburraEspesor === 'Espesa / Gruesa', weight: 2.4, source: 'lengua', label: 'Saburra espesa' },
           { when: hasArr(lp.pulsoPatologico, 'Resbaladizo'), weight: 3.2, core: true, source: 'pulso', label: 'Pulso Resbaladizo (Hua)' }
+        ]
+      },
+      {
+        id: 'tan_zu_fei',
+        nombre: 'Flema – Humedad o Flema – Calor en Pulmón',
+        pinyin: 'Tan Zu Fei',
+        organo: 'Pulmón / Bazo',
+        refMax: 16,
+        resumen: 'Obstrucción broncopulmonar por Flema que impide la difusión y descenso del Qi de Pulmón.',
+        principio: 'Transformar la Flema, despejar el Pulmón y restaurar el descenso del Qi pulmonar (Hua Tan Xuan Fei).',
+        puntos: 'E40 (Fenglong), P5 (Chize), P7 (Lieque), RM17 (Danzhong), RM12 (Zhongwan), V13 (Feishu)',
+        rules: [
+          { when: hasArr(s.toraxResp, 'Tos con flema clara'), weight: 3.8, core: true, label: 'Tos con expectoración blanca/clara (Flema-Humedad)' },
+          { when: hasArr(s.toraxResp, 'Tos con flema amarilla'), weight: 3.8, core: true, label: 'Tos con flema amarilla/densa (Flema-Calor)' },
+          { when: hasArr(s.toraxResp, 'Opresión torácica'), weight: 2.8, core: true, label: 'Opresión en el pecho' },
+          { when: hasArr(s.toraxResp, 'Disnea'), weight: 2.6, core: true, label: 'Falta de aire / Disnea' },
+          { when: hasArr(s.cefalea, 'Cabeza pesada') || hasArr(s.bocaEstomago, 'Boca pastosa'), weight: 2, label: 'Embotamiento cefálico o boca pastosa' },
+          { when: lp.saburraEspesor === 'Espesa / Gruesa' || hasArr(lp.saburraNaturaleza, 'Grasosa') || hasArr(lp.saburraNaturaleza, 'Pegajosa'), weight: 3, core: true, source: 'lengua', label: 'Saburra espesa o grasosa' },
+          { when: hasArr(lp.pulsoPatologico, 'Resbaladizo'), weight: 3, core: true, source: 'pulso', label: 'Pulso Resbaladizo (Hua)' }
         ]
       },
       {
@@ -406,14 +466,15 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Calor / Fuego de Estómago',
         pinyin: 'Wei Re / Wei Huo',
         organo: 'Estómago',
-        refMax: 15,
-        resumen: 'Exceso de Calor en el Estómago que acelera la digestión y consume los líquidos.',
+        refMax: 16,
+        resumen: 'Exceso de Calor en el Estómago que acelera la digestión, provoca reflujo ardiente y consume líquidos.',
         principio: 'Aclarar el Calor de Estómago, drenar el Fuego y proteger los líquidos (Qing Wei Xie Huo).',
         puntos: 'E44 (Neiting), E34 (Liangqiu), RM12 (Zhongwan), IG11 (Quchi), IG4 (Hegu), E25 (Tianshu)',
         rules: [
           { when: hasArr(s.apetito, 'Mucho') || hasArr(s.apetito, 'Hambre con apetito'), weight: 3.4, core: true, label: 'Hambre excesiva / apetito voraz' },
-          { when: hasArr(s.sed, 'Insaciable'), weight: 3, core: true, label: 'Sed intensa / insaciable' },
-          { when: hasArr(s.sedTemp, 'Fríos'), weight: 2.6, core: true, label: 'Preferencia por bebidas frías' },
+          { when: hasArr(s.bocaEstomago, 'Reflujo / Acidez'), weight: 2.8, core: true, label: 'Reflujo ácido ardiente' },
+          { when: hasArr(s.sed, 'Insaciable') || hasArr(s.sedTemp, 'Fríos'), weight: 3, core: true, label: 'Sed intensa de bebidas frías' },
+          { when: hasArr(s.cefalea, 'Frontal'), weight: 2, label: 'Cefalea frontal (Yang Ming)' },
           { when: s.frioCalor === 'Calor', weight: 2, label: 'Sensación de Calor' },
           { when: hasArr(s.heces, 'Estreñimiento') || hasArr(s.heces, 'Secas') || hasArr(s.heces, 'Olor fuerte'), weight: 2.2, label: 'Estreñimiento / heces secas o fétidas' },
           { when: lp.saburraColor === 'Amarilla clara' || lp.saburraColor === 'Amarilla oscura', weight: 2.6, source: 'lengua', label: 'Saburra amarilla' },
@@ -426,7 +487,7 @@ window.TcmSyndromeEngine = (function () {
         pinyin: 'Wei Yin Xu',
         organo: 'Estómago',
         refMax: 15,
-        resumen: 'Agotamiento de los Líquidos y el Yin del Estómago, generando sequedad y hambre paradójica sin deseo de comer.',
+        resumen: 'Agotamiento de los Líquidos y el Yin del Estómago, generando sequedad y hambre sin deseo de comer.',
         principio: 'Nutrir el Yin de Estómago y regenerar los Líquidos Orgánicos (Yang Wei Sheng Jin).',
         puntos: 'RM12 (Zhongwan), E36 (Zusanli), B6 (Sanyinjiao), B3 (Taibai), R6 (Zhaohai)',
         rules: [
@@ -444,19 +505,19 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Deficiencia de Yin de Riñón',
         pinyin: 'Shen Yin Xu',
         organo: 'Riñón',
-        refMax: 18,
-        resumen: 'Insuficiencia de Yin y Esencia de Riñón, pudiendo generar Calor por Deficiencia vespertino/nocturno.',
+        refMax: 19,
+        resumen: 'Insuficiencia de Yin de Riñón, pudiendo generar Calor por Deficiencia vespertino/nocturno.',
         principio: 'Nutrir el Yin de Riñón y aclarar el Calor vacío si está presente (Zi Bu Shen Yin).',
         puntos: 'R3 (Taixi), R6 (Zhaohai), B6 (Sanyinjiao), RM4 (Guanyuan), R10 (Yingu), V23 (Shenshu)',
         rules: [
           { when: hasArr(s.sudor, 'De noche'), weight: 3.5, core: true, label: 'Sudoración nocturna' },
+          { when: hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 3, core: true, label: 'Debilidad o dolor sordo lumbar y de rodillas' },
           { when: hasArr(s.sudor, 'Manos') && hasArr(s.sudor, 'Pies'), weight: 2.2, label: 'Calor/sudor en palmas y plantas (5 centros)' },
           { when: hasArr(s.oidos, 'Tinnitus') || hasArr(s.oidos, 'Pérdida Audición'), weight: 3, core: true, label: 'Tinnitus crónico o hipoacusia' },
           { when: hasArr(s.ojos, 'Vértigo') || hasArr(s.ojos, 'Secos'), weight: 2, label: 'Mareos u ojos secos' },
           { when: hasArr(s.sed, 'Boca seca') || hasArr(s.sed, 'Beber a sorbos'), weight: 2.2, label: 'Boca seca / beber a sorbos' },
           { when: hasArr(s.sueno, 'Despierta fácil') || hasArr(s.sueno, 'No puede volver a dormir'), weight: 2.2, label: 'Despertares nocturnos frecuentes' },
           { when: hasArr(s.energiaHorario, 'En la tarde-noche'), weight: 2, label: 'Agotamiento en la tarde-noche' },
-          { when: hasArr(s.orina, 'Escasa') || hasArr(s.heces, 'Secas'), weight: 1.5, label: 'Orina escasa o heces secas' },
           { when: lp.lenguaColor === 'Roja' && (lp.saburraColor === 'Sin saburra (Pelada)' || lp.saburraEspesor === 'Escasa'), weight: 3.8, core: true, source: 'lengua', label: 'Lengua roja con saburra pelada/escasa' },
           { when: hasArr(lp.lenguaForma, 'Agrietada') || lp.lenguaLubricacion === 'Seca', weight: 2.2, source: 'lengua', label: 'Lengua seca o agrietada' },
           { when: hasArr(lp.pulsoPatologico, 'Filiforme'), weight: 2.5, source: 'pulso', label: 'Pulso Filiforme (Xi)' }
@@ -467,21 +528,39 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Deficiencia de Yang de Riñón',
         pinyin: 'Shen Yang Xu',
         organo: 'Riñón',
-        refMax: 18,
+        refMax: 19,
         resumen: 'Declive del Fuego de Mingmen que impide calentar el cuerpo, impulsar el Qi y metabolizar el Agua.',
-        principio: 'Calentar y tonificar el Yang de Riñón y fortalecer el Mingmen (Wen Bu Shen Yang).',
+        principio: 'Calentar y tonificar el Yang de Riñón y fortalecer el Mingmen (Wen Bu Shen Yang) + Moxibustión.',
         puntos: 'R3 (Taixi), R7 (Fuliu), V23 (Shenshu), DM4 (Mingmen), RM4 (Guanyuan), RM6 (Qihai) + Moxibustión',
         rules: [
-          { when: s.frioCalor === 'Frío', weight: 3.2, core: true, label: 'Sensación marcada de Frío / aversión al frío' },
-          { when: hasArr(s.orina, 'Abundante') || hasArr(s.orina, 'Frecuente'), weight: 3, core: true, label: 'Orina abundante o frecuente / nicturia' },
-          { when: hasArr(s.orina, 'Incontinencia') || hasArr(s.orina, 'Goteo'), weight: 2.4, label: 'Incontinencia o goteo postmiccional' },
-          { when: hasArr(s.emociones, 'Miedo'), weight: 2.4, label: 'Emoción de Miedo / inseguridad' },
-          { when: hasArr(s.energiaHorario, 'Durante todo el día') || hasArr(s.energiaHorario, 'En la mañana'), weight: 2.2, label: 'Agotamiento profundo desde la mañana' },
+          { when: s.frioCalor === 'Frío', weight: 3.2, core: true, label: 'Sensación marcada de Frío' },
+          { when: hasArr(s.constitucional, 'Manos y pies fríos'), weight: 2.8, core: true, label: 'Manos y pies fríos (especialmente rodillas/pies)' },
+          { when: hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 3, core: true, label: 'Debilidad y frío lumbar / rodillas' },
+          { when: hasArr(s.constitucional, 'Edema tobillos/piernas'), weight: 2.8, core: true, label: 'Edema en tobillos y piernas' },
+          { when: hasArr(s.orina, 'Abundante') || hasArr(s.orina, 'Frecuente') || hasArr(s.orina, 'Incontinencia'), weight: 3, core: true, label: 'Orina abundante, nicturia o incontinencia' },
+          { when: hasArr(s.menstOtros, 'Leucorrea clara/blanca'), weight: 2, label: 'Leucorrea blanca/acuosa' },
+          { when: hasArr(s.emociones, 'Miedo'), weight: 2.2, label: 'Emoción de Miedo / inseguridad' },
           { when: hasArr(s.heces, 'Diarrea') || hasArr(s.heces, 'No digeridas'), weight: 2.4, label: 'Diarrea matinal / heces no digeridas' },
-          { when: hasArr(s.oidos, 'Tinnitus') || hasArr(s.oidos, 'Pérdida Audición') || hasArr(s.oidos, 'Sordera'), weight: 2, label: 'Tinnitus / disminución auditiva' },
-          { when: hasArr(s.sedTemp, 'Calientes'), weight: 1.8, label: 'Preferencia por bebidas calientes' },
           { when: lp.lenguaColor === 'Pálida' && (hasArr(lp.lenguaForma, 'Hinchada/Obesa') || lp.lenguaLubricacion === 'Muy Lubricada'), weight: 3.5, core: true, source: 'lengua', label: 'Lengua pálida, hinchada y húmeda' },
           { when: lp.pulsoProfundidad === 'Profundo / Hundido (Chen)' && (lp.pulsoFuerza === 'Débil / Deficiente (Xu)' || lp.pulsoVelocidad === 'Lento (Chi)'), weight: 3.2, core: true, source: 'pulso', label: 'Pulso Profundo, Lento y Débil' }
+        ]
+      },
+      {
+        id: 'shen_jing_bu_zu',
+        nombre: 'Deficiencia de Esencia (Jing) de Riñón',
+        pinyin: 'Shen Jing Bu Zu',
+        organo: 'Riñón (Esencia)',
+        refMax: 15,
+        resumen: 'Desgaste constitucional o crónico del Jing de Riñón que nutre huesos, médula, cerebro, oído y cabello.',
+        principio: 'Nutrir la Esencia (Jing) de Riñón y tonificar Yin/Sangre (Tian Jing Bu Sui).',
+        puntos: 'R3 (Taixi), R6 (Zhaohai), V23 (Shenshu), RM4 (Guanyuan), VB39 (Xuanzhong), DM20 (Baihui)',
+        rules: [
+          { when: hasArr(s.constitucional, 'Caída cabello / uñas frágiles'), weight: 3.4, core: true, label: 'Caída prematura de cabello / fragilidad' },
+          { when: hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 3.2, core: true, label: 'Debilidad ósea lumbar y de rodillas' },
+          { when: hasArr(s.oidos, 'Pérdida Audición') || hasArr(s.oidos, 'Sordera') || hasArr(s.oidos, 'Tinnitus'), weight: 3, core: true, label: 'Hipoacusia / disminución auditiva o tinnitus' },
+          { when: hasArr(s.cefalea, 'Cefalea sorda') || hasArr(s.ojos, 'Vértigo'), weight: 2.4, label: 'Cefalea vacía/sorda o mareo crónico' },
+          { when: hasArr(s.menstCantidad, 'Amenorrea'), weight: 2.2, label: 'Amenorrea / agotamiento reproductivo' },
+          { when: lp.saburraColor === 'Sin saburra (Pelada)' || lp.pulsoProfundidad === 'Profundo / Hundido (Chen)', weight: 2.2, source: 'pulso', label: 'Lengua pelada o pulso profundo y débil en Chi' }
         ]
       },
       {
@@ -489,18 +568,17 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Desarmonía Corazón – Riñón (Agua y Fuego no se comunican)',
         pinyin: 'Xin Shen Bu Jiao',
         organo: 'Corazón + Riñón',
-        refMax: 16,
-        resumen: 'El Agua de Riñón insuficiente no asciende para nutrir y moderar el Fuego de Corazón, perturbando el Shen.',
+        refMax: 17,
+        resumen: 'El Agua de Riñón insuficiente no asciende para moderar el Fuego de Corazón, causando palpitaciones e insomnio.',
         principio: 'Nutrir el Yin de Riñón, aclarar el Calor vacío de Corazón y calmar el Shen (Jiao Tong Xin Shen).',
         puntos: 'C7 (Shenmen), C6 (Yinxi), MC6 (Neiguan), R3 (Taixi), R6 (Zhaohai), B6 (Sanyinjiao), RM15 (Jiuwei)',
         rules: [
-          { when: hasArr(s.emociones, 'Ansiedad'), weight: 2.8, core: true, label: 'Ansiedad e intranquilidad mental' },
+          { when: hasArr(s.toraxResp, 'Palpitaciones'), weight: 3.4, core: true, label: 'Palpitaciones' },
+          { when: hasArr(s.emociones, 'Ansiedad'), weight: 2.6, core: true, label: 'Ansiedad e intranquilidad mental' },
           { when: hasArr(s.sueno, 'Inquieto, no duerme') || hasArr(s.sueno, 'Despierta fácil') || hasArr(s.sueno, 'No puede volver a dormir'), weight: 3.2, core: true, label: 'Insomnio con despertares e inquietud' },
           { when: hasArr(s.sudor, 'De noche'), weight: 2.8, core: true, label: 'Sudoración nocturna' },
-          { when: hasArr(s.oidos, 'Tinnitus'), weight: 2.4, core: true, label: 'Tinnitus' },
-          { when: hasArr(s.sed, 'Boca seca'), weight: 1.8, label: 'Boca y garganta secas' },
+          { when: hasArr(s.oidos, 'Tinnitus') || hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 2.4, core: true, label: 'Tinnitus o debilidad lumbar (eje Riñón)' },
           { when: lp.lenguaColor === 'Punta roja', weight: 3.4, core: true, source: 'lengua', label: 'Lengua con punta roja (Corazón)' },
-          { when: lp.saburraColor === 'Sin saburra (Pelada)' || hasArr(lp.lenguaForma, 'Agrietada'), weight: 2.4, source: 'lengua', label: 'Lengua pelada o con grieta central' },
           { when: hasArr(lp.pulsoPatologico, 'Filiforme') && lp.pulsoVelocidad === 'Rápido (Shuo)', weight: 2.8, source: 'pulso', label: 'Pulso Filiforme y Rápido' }
         ]
       },
@@ -509,19 +587,39 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Deficiencia Conjunta de Corazón y Bazo',
         pinyin: 'Xin Pi Liang Xu',
         organo: 'Corazón + Bazo',
-        refMax: 16,
+        refMax: 17,
         resumen: 'Deficiencia de Qi de Bazo que no genera suficiente Sangre para nutrir el Corazón y albergar el Shen.',
         principio: 'Tonificar el Qi de Bazo, nutrir la Sangre de Corazón y calmar la mente (Bu Yi Xin Pi).',
         puntos: 'C7 (Shenmen), MC6 (Neiguan), E36 (Zusanli), B6 (Sanyinjiao), V15 (Xinshu), V20 (Pishu), RM12',
         rules: [
+          { when: hasArr(s.toraxResp, 'Palpitaciones'), weight: 3.2, core: true, label: 'Palpitaciones leves/frecuentes' },
           { when: hasArr(s.sueno, 'Dificultad p/dormir'), weight: 3.2, core: true, label: 'Insomnio de conciliación (cuesta dormirse)' },
           { when: hasArr(s.emociones, 'Preocupación excesiva') || hasArr(s.emociones, 'Ansiedad'), weight: 2.8, core: true, label: 'Preocupación excesiva / Ansiedad' },
           { when: hasArr(s.apetito, 'Poco'), weight: 2.4, core: true, label: 'Poco apetito' },
           { when: hasArr(s.heces, 'Blandas') || hasArr(s.heces, 'Pastosas'), weight: 2, label: 'Heces blandas o pastosas' },
           { when: hasArr(s.energiaHorario, 'Durante todo el día') || s.energiaDescanso === 'Mejora', weight: 2, label: 'Fatiga generalizada que mejora al reposar' },
-          { when: (hasArr(s.menstCantidad, 'Hipermenorrea') || hasArr(s.menstCantidad, 'Metrorragia') || hasArr(s.menstCantidad, 'Hipomenorrea')) && hasArr(s.menstColor, 'Pálido y fino'), weight: 2.6, label: 'Alteración menstrual con sangre pálida y fina' },
           { when: lp.lenguaColor === 'Pálida', weight: 2.6, core: true, source: 'lengua', label: 'Lengua pálida' },
           { when: hasArr(lp.pulsoPatologico, 'Filiforme') || hasArr(lp.pulsoPatologico, 'Débil'), weight: 2.4, source: 'pulso', label: 'Pulso Filiforme o Débil' }
+        ]
+      },
+      {
+        id: 'xin_huo_kang_sheng',
+        nombre: 'Exceso de Fuego de Corazón',
+        pinyin: 'Xin Huo Kang Sheng',
+        organo: 'Corazón / ID',
+        refMax: 16,
+        resumen: 'Calor pleno en Corazón que agita gravemente el Shen y puede transmitirse al Intestino Delgado / Vejiga.',
+        principio: 'Drenar el Fuego de Corazón, aclarar el Calor y calmar el Espíritu (Qing Xin Xie Huo).',
+        puntos: 'C8 (Shaofu), C7 (Shenmen), MC8 (Laogong), MC7 (Daling), RM15 (Jiuwei), B6 (Sanyinjiao)',
+        rules: [
+          { when: hasArr(s.toraxResp, 'Palpitaciones'), weight: 3, core: true, label: 'Palpitaciones intensas' },
+          { when: hasArr(s.emociones, 'Ansiedad'), weight: 2.2, core: true, label: 'Ansiedad / agitación mental' },
+          { when: hasArr(s.sueno, 'Inquieto, no duerme') || hasArr(s.sueno, 'Inquieto, pesadillas'), weight: 3, core: true, label: 'Insomnio severo o pesadillas vívidas' },
+          { when: hasArr(s.bocaEstomago, 'Boca amarga') || hasArr(s.saborPref, 'Amargo'), weight: 2, label: 'Boca amarga matinal' },
+          { when: s.frioCalor === 'Calor', weight: 2, label: 'Sensación de Calor' },
+          { when: hasArr(s.orina, 'Con dolor') || hasArr(s.orina, 'Escasa'), weight: 2.4, label: 'Orina oscura o con ardor (paso a ID)' },
+          { when: lp.lenguaColor === 'Punta roja' || lp.lenguaColor === 'Roja', weight: 3.4, core: true, source: 'lengua', label: 'Lengua roja / punta roja intensa' },
+          { when: lp.pulsoVelocidad === 'Rápido (Shuo)' && hasArr(lp.pulsoPatologico, 'Rebosante'), weight: 3, source: 'pulso', label: 'Pulso Rápido y Rebosante' }
         ]
       },
       {
@@ -529,19 +627,37 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Deficiencia de Qi de Pulmón (y Wei Qi)',
         pinyin: 'Fei Qi Xu',
         organo: 'Pulmón',
-        refMax: 14,
-        resumen: 'Debilidad del Qi de Pulmón y del Qi Defensivo (Wei Qi) que regula la apertura de los poros.',
+        refMax: 16,
+        resumen: 'Debilidad del Qi de Pulmón y del Qi Defensivo (Wei Qi) que regula la respiración y la apertura de los poros.',
         principio: 'Tonificar el Qi de Pulmón y consolidar la superficie / Wei Qi (Bu Fei Gu Biao).',
         puntos: 'P9 (Taiyuan), P7 (Lieque), V13 (Feishu), E36 (Zusanli), RM6 (Qihai), RM17 (Danzhong)',
         rules: [
-          { when: hasArr(s.sudor, 'De día') || hasArr(s.sudor, 'En reposo'), weight: 3.4, core: true, label: 'Sudoración espontánea diurna o en reposo' },
-          { when: hasArr(s.sudor, 'En actividad'), weight: 1.8, label: 'Sudor fácil al mínimo esfuerzo' },
-          { when: hasArr(s.emociones, 'Pena'), weight: 3.2, core: true, label: 'Emoción de Pena / Tristeza' },
-          { when: hasArr(s.saborPref, 'Picante'), weight: 1.5, label: 'Preferencia por sabor picante (Metal)' },
+          { when: hasArr(s.toraxResp, 'Disnea'), weight: 3.2, core: true, label: 'Falta de aire / Disnea de esfuerzo' },
+          { when: hasArr(s.toraxResp, 'Voz débil'), weight: 3, core: true, label: 'Voz débil / deseo de no hablar' },
+          { when: hasArr(s.sudor, 'De día') || hasArr(s.sudor, 'En reposo'), weight: 3.2, core: true, label: 'Sudoración espontánea diurna o en reposo' },
+          { when: hasArr(s.constitucional, 'Edema facial/manos'), weight: 2, label: 'Edema facial / manos (Jiao Superior)' },
+          { when: hasArr(s.emociones, 'Pena'), weight: 2.8, core: true, label: 'Emoción de Pena / Tristeza' },
           { when: hasArr(s.energiaHorario, 'En la mañana') || hasArr(s.energiaHorario, 'Durante todo el día'), weight: 2, label: 'Bajo nivel de energía vital' },
-          { when: s.frioCalor === 'Frío', weight: 1.5, label: 'Propensión al frío' },
           { when: lp.lenguaColor === 'Pálida', weight: 2, source: 'lengua', label: 'Lengua pálida' },
-          { when: lp.pulsoFuerza === 'Débil / Deficiente (Xu)' || hasArr(lp.pulsoPatologico, 'Débil'), weight: 2.2, source: 'pulso', label: 'Pulso Débil' }
+          { when: lp.pulsoFuerza === 'Débil / Deficiente (Xu)' || hasArr(lp.pulsoPatologico, 'Débil'), weight: 2.2, source: 'pulso', label: 'Pulso Débil en Cun' }
+        ]
+      },
+      {
+        id: 'fei_yin_xu',
+        nombre: 'Deficiencia de Yin de Pulmón',
+        pinyin: 'Fei Yin Xu',
+        organo: 'Pulmón',
+        refMax: 15,
+        resumen: 'Insuficiencia de líquidos y Yin pulmonar con tos seca, sequedad en vías altas y posible Calor vacío.',
+        principio: 'Nutrir el Yin de Pulmón, humedecer la Sequedad y aclarar el Calor vacío (Yang Yin Run Fei).',
+        puntos: 'P9 (Taiyuan), P7 (Lieque) + R6 (Zhaohai), V13 (Feishu), V43 (Gaohuangshu), RM12 (Zhongwan)',
+        rules: [
+          { when: hasArr(s.toraxResp, 'Tos seca'), weight: 3.8, core: true, label: 'Tos seca o con escasa mucosidad' },
+          { when: hasArr(s.emociones, 'Pena'), weight: 2.5, core: true, label: 'Pena / Tristeza mantenida' },
+          { when: hasArr(s.sed, 'Boca seca') || hasArr(s.sed, 'Beber a sorbos'), weight: 2.5, core: true, label: 'Sequedad de boca/garganta, bebe a sorbos' },
+          { when: hasArr(s.sudor, 'De noche'), weight: 2.6, core: true, label: 'Sudoración nocturna' },
+          { when: lp.lenguaLubricacion === 'Seca' || hasArr(lp.lenguaForma, 'Agrietada'), weight: 2.6, source: 'lengua', label: 'Lengua seca o agrietada en zona anterior' },
+          { when: hasArr(lp.pulsoPatologico, 'Filiforme'), weight: 2.2, source: 'pulso', label: 'Pulso Filiforme (Xi)' }
         ]
       },
       {
@@ -549,16 +665,16 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Síndrome Shao Yang (Desarmonía Medio-Exterior / Medio-Interior)',
         pinyin: 'Shao Yang Zheng',
         organo: 'VB / San Jiao',
-        refMax: 13,
+        refMax: 15,
         resumen: 'Factor patógeno atrapado en la bisagra Shao Yang entre el Exterior y el Interior.',
         principio: 'Armonizar y despejar Shao Yang (He Jie Shao Yang).',
         puntos: 'SJ5 (Waiguan), VB41 (Zulinqi), VB34 (Yanglingquan), MC6 (Neiguan)',
         rules: [
           { when: s.frioCalor === 'Calor y frío', weight: 4.8, core: true, label: 'Alternancia de escalofríos y calor (signo cardinal)' },
-          { when: hasArr(s.saborPref, 'Amargo'), weight: 2.2, label: 'Sabor amargo' },
-          { when: hasArr(s.sed, 'Boca seca'), weight: 2, label: 'Boca y garganta secas' },
+          { when: hasArr(s.bocaEstomago, 'Boca amarga') || hasArr(s.saborPref, 'Amargo'), weight: 2.8, core: true, label: 'Boca amarga' },
+          { when: hasArr(s.cefalea, 'Sienes / Hemicránea'), weight: 2.6, core: true, label: 'Cefalea en sienes / lateral (Shao Yang)' },
+          { when: hasArr(s.sed, 'Boca seca') || hasArr(s.bocaEstomago, 'Náuseas'), weight: 2, label: 'Garganta seca o náuseas' },
           { when: hasArr(s.ojos, 'Vértigo'), weight: 2, label: 'Mareo / visión borrosa' },
-          { when: hasArr(s.apetito, 'Poco'), weight: 1.6, label: 'Disminución del apetito' },
           { when: hasArr(lp.pulsoPatologico, 'De Cuerda'), weight: 2.6, core: true, source: 'pulso', label: 'Pulso de Cuerda (Xian)' }
         ]
       },
@@ -574,9 +690,8 @@ window.TcmSyndromeEngine = (function () {
         rules: [
           { when: hasArr(s.menstColor, 'Morado y coágulos'), weight: 4, core: true, label: 'Menstruación oscura/morada con coágulos' },
           { when: hasArr(s.menstOtros, 'Dismenorrea'), weight: 2.6, core: true, label: 'Dismenorrea' },
-          { when: hasArr(s.menstColor, 'Parduzco espeso'), weight: 2, label: 'Flujo parduzco espeso' },
+          { when: hasArr(s.toraxResp, 'Opresión torácica') && hasPinType('agudo'), weight: 2.2, label: 'Dolor/opresión punzante localizada' },
           { when: hasPinType('agudo'), weight: 2.5, core: true, source: 'dolor', label: 'Dolor agudo / punzante localizado en mapa' },
-          { when: hasArr(s.sed, 'Sed sin deseo') || hasArr(s.sed, 'Boca seca'), weight: 1.5, label: 'Boca seca sin deseo de tragar' },
           { when: lp.lenguaColor === 'Púrpura / Violácea' || lp.lenguaColor === 'Azulada / Cianótica', weight: 4.2, core: true, source: 'lengua', label: 'Lengua púrpura, violácea o azulada' },
           { when: hasArr(lp.pulsoPatologico, 'Rugoso/Áspero') || lp.pulsoRitmo === 'Anudado (Jie)', weight: 3.4, core: true, source: 'pulso', label: 'Pulso Rugoso (Se) o Anudado' }
         ]
@@ -584,17 +699,17 @@ window.TcmSyndromeEngine = (function () {
       {
         id: 'pang_guang_shi_re',
         nombre: 'Calor – Humedad en Vejiga / Jiao Inferior',
-        pinyin: 'Pang Guang Shi Re',
-        organo: 'Vejiga / Riñón',
-        refMax: 14,
-        resumen: 'Acumulación de Calor-Humedad en la Vejiga que altera la transformación urinaria (Síndrome Lin).',
-        principio: 'Aclarar el Calor, drenar la Humedad y permeabilizar la micción (Qing Re Li Shi Tong Lin).',
+        pinyin: 'Pang Guang Shi Re / Xia Jiao Shi Re',
+        organo: 'Vejiga / Jiao Inferior',
+        refMax: 15,
+        resumen: 'Acumulación de Calor-Humedad en el Jiao Inferior que altera la micción o genera flujo denso.',
+        principio: 'Aclarar el Calor, drenar la Humedad y permeabilizar el Jiao Inferior (Qing Re Li Shi).',
         puntos: 'B9 (Yinlingquan), B6 (Sanyinjiao), RM3 (Zhongji), V28 (Pangguangshu), V66 (Tonggu)',
         rules: [
           { when: hasArr(s.orina, 'Con dolor'), weight: 4, core: true, label: 'Micción con dolor o ardor' },
           { when: hasArr(s.orina, 'Frecuente') && hasArr(s.orina, 'Escasa'), weight: 3.4, core: true, label: 'Polaquiuria (frecuente y escasa)' },
-          { when: hasArr(s.orina, 'Dificultad') || hasArr(s.orina, 'Suspensión') || hasArr(s.orina, 'Goteo'), weight: 2.6, core: true, label: 'Dificultad miccional / goteo' },
-          { when: s.frioCalor === 'Calor', weight: 1.6, label: 'Sensación de Calor' },
+          { when: hasArr(s.menstOtros, 'Leucorrea amarilla/densa'), weight: 3.2, core: true, label: 'Leucorrea amarilla/densa' },
+          { when: hasArr(s.orina, 'Dificultad') || hasArr(s.orina, 'Suspensión') || hasArr(s.orina, 'Goteo'), weight: 2.4, label: 'Dificultad miccional / goteo' },
           { when: (lp.saburraColor === 'Amarilla clara' || lp.saburraColor === 'Amarilla oscura') && (hasArr(lp.saburraNaturaleza, 'Grasosa') || hasArr(lp.saburraNaturaleza, 'Pegajosa')), weight: 3.2, core: true, source: 'lengua', label: 'Saburra amarilla y grasosa/pegajosa' },
           { when: hasArr(lp.pulsoPatologico, 'Resbaladizo') && lp.pulsoVelocidad === 'Rápido (Shuo)', weight: 2.8, source: 'pulso', label: 'Pulso Resbaladizo y Rápido' }
         ]
@@ -604,57 +719,18 @@ window.TcmSyndromeEngine = (function () {
         nombre: 'Calor – Humedad en Hígado y Vesícula Biliar',
         pinyin: 'Gan Dan Shi Re',
         organo: 'Hígado / VB',
-        refMax: 15,
+        refMax: 16,
         resumen: 'Obstrucción de Hígado y Vesícula Biliar por Calor y Humedad en el Jiao Medio/Inferior.',
         principio: 'Aclarar el Calor y drenar la Humedad de Hígado y Vesícula Biliar (Qing Li Gan Dan Shi Re).',
         puntos: 'VB34 (Yanglingquan), VB24 (Riyue), H14 (Qimen), B9 (Yinlingquan), H2 (Xingjian), SJ6 (Zhigou)',
         rules: [
-          { when: hasArr(s.apetito, 'Pesadez') && hasArr(s.apetito, 'Distensión'), weight: 3, core: true, label: 'Pesadez y distensión' },
-          { when: hasArr(s.saborPref, 'Amargo') || hasArr(s.saborPref, 'Grasoso'), weight: 2.2, label: 'Alteración con sabor amargo / comidas grasas' },
-          { when: s.frioCalor === 'Calor' || s.frioCalor === 'Calor y frío', weight: 2, label: 'Sensación de Calor' },
-          { when: hasArr(s.emociones, 'Rabia') || hasArr(s.emociones, 'Frustración'), weight: 2, label: 'Irritabilidad' },
-          { when: hasArr(s.orina, 'Escasa') || hasArr(s.heces, 'Olor fuerte'), weight: 2, label: 'Orina oscura/escasa o heces de olor fuerte' },
+          { when: hasArr(s.bocaEstomago, 'Boca amarga') && hasArr(s.bocaEstomago, 'Boca pastosa'), weight: 3.6, core: true, label: 'Boca amarga y pastosa' },
+          { when: hasArr(s.bocaEstomago, 'Boca amarga'), weight: 2.4, core: true, label: 'Boca amarga al despertar' },
+          { when: hasArr(s.apetito, 'Pesadez') && hasArr(s.apetito, 'Distensión'), weight: 2.8, core: true, label: 'Pesadez y distensión' },
+          { when: hasArr(s.menstOtros, 'Leucorrea amarilla/densa'), weight: 2.6, label: 'Leucorrea amarilla/densa' },
+          { when: hasArr(s.bocaEstomago, 'Náuseas'), weight: 1.8, label: 'Náuseas ante grasas' },
           { when: (lp.saburraColor === 'Amarilla clara' || lp.saburraColor === 'Amarilla oscura') && (hasArr(lp.saburraNaturaleza, 'Grasosa') || hasArr(lp.saburraNaturaleza, 'Pegajosa')), weight: 3.6, core: true, source: 'lengua', label: 'Saburra amarilla grasosa/pegajosa' },
           { when: hasArr(lp.pulsoPatologico, 'Resbaladizo') && hasArr(lp.pulsoPatologico, 'De Cuerda'), weight: 3.4, core: true, source: 'pulso', label: 'Pulso de Cuerda y Resbaladizo' }
-        ]
-      },
-      {
-        id: 'xin_huo_kang_sheng',
-        nombre: 'Exceso de Fuego de Corazón',
-        pinyin: 'Xin Huo Kang Sheng',
-        organo: 'Corazón / ID',
-        refMax: 15,
-        resumen: 'Calor pleno en Corazón que agita gravemente el Shen y puede transmitirse al Intestino Delgado / Vejiga.',
-        principio: 'Drenar el Fuego de Corazón, aclarar el Calor y calmar el Espíritu (Qing Xin Xie Huo).',
-        puntos: 'C8 (Shaofu), C7 (Shenmen), MC8 (Laogong), MC7 (Daling), RM15 (Jiuwei), B6 (Sanyinjiao)',
-        rules: [
-          { when: hasArr(s.emociones, 'Ansiedad'), weight: 2.4, core: true, label: 'Ansiedad / agitación mental' },
-          { when: hasArr(s.sueno, 'Inquieto, no duerme') || hasArr(s.sueno, 'Inquieto, pesadillas'), weight: 3, core: true, label: 'Insomnio severo o pesadillas vívidas' },
-          { when: s.frioCalor === 'Calor', weight: 2.2, label: 'Sensación de Calor' },
-          { when: hasArr(s.sed, 'Insaciable') || hasArr(s.sedTemp, 'Fríos'), weight: 2.2, label: 'Sed intensa de bebidas frías' },
-          { when: hasArr(s.saborPref, 'Amargo'), weight: 1.8, label: 'Sabor amargo matinal' },
-          { when: hasArr(s.orina, 'Con dolor') || hasArr(s.orina, 'Escasa'), weight: 2.2, label: 'Orina oscura o con ardor (paso a ID)' },
-          { when: lp.lenguaColor === 'Punta roja' || lp.lenguaColor === 'Roja', weight: 3.4, core: true, source: 'lengua', label: 'Lengua roja / punta roja intensa' },
-          { when: lp.pulsoVelocidad === 'Rápido (Shuo)' && hasArr(lp.pulsoPatologico, 'Rebosante'), weight: 3, source: 'pulso', label: 'Pulso Rápido y Rebosante' }
-        ]
-      },
-      {
-        id: 'fei_yin_xu',
-        nombre: 'Deficiencia de Yin de Pulmón',
-        pinyin: 'Fei Yin Xu',
-        organo: 'Pulmón',
-        refMax: 14,
-        resumen: 'Insuficiencia de líquidos y Yin pulmonar con sequedad en vías altas y posible Calor vacío.',
-        principio: 'Nutrir el Yin de Pulmón, humedecer la Sequedad y aclarar el Calor vacío (Yang Yin Run Fei).',
-        puntos: 'P9 (Taiyuan), P7 (Lieque) + R6 (Zhaohai), V13 (Feishu), V43 (Gaohuangshu), RM12 (Zhongwan)',
-        rules: [
-          { when: hasArr(s.emociones, 'Pena'), weight: 2.8, core: true, label: 'Pena / Tristeza mantenida' },
-          { when: hasArr(s.sed, 'Boca seca') || hasArr(s.sed, 'Beber a sorbos'), weight: 2.6, core: true, label: 'Sequedad de boca/garganta, bebe a sorbos' },
-          { when: hasArr(s.sudor, 'De noche'), weight: 2.6, core: true, label: 'Sudoración nocturna' },
-          { when: hasArr(s.sudor, 'Manos') || hasArr(s.sudor, 'Tórax'), weight: 1.8, label: 'Calor/sudor en palmas o tórax' },
-          { when: hasArr(s.energiaHorario, 'En la tarde-noche'), weight: 1.8, label: 'Decaimiento vespertino' },
-          { when: lp.lenguaLubricacion === 'Seca' || hasArr(lp.lenguaForma, 'Agrietada'), weight: 2.6, source: 'lengua', label: 'Lengua seca o agrietada en zona anterior' },
-          { when: hasArr(lp.pulsoPatologico, 'Filiforme'), weight: 2.2, source: 'pulso', label: 'Pulso Filiforme (Xi)' }
         ]
       }
     ];

@@ -657,6 +657,58 @@
               <input type="text" id="orinaColor" placeholder="Color / turbidez..." />
             </div>
 
+            <!-- Tórax, Corazón y Respiración -->
+            <div class="symptom-card">
+              <h3>Tórax, Corazón y Respiración</h3>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Palpitaciones" /><span>Palpitaciones</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Opresión torácica" /><span>Opresión en el pecho</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Suspiros frecuentes" /><span>Suspiros frecuentes</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Nudo en garganta" /><span>Nudo en garganta (Mei He Qi)</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Disnea" /><span>Falta de aire / Disnea</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Voz débil" /><span>Voz débil</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Tos seca" /><span>Tos seca</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Tos con flema clara" /><span>Tos con flema blanca/clara</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Tos con flema amarilla" /><span>Tos con flema amarilla</span></label>
+              </div>
+            </div>
+
+            <!-- Cabeza y Cefaleas por Meridiano -->
+            <div class="symptom-card">
+              <h3>Cabeza y Cefaleas</h3>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="cefalea" value="Sienes / Hemicránea" /><span>Sienes / Lateral (Shao Yang)</span></label>
+                <label class="chip-option"><input type="checkbox" name="cefalea" value="Coronilla / Vértice" /><span>Coronilla / Vértice (Jue Yin)</span></label>
+                <label class="chip-option"><input type="checkbox" name="cefalea" value="Frontal" /><span>Frontal (Yang Ming)</span></label>
+                <label class="chip-option"><input type="checkbox" name="cefalea" value="Occipital / Nuca" /><span>Occipital / Nuca (Tai Yang)</span></label>
+                <label class="chip-option"><input type="checkbox" name="cefalea" value="Cabeza pesada" /><span>Cabeza pesada / embotada</span></label>
+                <label class="chip-option"><input type="checkbox" name="cefalea" value="Cefalea sorda" /><span>Cefalea sorda / vacía</span></label>
+                <label class="chip-option"><input type="checkbox" name="cefalea" value="Cefalea pulsátil" /><span>Cefalea pulsátil / intensa</span></label>
+              </div>
+            </div>
+
+            <!-- Boca, Rebeldía Gástrica y Signos Constitucionales -->
+            <div class="symptom-card">
+              <h3>Estómago, Boca y Constitución</h3>
+              <div class="mini-sublabel">Estómago y Sabor Espontáneo</div>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="bocaEstomago" value="Reflujo / Acidez" /><span>Reflujo ácido / Acidez</span></label>
+                <label class="chip-option"><input type="checkbox" name="bocaEstomago" value="Náuseas" /><span>Náuseas</span></label>
+                <label class="chip-option"><input type="checkbox" name="bocaEstomago" value="Eructos / Hipo" /><span>Eructos / Hipo</span></label>
+                <label class="chip-option"><input type="checkbox" name="bocaEstomago" value="Boca amarga" /><span>Boca amarga al despertar</span></label>
+                <label class="chip-option"><input type="checkbox" name="bocaEstomago" value="Boca pastosa" /><span>Boca pastosa / pegajosa</span></label>
+              </div>
+              <div class="mini-sublabel">Riñón, Sangre y Líquidos</div>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="constitucional" value="Debilidad lumbar/rodillas" /><span>Debilidad lumbar / rodillas</span></label>
+                <label class="chip-option"><input type="checkbox" name="constitucional" value="Manos y pies fríos" /><span>Manos y pies fríos</span></label>
+                <label class="chip-option"><input type="checkbox" name="constitucional" value="Edema tobillos/piernas" /><span>Edema tobillos / piernas</span></label>
+                <label class="chip-option"><input type="checkbox" name="constitucional" value="Edema facial/manos" /><span>Edema cara / manos</span></label>
+                <label class="chip-option"><input type="checkbox" name="constitucional" value="Calambres musculares" /><span>Calambres / tics</span></label>
+                <label class="chip-option"><input type="checkbox" name="constitucional" value="Caída cabello / uñas frágiles" /><span>Caída cabello / uñas frágiles</span></label>
+              </div>
+            </div>
+
             <!-- Menstruación -->
             <div class="symptom-card span-3">
               <h3>Menstruación / Ginecología</h3>
@@ -687,10 +739,12 @@
                   </div>
                 </div>
                 <div>
-                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Otros</div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Otros y Flujo</div>
                   <div class="chips-wrap" style="margin-bottom:0.5rem;">
                     <label class="chip-option"><input type="checkbox" name="menstOtros" value="Dismenorrea" /><span>Dismenorrea</span></label>
                     <label class="chip-option"><input type="checkbox" name="menstOtros" value="SPM" /><span>SPM</span></label>
+                    <label class="chip-option"><input type="checkbox" name="menstOtros" value="Leucorrea clara/blanca" /><span>Leucorrea blanca/clara</span></label>
+                    <label class="chip-option"><input type="checkbox" name="menstOtros" value="Leucorrea amarilla/densa" /><span>Leucorrea amarilla/densa</span></label>
                   </div>
                   <input type="text" id="menstObs" placeholder="Menarquía / Menopausia / ACO" />
                 </div>
