@@ -105,16 +105,24 @@ body {
 }
 
 .brand-emblem {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: linear-gradient(145deg, var(--vsa-forest-800), var(--vsa-sage-600));
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
   flex-shrink: 0;
-  box-shadow: 0 6px 16px rgba(20, 83, 60, 0.24);
+  padding: 2px;
+  box-shadow: 0 6px 18px rgba(20, 83, 60, 0.16);
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 50%;
 }
 
 .brand-titles h1 {
@@ -2682,6 +2690,11 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   .clinic-header {
     margin: 0 0 0.8rem;
     padding: 0;
+  }
+  .brand-emblem {
+    width: 58px;
+    height: 58px;
+    box-shadow: none !important;
   }
   .main-sheet,
   .clinical-card,
