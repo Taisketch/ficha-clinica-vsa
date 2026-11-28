@@ -1052,139 +1052,96 @@ input.input-invalid {
 
 .pulse-grid {
   display: grid;
-  grid-template-columns: 0.95fr 1.25fr;
+  grid-template-columns: 1.12fr 1fr;
   gap: 1.25rem;
   align-items: start;
 }
 
-/* Mapa Bilateral Zang-Fu del Pulso */
-.zangfu-pulse-guide {
-  margin: 0 0 0.7rem;
-  font-size: 0.77rem;
-  color: var(--text-secondary);
-  line-height: 1.45;
-  background: var(--vsa-sage-50);
-  padding: 0.48rem 0.7rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--vsa-sage-200);
+.pulse-positions-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.55rem;
 }
 
-.zangfu-bilateral-head {
-  display: grid;
-  grid-template-columns: 54px 1fr 1fr;
-  gap: 0.55rem;
-  font-size: 0.74rem;
-  font-weight: 800;
+.pulse-positions-table th {
+  font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
-  text-align: center;
-  margin-bottom: 0.4rem;
+  padding: 0.2rem 0.4rem;
+  text-align: left;
 }
 
-.zangfu-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.zangfu-row {
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.55rem;
-  align-items: stretch;
-}
-
-.zangfu-pos-badge {
-  background: var(--vsa-sage-100);
-  border: 1px solid var(--vsa-sage-200);
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0.35rem 0.2rem;
-  text-align: center;
-}
-
-.zangfu-pos-badge strong {
-  font-size: 0.84rem;
+.pulse-positions-table td.pos-name {
+  font-weight: 800;
+  font-size: 0.85rem;
   color: var(--vsa-forest-900);
-  letter-spacing: 0.03em;
+  width: 56px;
+  vertical-align: bottom;
+  padding-bottom: 0.48rem;
 }
 
-.zangfu-pos-badge small {
-  font-size: 0.65rem;
-  color: var(--text-secondary);
-  font-weight: 600;
+.pulse-positions-table td {
+  padding: 0 0.3rem;
 }
 
-.zangfu-cell {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-sm);
-  padding: 0.5rem 0.55rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.38rem;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.zangfu-cell.has-finding {
-  background: #ffffff;
-  border-color: var(--vsa-sage-500);
-  box-shadow: 0 2px 8px rgba(20, 83, 60, 0.08);
-}
-
-.zangfu-scope-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 0.22rem;
-  background: #e9f0ec;
-  padding: 0.16rem;
-  border-radius: 6px;
-}
-
-.zf-tab {
-  border: none;
-  background: transparent;
-  padding: 0.24rem 0.35rem;
-  border-radius: 5px;
-  font-family: inherit;
-  font-size: 0.7rem;
+.pos-organ-tag {
+  font-size: 0.72rem;
   font-weight: 700;
-  color: var(--text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: all 0.12s ease;
+  color: var(--vsa-forest-800);
+  margin-bottom: 0.2rem;
 }
 
-.zf-tab:hover {
-  color: var(--vsa-forest-900);
-}
-
-.zf-tab.active {
-  background: var(--vsa-forest-800);
-  color: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-}
-
-.zf-tab[data-scope='fu'].active {
-  background: #0284c7;
-}
-
-.zf-state-select {
-  padding: 0.38rem 0.5rem !important;
-  font-size: 0.79rem !important;
+.pos-organ-tag small {
+  color: var(--text-muted);
   font-weight: 600;
 }
 
-.zf-note-input {
-  padding: 0.28rem 0.5rem !important;
-  font-size: 0.75rem !important;
-  background: #ffffff;
+.pulse-positions-table input {
+  font-size: 0.83rem;
+  padding: 0.48rem 0.65rem;
+}
+
+.pulse-bagang-banner {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #1d4ed8;
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.83rem;
+  color: #1e3a8a;
+}
+
+.pulse-discordance-alert {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-left: 4px solid #d97706;
+  border-radius: var(--radius-sm);
+  padding: 0.68rem 0.92rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.82rem;
+  color: #78350f;
+}
+
+.pulse-conformations-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-bottom: 0.7rem;
+}
+
+.conf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--vsa-sage-100);
+  color: var(--vsa-forest-900);
+  border: 1px solid var(--vsa-sage-200);
 }
 
 /* ======================== ANALIZADOR GRÁFICO Y CLÍNICO DEL PULSO ======================== */

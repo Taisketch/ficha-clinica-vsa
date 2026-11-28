@@ -1,7 +1,11 @@
-# Excluir capturas de referencia locales y archivos temporales del sistema
+# Excluir capturas de referencia locales, documentos de estudio y archivos temporales
 Captura de pantalla_*.jpeg
 Captura de pantalla_*.jpg
 Captura de pantalla_*.png
+Pulsología/
+pulsologia/
+*.docx
+*.pdf
 Thumbs.db
 .DS_Store
 desktop.ini
