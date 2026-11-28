@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=11" />
+  <link rel="stylesheet" href="css/styles.css?v=12" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -864,7 +864,13 @@
                 <label class="chip-option"><input type="radio" name="frioCalor" value="Calor y frío" /><span>Alternancia Calor y Frío</span></label>
                 <label class="chip-option"><input type="radio" name="frioCalor" value="Normal" /><span>Eutérmico / Normal</span></label>
               </div>
-              <input type="text" id="frioCalorObs" placeholder="Ej. pies fríos, calor en 5 centros, febrícula..." />
+              <div class="mini-sublabel">Patrones térmicos específicos</div>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="frioCalorDetalles" value="Bochornos / Sofocos" /><span>Bochornos / Sofocos</span></label>
+                <label class="chip-option"><input type="checkbox" name="frioCalorDetalles" value="Calor en 5 centros" /><span>Calor en 5 centros</span></label>
+                <label class="chip-option"><input type="checkbox" name="frioCalorDetalles" value="Calor arriba / Frío abajo" /><span>Calor arriba / Frío abajo</span></label>
+              </div>
+              <input type="text" id="frioCalorObs" placeholder="Observaciones térmicas adicionales..." />
             </div>
 
             <!-- Sudor -->
@@ -938,6 +944,8 @@
                 <label class="chip-option"><input type="checkbox" name="heces" value="Con sangre" /><span>Con sangre</span></label>
                 <label class="chip-option"><input type="checkbox" name="heces" value="No digeridas" /><span>No digeridas</span></label>
                 <label class="chip-option"><input type="checkbox" name="heces" value="Olor fuerte" /><span>Olor fuerte</span></label>
+                <label class="chip-option"><input type="checkbox" name="heces" value="Gases / Borborigmos" /><span>Gases / Borborigmos</span></label>
+                <label class="chip-option"><input type="checkbox" name="heces" value="Evacuación incompleta" /><span>Evacuación incompleta</span></label>
               </div>
               <input type="text" id="hecesObs" placeholder="Color / Frecuencia diaria..." />
             </div>
@@ -973,6 +981,9 @@
                 <label class="chip-option"><input type="checkbox" name="toraxResp" value="Tos seca" /><span>Tos seca</span></label>
                 <label class="chip-option"><input type="checkbox" name="toraxResp" value="Tos con flema clara" /><span>Tos con flema blanca/clara</span></label>
                 <label class="chip-option"><input type="checkbox" name="toraxResp" value="Tos con flema amarilla" /><span>Tos con flema amarilla</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Rinitis / Rinorrea clara" /><span>Rinitis / Rinorrea clara</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Congestión / Sinusitis" /><span>Congestión / Sinusitis</span></label>
+                <label class="chip-option"><input type="checkbox" name="toraxResp" value="Resfríos frecuentes" /><span>Resfríos frecuentes</span></label>
               </div>
             </div>
 
@@ -1001,6 +1012,8 @@
                 <label class="chip-option"><input type="checkbox" name="bocaEstomago" value="Hipo" /><span>Hipo</span></label>
                 <label class="chip-option"><input type="checkbox" name="bocaEstomago" value="Boca amarga" /><span>Boca amarga al despertar</span></label>
                 <label class="chip-option"><input type="checkbox" name="bocaEstomago" value="Boca pastosa" /><span>Boca pastosa / pegajosa</span></label>
+                <label class="chip-option"><input type="checkbox" name="bocaEstomago" value="Aftas / Encías sangrantes" /><span>Aftas / Encías sangrantes</span></label>
+                <label class="chip-option"><input type="checkbox" name="bocaEstomago" value="Mal aliento" /><span>Mal aliento (Halitosis)</span></label>
               </div>
               <div class="mini-sublabel">Riñón, Sangre y Líquidos</div>
               <div class="chips-wrap">
@@ -1011,6 +1024,8 @@
                 <label class="chip-option"><input type="checkbox" name="constitucional" value="Calambres musculares" /><span>Calambres / tics</span></label>
                 <label class="chip-option"><input type="checkbox" name="constitucional" value="Caída de cabello" /><span>Caída de cabello</span></label>
                 <label class="chip-option"><input type="checkbox" name="constitucional" value="Uñas frágiles" /><span>Uñas frágiles</span></label>
+                <label class="chip-option"><input type="checkbox" name="constitucional" value="Piel seca / Picazón" /><span>Piel seca / Picazón</span></label>
+                <label class="chip-option"><input type="checkbox" name="constitucional" value="Baja líbido" /><span>Baja líbido</span></label>
               </div>
             </div>
 
@@ -1072,7 +1087,7 @@
                   </div>
                 </div>
                 <div>
-                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Calidad del Sueño</div>
+                  <div class="mini-sublabel" style="margin-bottom:0.4rem;">Sueño, Cognición y Tensión Nocturna</div>
                   <div class="chips-wrap" style="margin-bottom:0.55rem;">
                     <label class="chip-option"><input type="checkbox" name="sueno" value="Inquieto, no duerme" /><span>Inquieto, no duerme</span></label>
                     <label class="chip-option"><input type="checkbox" name="sueno" value="Inquieto, pesadillas" /><span>Pesadillas</span></label>
@@ -1080,6 +1095,9 @@
                     <label class="chip-option"><input type="checkbox" name="sueno" value="Dificultad p/dormir" /><span>Insomnio conciliación</span></label>
                     <label class="chip-option"><input type="checkbox" name="sueno" value="Despierta fácil" /><span>Despierta fácil</span></label>
                     <label class="chip-option"><input type="checkbox" name="sueno" value="No puede volver a dormir" /><span>No logra volver a dormir</span></label>
+                    <label class="chip-option"><input type="checkbox" name="sueno" value="Somnolencia diurna" /><span>Somnolencia diurna</span></label>
+                    <label class="chip-option"><input type="checkbox" name="sueno" value="Mala memoria / Niebla mental" /><span>Mala memoria / Niebla mental</span></label>
+                    <label class="chip-option"><input type="checkbox" name="sueno" value="Bruxismo" /><span>Bruxismo</span></label>
                   </div>
                   <input type="text" id="horasSueno" placeholder="Horas de sueño promedio y horario..." />
                 </div>
@@ -1321,12 +1339,12 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js?v=11"></script>
-  <script src="js/db.js?v=11"></script>
-  <script src="js/signature.js?v=11"></script>
-  <script src="js/bodymap.js?v=11"></script>
-  <script src="js/pulse-analyzer.js?v=11"></script>
-  <script src="js/syndromes.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/rut.js?v=12"></script>
+  <script src="js/db.js?v=12"></script>
+  <script src="js/signature.js?v=12"></script>
+  <script src="js/bodymap.js?v=12"></script>
+  <script src="js/pulse-analyzer.js?v=12"></script>
+  <script src="js/syndromes.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>

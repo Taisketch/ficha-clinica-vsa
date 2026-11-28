@@ -154,6 +154,20 @@ window.TcmSyndromeEngine = (function () {
     if (lp.pulsoVelocidad === 'Lento (Chi)') coldPts += 2;
     if (lp.pulsoVelocidad === 'Rápido (Shuo)') heatPts += 2;
     if (hasPinType('parestesia')) coldPts += 1;
+    if (hasArr(s.frioCalorDetalles, 'Bochornos / Sofocos') || hasArr(s.frioCalorDetalles, 'Calor en 5 centros')) {
+      heatPts += 2.2;
+      xuPts += 1.5;
+    }
+    if (hasArr(s.frioCalorDetalles, 'Calor arriba / Frío abajo')) {
+      heatPts += 2;
+      coldPts += 2;
+    }
+    if (hasArr(s.bocaEstomago, 'Aftas / Encías sangrantes') || hasArr(s.bocaEstomago, 'Mal aliento')) heatPts += 2;
+    if (hasArr(s.toraxResp, 'Rinitis / Rinorrea clara')) coldPts += 1.6;
+    if (hasArr(s.toraxResp, 'Resfríos frecuentes') || hasArr(s.sueno, 'Mala memoria / Niebla mental') || hasArr(s.constitucional, 'Baja líbido')) xuPts += 1.8;
+    if (hasArr(s.constitucional, 'Piel seca / Picazón')) pathogens.add('Sequedad / Déficit de Yin-JinYe');
+    if (hasArr(s.sueno, 'Somnolencia diurna') || hasArr(s.toraxResp, 'Congestión / Sinusitis')) pathogens.add('Humedad / Flema');
+    if (hasArr(s.sueno, 'Bruxismo')) pathogens.add('Estancamiento de Qi');
 
     // Deficiencia (Xu) vs Exceso (Shi)
     if (s.energiaDescanso === 'Mejora') xuPts += 2;
@@ -284,6 +298,7 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.toraxResp, 'Opresión torácica'), weight: 2.2, label: 'Opresión torácica / hipocondrial' },
           { when: hasArr(s.emociones, 'Frustración'), weight: 3, core: true, label: 'Frustración' },
           { when: hasArr(s.emociones, 'Rabia'), weight: 2.8, core: true, label: 'Rabia / Irritabilidad' },
+          { when: hasArr(s.sueno, 'Bruxismo'), weight: 2.4, label: 'Bruxismo / tensión mandibular nocturna' },
           { when: hasArr(s.emociones, 'Ansiedad'), weight: 1.5, label: 'Ansiedad tensional' },
           { when: hasArr(s.apetito, 'Distensión'), weight: 2.8, core: true, label: 'Distensión epigástrica/abdominal' },
           { when: hasArr(s.menstCiclo, 'Irregular'), weight: 2.4, core: true, label: 'Ciclo menstrual irregular' },
@@ -334,6 +349,7 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.apetito, 'Distensión'), weight: 3, core: true, label: 'Distensión abdominal' },
           { when: hasArr(s.apetito, 'Poco'), weight: 2, label: 'Poco apetito' },
           { when: (hasArr(s.heces, 'Diarrea') || hasArr(s.heces, 'Blandas') || hasArr(s.heces, 'Pastosas')) && hasArr(s.heces, 'Estreñimiento'), weight: 3.6, core: true, label: 'Alternancia diarrea / estreñimiento' },
+          { when: hasArr(s.heces, 'Gases / Borborigmos') || hasArr(s.heces, 'Evacuación incompleta'), weight: 2.6, core: true, label: 'Meteorismo/borborigmos o evacuación incompleta' },
           { when: hasArr(s.heces, 'Pastosas') || hasArr(s.heces, 'Blandas'), weight: 2.2, core: true, label: 'Heces blandas o pastosas' },
           { when: s.energiaComidas === 'Empeora', weight: 2, label: 'Energía empeora tras las comidas' },
           { when: hasArr(lp.lenguaForma, 'Dentada') && lp.lenguaColor === 'Bordes rojos', weight: 3.5, core: true, source: 'lengua', label: 'Lengua dentada con bordes rojos' },
@@ -398,6 +414,7 @@ window.TcmSyndromeEngine = (function () {
         rules: [
           { when: hasArr(s.constitucional, 'Calambres musculares'), weight: 3.2, core: true, label: 'Calambres musculares o tics (tendones)' },
           { when: hasArr(s.constitucional, 'Uñas frágiles'), weight: 3, core: true, label: 'Uñas frágiles / quebradizas (Hígado)' },
+          { when: hasArr(s.constitucional, 'Piel seca / Picazón'), weight: 2.4, label: 'Piel seca o prurito por déficit de Xue' },
           { when: hasArr(s.constitucional, 'Caída de cabello'), weight: 2, label: 'Caída de cabello por déficit de Xue' },
           { when: hasArr(s.cefalea, 'Coronilla / Vértice') || hasArr(s.cefalea, 'Cefalea sorda'), weight: 2.6, core: true, label: 'Cefalea en coronilla (Jue Yin) o sorda' },
           { when: hasArr(s.ojos, 'Visión borrosa'), weight: 2.8, core: true, label: 'Visión borrosa' },
@@ -425,7 +442,8 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.apetito, 'Poco'), weight: 3, core: true, label: 'Poco apetito' },
           { when: hasArr(s.apetito, 'Distensión') || hasArr(s.apetito, 'Pesadez'), weight: 2.2, label: 'Distensión / pesadez postprandial' },
           { when: hasArr(s.heces, 'Blandas') || hasArr(s.heces, 'Pastosas') || hasArr(s.heces, 'Diarrea'), weight: 3, core: true, label: 'Heces blandas, pastosas o diarrea' },
-          { when: s.energiaComidas === 'Empeora', weight: 3, core: true, label: 'Somnolencia / baja energía tras comer' },
+          { when: s.energiaComidas === 'Empeora' || hasArr(s.sueno, 'Somnolencia diurna'), weight: 3, core: true, label: 'Somnolencia diurna o baja energía tras comer' },
+          { when: hasArr(s.heces, 'Gases / Borborigmos'), weight: 2, label: 'Gases / borborigmos abdominales' },
           { when: s.energiaDescanso === 'Mejora', weight: 1.8, label: 'Energía mejora con el descanso' },
           { when: hasArr(s.energiaHorario, 'En la mañana') || hasArr(s.energiaHorario, 'Durante todo el día'), weight: 2.2, label: 'Baja energía matinal o continua' },
           { when: hasArr(s.cefalea, 'Frontal') || hasArr(s.cefalea, 'Cefalea sorda'), weight: 1.8, label: 'Cefalea frontal o sorda por fatiga' },
@@ -473,7 +491,8 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.apetito, 'Pesadez'), weight: 3, core: true, label: 'Sensación de pesadez digestiva/corporal' },
           { when: hasArr(s.sueno, 'Inquieto, pesadez'), weight: 2.6, core: true, label: 'Sueño pesado / letargo' },
           { when: hasArr(s.sed, 'Sed sin deseo') || hasArr(s.sed, 'Ausencia'), weight: 2.5, core: true, label: 'Sed sin deseo de beber o ausencia de sed' },
-          { when: hasArr(s.heces, 'Pastosas'), weight: 2.6, core: true, label: 'Heces pastosas / adherentes' },
+          { when: hasArr(s.heces, 'Pastosas') || hasArr(s.heces, 'Evacuación incompleta'), weight: 2.6, core: true, label: 'Heces pastosas/adherentes o evacuación incompleta' },
+          { when: hasArr(s.sueno, 'Somnolencia diurna') || hasArr(s.sueno, 'Mala memoria / Niebla mental'), weight: 2.2, label: 'Somnolencia diurna o niebla mental (Yang claro bloqueado)' },
           { when: hasArr(s.bocaEstomago, 'Náuseas') || hasArr(s.toraxResp, 'Opresión torácica'), weight: 2, label: 'Náuseas u opresión torácica/epigástrica' },
           { when: hasArr(lp.saburraNaturaleza, 'Grasosa') || hasArr(lp.saburraNaturaleza, 'Pegajosa'), weight: 3.5, core: true, source: 'lengua', label: 'Saburra grasosa o pegajosa' },
           { when: hasArr(lp.pulsoPatologico, 'Resbaladizo'), weight: 3.2, core: true, source: 'pulso', label: 'Pulso Resbaladizo (Hua)' }
@@ -493,6 +512,7 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.toraxResp, 'Tos con flema amarilla'), weight: 3.8, core: true, label: 'Tos con flema amarilla/densa (Flema-Calor)' },
           { when: hasArr(s.toraxResp, 'Opresión torácica'), weight: 2.8, core: true, label: 'Opresión en el pecho' },
           { when: hasArr(s.toraxResp, 'Disnea'), weight: 2.6, core: true, label: 'Falta de aire / Disnea' },
+          { when: hasArr(s.toraxResp, 'Congestión / Sinusitis'), weight: 2.6, core: true, label: 'Congestión nasal crónica o sinusitis (Flema en orificio de Pulmón)' },
           { when: hasArr(s.cefalea, 'Cabeza pesada') || hasArr(s.bocaEstomago, 'Boca pastosa'), weight: 2, label: 'Embotamiento cefálico o boca pastosa' },
           { when: lp.saburraEspesor === 'Espesa / Gruesa' || hasArr(lp.saburraNaturaleza, 'Grasosa') || hasArr(lp.saburraNaturaleza, 'Pegajosa'), weight: 3, core: true, source: 'lengua', label: 'Saburra espesa o grasosa' },
           { when: hasArr(lp.pulsoPatologico, 'Resbaladizo'), weight: 3, core: true, source: 'pulso', label: 'Pulso Resbaladizo (Hua)' }
@@ -509,6 +529,8 @@ window.TcmSyndromeEngine = (function () {
         puntos: 'E44 (Neiting), E34 (Liangqiu), RM12 (Zhongwan), IG11 (Quchi), IG4 (Hegu), E25 (Tianshu)',
         rules: [
           { when: hasArr(s.apetito, 'Mucho') || hasArr(s.apetito, 'Hambre con apetito'), weight: 3.4, core: true, label: 'Hambre excesiva / apetito voraz' },
+          { when: hasArr(s.bocaEstomago, 'Aftas / Encías sangrantes') || hasArr(s.bocaEstomago, 'Mal aliento'), weight: 3.4, core: true, label: 'Aftas, encías inflamadas/sangrantes o halitosis (Yangming)' },
+          { when: hasArr(s.sueno, 'Bruxismo'), weight: 2, label: 'Bruxismo (calor/tensión en canal Yangming)' },
           { when: hasArr(s.bocaEstomago, 'Reflujo / Acidez'), weight: 2.8, core: true, label: 'Reflujo ácido ardiente' },
           { when: hasArr(s.sed, 'Insaciable') || hasArr(s.sedTemp, 'Fríos'), weight: 3, core: true, label: 'Sed intensa de bebidas frías' },
           { when: hasArr(s.cefalea, 'Frontal'), weight: 2, label: 'Cefalea frontal (Yang Ming)' },
@@ -550,11 +572,13 @@ window.TcmSyndromeEngine = (function () {
         puntos: 'R3 (Taixi), R6 (Zhaohai), B6 (Sanyinjiao), RM4 (Guanyuan), R10 (Yingu), V23 (Shenshu)',
         rules: [
           { when: hasArr(s.sudor, 'De noche'), weight: 3.5, core: true, label: 'Sudoración nocturna' },
+          { when: hasArr(s.frioCalorDetalles, 'Bochornos / Sofocos') || hasArr(s.frioCalorDetalles, 'Calor en 5 centros'), weight: 3.4, core: true, label: 'Bochornos/sofocos o calor en los 5 centros' },
           { when: hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 3, core: true, label: 'Debilidad o dolor sordo lumbar y de rodillas' },
           { when: hasArr(s.sudor, 'Manos') && hasArr(s.sudor, 'Pies'), weight: 2.2, label: 'Calor/sudor en palmas y plantas (5 centros)' },
           { when: hasArr(s.oidos, 'Tinnitus') || hasArr(s.oidos, 'Pérdida Audición'), weight: 3, core: true, label: 'Tinnitus crónico o hipoacusia' },
           { when: hasArr(s.ojos, 'Vértigo') || hasArr(s.ojos, 'Secos'), weight: 2, label: 'Mareos u ojos secos' },
           { when: hasArr(s.sed, 'Boca seca') || hasArr(s.sed, 'Beber a sorbos'), weight: 2.2, label: 'Boca seca / beber a sorbos' },
+          { when: hasArr(s.constitucional, 'Piel seca / Picazón') || hasArr(s.sueno, 'Mala memoria / Niebla mental'), weight: 2, label: 'Sequedad de piel/mucosas o mala memoria (Yin/Jing de Riñón)' },
           { when: hasArr(s.sueno, 'Despierta fácil') || hasArr(s.sueno, 'No puede volver a dormir'), weight: 2.2, label: 'Despertares nocturnos frecuentes' },
           { when: hasArr(s.energiaHorario, 'En la tarde-noche'), weight: 2, label: 'Agotamiento en la tarde-noche' },
           { when: lp.lenguaColor === 'Roja' && (lp.saburraColor === 'Sin saburra (Pelada)' || lp.saburraEspesor === 'Escasa'), weight: 3.8, core: true, source: 'lengua', label: 'Lengua roja con saburra pelada/escasa' },
@@ -576,6 +600,8 @@ window.TcmSyndromeEngine = (function () {
           { when: s.frioCalor === 'Frío', weight: 3.2, core: true, label: 'Sensación marcada de Frío' },
           { when: hasArr(s.constitucional, 'Manos y pies fríos'), weight: 2.8, core: true, label: 'Manos y pies fríos (especialmente rodillas/pies)' },
           { when: hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 3, core: true, label: 'Debilidad y frío lumbar / rodillas' },
+          { when: hasArr(s.constitucional, 'Baja líbido'), weight: 2.4, label: 'Disminución de la líbido (Mingmen)' },
+          { when: hasArr(s.sueno, 'Somnolencia diurna'), weight: 2.2, label: 'Somnolencia diurna / agotamiento (Shaoyin)' },
           { when: hasArr(s.constitucional, 'Edema tobillos/piernas'), weight: 2.8, core: true, label: 'Edema en tobillos y piernas' },
           { when: hasArr(s.orina, 'Nocturia'), weight: 3.4, core: true, label: 'Nocturia (orina nocturna)' },
           { when: hasArr(s.orina, 'Abundante') || hasArr(s.orina, 'Frecuente') || hasArr(s.orina, 'Incontinencia'), weight: 2.8, core: true, label: 'Orina abundante, frecuente o incontinencia' },
@@ -600,6 +626,8 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.constitucional, 'Caída de cabello'), weight: 3.4, core: true, label: 'Caída prematura de cabello (Riñón)' },
           { when: hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 3.2, core: true, label: 'Debilidad ósea lumbar y de rodillas' },
           { when: hasArr(s.oidos, 'Pérdida Audición') || hasArr(s.oidos, 'Sordera') || hasArr(s.oidos, 'Tinnitus'), weight: 3, core: true, label: 'Hipoacusia / disminución auditiva o tinnitus' },
+          { when: hasArr(s.sueno, 'Mala memoria / Niebla mental'), weight: 2.8, core: true, label: 'Mala memoria / déficit de concentración (mar de la médula)' },
+          { when: hasArr(s.constitucional, 'Baja líbido'), weight: 2.4, label: 'Disminución de líbido / vitalidad reproductiva' },
           { when: hasArr(s.cefalea, 'Cefalea sorda') || hasArr(s.ojos, 'Vértigo'), weight: 2.4, label: 'Cefalea vacía/sorda o mareo crónico' },
           { when: hasArr(s.menstCantidad, 'Amenorrea'), weight: 2.2, label: 'Amenorrea / agotamiento reproductivo' },
           { when: lp.saburraColor === 'Sin saburra (Pelada)' || lp.pulsoProfundidad === 'Profundo / Hundido (Chen)', weight: 2.2, source: 'pulso', label: 'Lengua pelada o pulso profundo y débil en Chi' }
@@ -620,6 +648,7 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.sueno, 'Inquieto, no duerme') || hasArr(s.sueno, 'Despierta fácil') || hasArr(s.sueno, 'No puede volver a dormir'), weight: 3.2, core: true, label: 'Insomnio con despertares e inquietud' },
           { when: hasArr(s.sudor, 'De noche'), weight: 2.8, core: true, label: 'Sudoración nocturna' },
           { when: hasArr(s.oidos, 'Tinnitus') || hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 2.4, core: true, label: 'Tinnitus o debilidad lumbar (eje Riñón)' },
+          { when: hasArr(s.frioCalorDetalles, 'Calor arriba / Frío abajo') || hasArr(s.frioCalorDetalles, 'Bochornos / Sofocos'), weight: 3.4, core: true, label: 'Calor superior / bochornos con frío inferior' },
           { when: lp.lenguaColor === 'Punta roja', weight: 3.4, core: true, source: 'lengua', label: 'Lengua con punta roja (Corazón)' },
           { when: posMatch('izqCun', ['zang'], ['calor', 'superficial']) && posMatch('izqChi', ['zang'], ['filiforme', 'debil']), weight: 4.2, core: true, source: 'pulso', label: 'Cun Izq. (Corazón) en exceso + Chi Izq. (Riñón Yin) débil/filiforme' },
           { when: hasArr(lp.pulsoPatologico, 'Filiforme') && lp.pulsoVelocidad === 'Rápido (Shuo)', weight: 2.8, source: 'pulso', label: 'Pulso Filiforme y Rápido' }
@@ -637,6 +666,7 @@ window.TcmSyndromeEngine = (function () {
         rules: [
           { when: hasArr(s.toraxResp, 'Palpitaciones'), weight: 3.2, core: true, label: 'Palpitaciones leves/frecuentes' },
           { when: hasArr(s.sueno, 'Dificultad p/dormir'), weight: 3.2, core: true, label: 'Insomnio de conciliación (cuesta dormirse)' },
+          { when: hasArr(s.sueno, 'Mala memoria / Niebla mental'), weight: 2.8, core: true, label: 'Mala memoria / falta de concentración' },
           { when: hasArr(s.emociones, 'Preocupación excesiva') || hasArr(s.emociones, 'Ansiedad'), weight: 2.8, core: true, label: 'Preocupación excesiva / Ansiedad' },
           { when: hasArr(s.apetito, 'Poco'), weight: 2.4, core: true, label: 'Poco apetito' },
           { when: hasArr(s.heces, 'Blandas') || hasArr(s.heces, 'Pastosas'), weight: 2, label: 'Heces blandas o pastosas' },
@@ -660,6 +690,7 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.emociones, 'Ansiedad'), weight: 2.2, core: true, label: 'Ansiedad / agitación mental' },
           { when: hasArr(s.sueno, 'Inquieto, no duerme') || hasArr(s.sueno, 'Inquieto, pesadillas'), weight: 3, core: true, label: 'Insomnio severo o pesadillas vívidas' },
           { when: hasArr(s.bocaEstomago, 'Boca amarga') || hasArr(s.saborPref, 'Amargo'), weight: 2, label: 'Boca amarga matinal' },
+          { when: hasArr(s.bocaEstomago, 'Aftas / Encías sangrantes'), weight: 3, core: true, label: 'Aftas o úlceras bucales/linguales dolorosas' },
           { when: s.frioCalor === 'Calor', weight: 2, label: 'Sensación de Calor' },
           { when: hasArr(s.orina, 'Con dolor') || hasArr(s.orina, 'Escasa'), weight: 2.4, label: 'Orina oscura o con ardor (paso a ID)' },
           { when: lp.lenguaColor === 'Punta roja' || lp.lenguaColor === 'Roja', weight: 3.4, core: true, source: 'lengua', label: 'Lengua roja / punta roja intensa' },
@@ -680,6 +711,7 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.toraxResp, 'Disnea'), weight: 3.2, core: true, label: 'Falta de aire / Disnea de esfuerzo' },
           { when: hasArr(s.toraxResp, 'Voz débil'), weight: 3, core: true, label: 'Voz débil / deseo de no hablar' },
           { when: hasArr(s.sudor, 'De día') || hasArr(s.sudor, 'En reposo'), weight: 3.2, core: true, label: 'Sudoración espontánea diurna o en reposo' },
+          { when: hasArr(s.toraxResp, 'Resfríos frecuentes') || hasArr(s.toraxResp, 'Rinitis / Rinorrea clara'), weight: 3.2, core: true, label: 'Resfríos frecuentes o rinitis alérgica (Wei Qi débil)' },
           { when: hasArr(s.constitucional, 'Edema facial/manos'), weight: 2, label: 'Edema facial / manos (Jiao Superior)' },
           { when: hasArr(s.emociones, 'Pena'), weight: 2.8, core: true, label: 'Emoción de Pena / Tristeza' },
           { when: hasArr(s.energiaHorario, 'En la mañana') || hasArr(s.energiaHorario, 'Durante todo el día'), weight: 2, label: 'Bajo nivel de energía vital' },
@@ -701,7 +733,8 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.toraxResp, 'Tos seca'), weight: 3.8, core: true, label: 'Tos seca o con escasa mucosidad' },
           { when: hasArr(s.emociones, 'Pena'), weight: 2.5, core: true, label: 'Pena / Tristeza mantenida' },
           { when: hasArr(s.sed, 'Boca seca') || hasArr(s.sed, 'Beber a sorbos'), weight: 2.5, core: true, label: 'Sequedad de boca/garganta, bebe a sorbos' },
-          { when: hasArr(s.sudor, 'De noche'), weight: 2.6, core: true, label: 'Sudoración nocturna' },
+          { when: hasArr(s.sudor, 'De noche') || hasArr(s.frioCalorDetalles, 'Bochornos / Sofocos') || hasArr(s.frioCalorDetalles, 'Calor en 5 centros'), weight: 2.6, label: 'Sudoración nocturna o calor en 5 centros' },
+          { when: hasArr(s.constitucional, 'Piel seca / Picazón'), weight: 2.2, label: 'Sequedad de piel (Pulmón gobierna la piel)' },
           { when: lp.lenguaLubricacion === 'Seca' || hasArr(lp.lenguaForma, 'Agrietada'), weight: 2.6, source: 'lengua', label: 'Lengua seca o agrietada en zona anterior' },
           { when: posMatch('derCun', ['zang'], ['filiforme', 'superficial']), weight: 3, core: true, source: 'pulso', label: 'Cun Der. (Zang Pulmón) Filiforme / Flotante-vacío' },
           { when: hasArr(lp.pulsoPatologico, 'Filiforme'), weight: 2.2, source: 'pulso', label: 'Pulso Filiforme (Xi)' }

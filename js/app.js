@@ -1043,6 +1043,7 @@
       },
       sintomas: {
         frioCalor: getRadioValue('frioCalor'),
+        frioCalorDetalles: getCheckedValues('frioCalorDetalles'),
         frioCalorObs: document.getElementById('frioCalorObs').value.trim(),
         sudor: getCheckedValues('sudor'),
         sudorObs: document.getElementById('sudorObs').value.trim(),
@@ -1159,6 +1160,7 @@
 
     const s = rec?.sintomas || {};
     setRadioValue('frioCalor', s.frioCalor);
+    setCheckedValues('frioCalorDetalles', s.frioCalorDetalles);
     document.getElementById('frioCalorObs').value = s.frioCalorObs || '';
     setCheckedValues('sudor', s.sudor);
     document.getElementById('sudorObs').value = s.sudorObs || '';
