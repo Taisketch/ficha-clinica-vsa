@@ -491,36 +491,180 @@
               </div>
 
               <div class="sub-block">
-                <h4 class="sub-block-title">Posición Bilateral (Derecha / Izquierda)</h4>
-                <table class="pulse-positions-table">
-                  <thead>
-                    <tr>
-                      <th></th>
-                      <th>Derecha (Qi / Yang)</th>
-                      <th>Izquierda (Xue / Yin)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="pos-name">CUN</td>
-                      <td><input type="text" id="pulsoDerCun" placeholder="P / IG" /></td>
-                      <td><input type="text" id="pulsoIzqCun" placeholder="C / ID" /></td>
-                    </tr>
-                    <tr>
-                      <td class="pos-name">GUAN</td>
-                      <td><input type="text" id="pulsoDerGuan" placeholder="B / E" /></td>
-                      <td><input type="text" id="pulsoIzqGuan" placeholder="H / VB" /></td>
-                    </tr>
-                    <tr>
-                      <td class="pos-name">CHI</td>
-                      <td><input type="text" id="pulsoDerChi" placeholder="MC / SJ (Mingmen)" /></td>
-                      <td><input type="text" id="pulsoIzqChi" placeholder="R / V" /></td>
-                    </tr>
-                  </tbody>
-                </table>
-                <div class="form-group" style="margin-top:0.75rem;">
+                <div class="zangfu-pulse-header">
+                  <h4 class="sub-block-title" style="margin-bottom:0.2rem;">Mapa Bilateral Zang–Fu (Cun · Guan · Chi)</h4>
+                  <p class="zangfu-pulse-guide">
+                    En cada posición palpe <strong>Superficial → Fu (Entraña Yang)</strong> y <strong>Profundo → Zang (Órgano Yin)</strong>. Elija si el hallazgo predomina en el Zang, el Fu o ambos:
+                  </p>
+                </div>
+
+                <div class="zangfu-bilateral-head">
+                  <span>Pos.</span>
+                  <span>Muñeca Derecha (Qi / Yang)</span>
+                  <span>Muñeca Izquierda (Xue / Yin)</span>
+                </div>
+
+                <div class="zangfu-rows">
+                  <!-- CUN: JIAO SUPERIOR -->
+                  <div class="zangfu-row">
+                    <div class="zangfu-pos-badge">
+                      <strong>CUN</strong>
+                      <small>Jiao Sup.</small>
+                    </div>
+
+                    <!-- CUN DERECHA: P / IG -->
+                    <div class="zangfu-cell" data-pos="derCun">
+                      <div class="zangfu-scope-tabs" role="group" aria-label="Cun Derecha Zang o Fu">
+                        <button type="button" class="zf-tab active" data-scope="zang" title="Nivel profundo: Órgano Zang (Yin)">Zang: Pulmón</button>
+                        <button type="button" class="zf-tab" data-scope="fu" title="Nivel superficial: Entraña Fu (Yang)">Fu: Int. Grueso</button>
+                        <button type="button" class="zf-tab" data-scope="ambos">P + IG</button>
+                      </div>
+                      <select id="pulsoDerCunState" class="zf-state-select">
+                        <option value="">Normal / Equilibrado</option>
+                        <option value="debil">Débil / Vacío (Xu)</option>
+                        <option value="filiforme">Filiforme / Fino (Xue-Yin Xu)</option>
+                        <option value="profundo">Profundo / Hundido (Chen)</option>
+                        <option value="superficial">Superficial / Flotante (Exterior)</option>
+                        <option value="cuerda">De Cuerda / Tenso (Estancamiento)</option>
+                        <option value="calor">Fuerte / Rápido (Calor / Exceso)</option>
+                        <option value="resbaladizo">Resbaladizo (Flema / Humedad)</option>
+                        <option value="rugoso">Rugoso (Estasis / Sequedad Xue)</option>
+                      </select>
+                      <input type="hidden" id="pulsoDerCunScope" value="zang" />
+                      <input type="text" id="pulsoDerCun" class="zf-note-input" placeholder="Nota opcional Cun Der..." />
+                    </div>
+
+                    <!-- CUN IZQUIERDA: C / ID -->
+                    <div class="zangfu-cell" data-pos="izqCun">
+                      <div class="zangfu-scope-tabs" role="group" aria-label="Cun Izquierda Zang o Fu">
+                        <button type="button" class="zf-tab active" data-scope="zang" title="Nivel profundo: Órgano Zang (Yin)">Zang: Corazón</button>
+                        <button type="button" class="zf-tab" data-scope="fu" title="Nivel superficial: Entraña Fu (Yang)">Fu: Int. Delgado</button>
+                        <button type="button" class="zf-tab" data-scope="ambos">C + ID</button>
+                      </div>
+                      <select id="pulsoIzqCunState" class="zf-state-select">
+                        <option value="">Normal / Equilibrado</option>
+                        <option value="debil">Débil / Vacío (Xu)</option>
+                        <option value="filiforme">Filiforme / Fino (Xue-Yin Xu)</option>
+                        <option value="profundo">Profundo / Hundido (Chen)</option>
+                        <option value="superficial">Superficial / Flotante (Exterior)</option>
+                        <option value="cuerda">De Cuerda / Tenso (Estancamiento)</option>
+                        <option value="calor">Fuerte / Rápido (Calor / Fuego)</option>
+                        <option value="resbaladizo">Resbaladizo (Flema / Humedad)</option>
+                        <option value="rugoso">Rugoso (Estasis de Xue)</option>
+                      </select>
+                      <input type="hidden" id="pulsoIzqCunScope" value="zang" />
+                      <input type="text" id="pulsoIzqCun" class="zf-note-input" placeholder="Nota opcional Cun Izq..." />
+                    </div>
+                  </div>
+
+                  <!-- GUAN: JIAO MEDIO -->
+                  <div class="zangfu-row">
+                    <div class="zangfu-pos-badge">
+                      <strong>GUAN</strong>
+                      <small>Jiao Med.</small>
+                    </div>
+
+                    <!-- GUAN DERECHA: B / E -->
+                    <div class="zangfu-cell" data-pos="derGuan">
+                      <div class="zangfu-scope-tabs" role="group" aria-label="Guan Derecha Zang o Fu">
+                        <button type="button" class="zf-tab active" data-scope="zang" title="Nivel profundo: Órgano Zang (Yin)">Zang: Bazo</button>
+                        <button type="button" class="zf-tab" data-scope="fu" title="Nivel superficial: Entraña Fu (Yang)">Fu: Estómago</button>
+                        <button type="button" class="zf-tab" data-scope="ambos">B + E</button>
+                      </div>
+                      <select id="pulsoDerGuanState" class="zf-state-select">
+                        <option value="">Normal / Equilibrado</option>
+                        <option value="debil">Débil / Vacío (Xu)</option>
+                        <option value="filiforme">Filiforme / Fino (Yin Xu)</option>
+                        <option value="profundo">Profundo / Hundido (Yang Xu / Frío)</option>
+                        <option value="superficial">Superficial / Vacío</option>
+                        <option value="cuerda">De Cuerda (Madera invade Tierra)</option>
+                        <option value="calor">Fuerte / Rápido (Calor / Fuego)</option>
+                        <option value="resbaladizo">Resbaladizo (Humedad / Retención)</option>
+                        <option value="rugoso">Rugoso (Sequedad / Estasis)</option>
+                      </select>
+                      <input type="hidden" id="pulsoDerGuanScope" value="zang" />
+                      <input type="text" id="pulsoDerGuan" class="zf-note-input" placeholder="Nota opcional Guan Der..." />
+                    </div>
+
+                    <!-- GUAN IZQUIERDA: H / VB -->
+                    <div class="zangfu-cell" data-pos="izqGuan">
+                      <div class="zangfu-scope-tabs" role="group" aria-label="Guan Izquierda Zang o Fu">
+                        <button type="button" class="zf-tab active" data-scope="zang" title="Nivel profundo: Órgano Zang (Yin)">Zang: Hígado</button>
+                        <button type="button" class="zf-tab" data-scope="fu" title="Nivel superficial: Entraña Fu (Yang)">Fu: Ves. Biliar</button>
+                        <button type="button" class="zf-tab" data-scope="ambos">H + VB</button>
+                      </div>
+                      <select id="pulsoIzqGuanState" class="zf-state-select">
+                        <option value="">Normal / Equilibrado</option>
+                        <option value="debil">Débil / Vacío (Xu)</option>
+                        <option value="filiforme">Filiforme / Fino (Xue-Yin Xu)</option>
+                        <option value="profundo">Profundo / Hundido</option>
+                        <option value="superficial">Superficial / Ascendente</option>
+                        <option value="cuerda">De Cuerda / Tenso (Qi Yu / Yang)</option>
+                        <option value="calor">Fuerte / Rápido (Fuego H / VB)</option>
+                        <option value="resbaladizo">Resbaladizo (Calor-Humedad / Flema)</option>
+                        <option value="rugoso">Rugoso (Estasis / Xue Xu)</option>
+                      </select>
+                      <input type="hidden" id="pulsoIzqGuanScope" value="zang" />
+                      <input type="text" id="pulsoIzqGuan" class="zf-note-input" placeholder="Nota opcional Guan Izq..." />
+                    </div>
+                  </div>
+
+                  <!-- CHI: JIAO INFERIOR -->
+                  <div class="zangfu-row">
+                    <div class="zangfu-pos-badge">
+                      <strong>CHI</strong>
+                      <small>Jiao Inf.</small>
+                    </div>
+
+                    <!-- CHI DERECHA: R YANG (MINGMEN) / SJ -->
+                    <div class="zangfu-cell" data-pos="derChi">
+                      <div class="zangfu-scope-tabs" role="group" aria-label="Chi Derecha Zang o Fu">
+                        <button type="button" class="zf-tab active" data-scope="zang" title="Nivel profundo: Fuego de Mingmen / Riñón Yang">Zang: R. Yang</button>
+                        <button type="button" class="zf-tab" data-scope="fu" title="Nivel superficial: San Jiao / Ministerial">Fu: San Jiao</button>
+                        <button type="button" class="zf-tab" data-scope="ambos">Mingmen+SJ</button>
+                      </div>
+                      <select id="pulsoDerChiState" class="zf-state-select">
+                        <option value="">Normal / Con Raíz</option>
+                        <option value="debil">Débil / Vacío (Yang-Qi Xu)</option>
+                        <option value="filiforme">Filiforme / Fino</option>
+                        <option value="profundo">Profundo y Lento (Def. Yang / Frío)</option>
+                        <option value="superficial">Flotante sin raíz</option>
+                        <option value="cuerda">De Cuerda / Tenso (Dolor / Frío)</option>
+                        <option value="calor">Fuerte / Rápido (Calor Jiao Inf.)</option>
+                        <option value="resbaladizo">Resbaladizo (Humedad Jiao Inf.)</option>
+                        <option value="rugoso">Rugoso (Agotamiento Jing/Xue)</option>
+                      </select>
+                      <input type="hidden" id="pulsoDerChiScope" value="zang" />
+                      <input type="text" id="pulsoDerChi" class="zf-note-input" placeholder="Nota opcional Chi Der..." />
+                    </div>
+
+                    <!-- CHI IZQUIERDA: R YIN / VEJIGA -->
+                    <div class="zangfu-cell" data-pos="izqChi">
+                      <div class="zangfu-scope-tabs" role="group" aria-label="Chi Izquierda Zang o Fu">
+                        <button type="button" class="zf-tab active" data-scope="zang" title="Nivel profundo: Riñón Yin y Esencia">Zang: R. Yin</button>
+                        <button type="button" class="zf-tab" data-scope="fu" title="Nivel superficial: Entraña Vejiga / Útero">Fu: Vejiga</button>
+                        <button type="button" class="zf-tab" data-scope="ambos">R + V</button>
+                      </div>
+                      <select id="pulsoIzqChiState" class="zf-state-select">
+                        <option value="">Normal / Con Raíz</option>
+                        <option value="debil">Débil / Vacío (Qi-Jing Xu)</option>
+                        <option value="filiforme">Filiforme / Fino (Def. Yin / Jing)</option>
+                        <option value="profundo">Profundo / Hundido</option>
+                        <option value="superficial">Flotante vacío (Calor Vacío)</option>
+                        <option value="cuerda">De Cuerda / Tenso</option>
+                        <option value="calor">Fuerte / Rápido (Calor Vejiga/Yin)</option>
+                        <option value="resbaladizo">Resbaladizo (Calor-Humedad Vejiga)</option>
+                        <option value="rugoso">Rugoso (Estasis / Déficit Jing)</option>
+                      </select>
+                      <input type="hidden" id="pulsoIzqChiScope" value="zang" />
+                      <input type="text" id="pulsoIzqChi" class="zf-note-input" placeholder="Nota opcional Chi Izq..." />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-top:0.8rem;">
                   <label class="field-label" for="pulsoNotas">Síntesis del pulso</label>
-                  <textarea id="pulsoNotas" rows="3" placeholder="Notas adicionales sobre hallazgos del pulso..."></textarea>
+                  <textarea id="pulsoNotas" rows="2" placeholder="Notas adicionales sobre hallazgos del pulso..."></textarea>
                 </div>
               </div>
             </div>

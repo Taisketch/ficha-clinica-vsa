@@ -1052,41 +1052,139 @@ input.input-invalid {
 
 .pulse-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 1.35rem;
+  grid-template-columns: 0.95fr 1.25fr;
+  gap: 1.25rem;
   align-items: start;
 }
 
-.pulse-positions-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 0.5rem;
+/* Mapa Bilateral Zang-Fu del Pulso */
+.zangfu-pulse-guide {
+  margin: 0 0 0.7rem;
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  background: var(--vsa-sage-50);
+  padding: 0.48rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--vsa-sage-200);
 }
 
-.pulse-positions-table th {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-  padding: 0.25rem 0.5rem;
-  text-align: center;
-}
-
-.pulse-positions-table td.pos-name {
+.zangfu-bilateral-head {
+  display: grid;
+  grid-template-columns: 54px 1fr 1fr;
+  gap: 0.55rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  font-size: 0.86rem;
-  color: var(--vsa-forest-900);
-  width: 68px;
-  padding-right: 0.5rem;
-}
-
-.pulse-positions-table td {
-  padding: 0 0.3rem;
-}
-
-.pulse-positions-table input {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
   text-align: center;
-  font-size: 0.86rem;
+  margin-bottom: 0.4rem;
+}
+
+.zangfu-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.zangfu-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.zangfu-pos-badge {
+  background: var(--vsa-sage-100);
+  border: 1px solid var(--vsa-sage-200);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.2rem;
+  text-align: center;
+}
+
+.zangfu-pos-badge strong {
+  font-size: 0.84rem;
+  color: var(--vsa-forest-900);
+  letter-spacing: 0.03em;
+}
+
+.zangfu-pos-badge small {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.zangfu-cell {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.zangfu-cell.has-finding {
+  background: #ffffff;
+  border-color: var(--vsa-sage-500);
+  box-shadow: 0 2px 8px rgba(20, 83, 60, 0.08);
+}
+
+.zangfu-scope-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.22rem;
+  background: #e9f0ec;
+  padding: 0.16rem;
+  border-radius: 6px;
+}
+
+.zf-tab {
+  border: none;
+  background: transparent;
+  padding: 0.24rem 0.35rem;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.12s ease;
+}
+
+.zf-tab:hover {
+  color: var(--vsa-forest-900);
+}
+
+.zf-tab.active {
+  background: var(--vsa-forest-800);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.zf-tab[data-scope='fu'].active {
+  background: #0284c7;
+}
+
+.zf-state-select {
+  padding: 0.38rem 0.5rem !important;
+  font-size: 0.79rem !important;
+  font-weight: 600;
+}
+
+.zf-note-input {
+  padding: 0.28rem 0.5rem !important;
+  font-size: 0.75rem !important;
+  background: #ffffff;
 }
 
 /* ======================== ANALIZADOR GRÁFICO Y CLÍNICO DEL PULSO ======================== */
@@ -1996,6 +2094,12 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   .emotions-sleep-cols,
   .energy-cols {
     grid-template-columns: 1fr;
+  }
+  .zangfu-row {
+    grid-template-columns: 1fr;
+  }
+  .zangfu-bilateral-head {
+    display: none;
   }
   .symptom-card.span-2 {
     grid-column: span 1;

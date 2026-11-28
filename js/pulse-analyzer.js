@@ -256,60 +256,164 @@ window.PulseAnalyzerModule = (function () {
     };
   }
 
-  function analyzePositions(lp, totals) {
-    const map = [
-      { val: lp.pulsoDerCun, pos: 'Cun Derecho (Pulmón / IG)', zang: 'Pulmón' },
-      { val: lp.pulsoIzqCun, pos: 'Cun Izquierdo (Corazón / ID)', zang: 'Corazón' },
-      { val: lp.pulsoDerGuan, pos: 'Guan Derecho (Bazo / Estómago)', zang: 'Bazo / Estómago' },
-      { val: lp.pulsoIzqGuan, pos: 'Guan Izquierdo (Hígado / VB)', zang: 'Hígado / VB' },
-      { val: lp.pulsoDerChi, pos: 'Chi Derecho (Riñón Yang / Mingmen)', zang: 'Riñón Yang (Mingmen)' },
-      { val: lp.pulsoIzqChi, pos: 'Chi Izquierdo (Riñón Yin / Vejiga)', zang: 'Riñón Yin' }
-    ];
+  const POSITION_META = {
+    derCun: {
+      posLabel: 'Cun Derecho',
+      zang: 'Pulmón (P)',
+      fu: 'Intestino Grueso (IG)',
+      ambos: 'Pulmón / Int. Grueso',
+      isYangOrganSide: true
+    },
+    izqCun: {
+      posLabel: 'Cun Izquierdo',
+      zang: 'Corazón (C)',
+      fu: 'Intestino Delgado (ID)',
+      ambos: 'Corazón / Int. Delgado',
+      isYangOrganSide: false
+    },
+    derGuan: {
+      posLabel: 'Guan Derecho',
+      zang: 'Bazo (B)',
+      fu: 'Estómago (E)',
+      ambos: 'Bazo / Estómago',
+      isYangOrganSide: true
+    },
+    izqGuan: {
+      posLabel: 'Guan Izquierdo',
+      zang: 'Hígado (H)',
+      fu: 'Vesícula Biliar (VB)',
+      ambos: 'Hígado / Vesícula Biliar',
+      isYangOrganSide: false
+    },
+    derChi: {
+      posLabel: 'Chi Derecho',
+      zang: 'Riñón Yang (Mingmen)',
+      fu: 'San Jiao / Pericardio',
+      ambos: 'Riñón Yang / San Jiao',
+      isYangOrganSide: true
+    },
+    izqChi: {
+      posLabel: 'Chi Izquierdo',
+      zang: 'Riñón Yin (R)',
+      fu: 'Vejiga (V)',
+      ambos: 'Riñón Yin / Vejiga',
+      isYangOrganSide: false
+    }
+  };
 
+  const STATE_LABELS = {
+    debil: 'Débil / Vacío (Xu)',
+    filiforme: 'Filiforme / Fino (Xi)',
+    profundo: 'Profundo / Hundido (Chen)',
+    superficial: 'Superficial / Flotante (Fu)',
+    cuerda: 'De Cuerda / Tenso (Xian)',
+    calor: 'Fuerte / Rápido (Calor-Shi)',
+    resbaladizo: 'Resbaladizo (Hua)',
+    rugoso: 'Rugoso (Se)'
+  };
+
+  function analyzePositions(lp, totals) {
+    const legacyFields = {
+      derCun: lp.pulsoDerCun,
+      izqCun: lp.pulsoIzqCun,
+      derGuan: lp.pulsoDerGuan,
+      izqGuan: lp.pulsoIzqGuan,
+      derChi: lp.pulsoDerChi,
+      izqChi: lp.pulsoIzqChi
+    };
+    const zfMap = lp.zangFuPosiciones || {};
     const findings = [];
-    for (const row of map) {
-      const txt = (row.val || '').trim();
-      if (!txt) continue;
-      const low = txt.toLowerCase();
-      let interp = `Hallazgo localizado en sistema ${row.zang}`;
+
+    for (const [key, meta] of Object.entries(POSITION_META)) {
+      const entry = zfMap[key] || {};
+      const scope = entry.scope || 'zang';
+      const state = entry.state || '';
+      const note = (entry.note !== undefined ? entry.note : legacyFields[key] || '').trim();
+
+      if (!state && !note) continue;
+
+      const organTarget = scope === 'fu' ? `Fu: ${meta.fu} (nivel superficial)` : scope === 'ambos' ? meta.ambos : `Zang: ${meta.zang} (nivel profundo)`;
+      const organShort = scope === 'fu' ? meta.fu : scope === 'ambos' ? meta.ambos : meta.zang;
+
+      let interp = `Hallazgo localizado en ${organShort}`;
       let cat = 'qi_yu';
 
-      if (/debil|débil|vacio|vacío|xu|hundid|profund|ausent/.test(low)) {
-        if (row.zang.includes('Yang') || row.zang.includes('Bazo') || row.zang.includes('Pulmón')) {
-          interp = `Deficiencia de Qi / Yang en ${row.zang}`;
+      const effectiveCode = state || inferStateFromText(note);
+
+      if (effectiveCode === 'debil') {
+        if (meta.isYangOrganSide || scope === 'fu') {
+          interp = `Deficiencia de Qi o Yang en ${organShort}`;
           cat = 'qi_yang_xu';
-          totals.qi_yang_xu += 2;
+          totals.qi_yang_xu += 2.6;
         } else {
-          interp = `Deficiencia de Sangre / Yin en ${row.zang}`;
+          interp = `Deficiencia de Qi / Sangre (Xue) o Jing en ${organShort}`;
           cat = 'xue_yin_xu';
-          totals.xue_yin_xu += 2;
+          totals.xue_yin_xu += 2.4;
+          totals.qi_yang_xu += 1;
         }
-      } else if (/filiforme|fino|xi/.test(low)) {
-        interp = `Deficiencia de Sangre (Xue) o Yin en ${row.zang}`;
+      } else if (effectiveCode === 'filiforme') {
+        interp = `Deficiencia de Sangre (Xue) o Yin en ${organShort}`;
         cat = 'xue_yin_xu';
-        totals.xue_yin_xu += 2.2;
-      } else if (/cuerda|xian|tens/.test(low)) {
-        interp = `Estancamiento de Qi o exceso en ${row.zang}`;
+        totals.xue_yin_xu += 2.8;
+      } else if (effectiveCode === 'profundo') {
+        interp = key === 'derChi' || key === 'derGuan'
+          ? `Deficiencia de Yang / Frío interno en ${organShort}`
+          : `Condición interna / bloqueo o deficiencia profunda en ${organShort}`;
+        cat = key === 'derChi' || key === 'derGuan' ? 'frio' : 'qi_yang_xu';
+        totals.qi_yang_xu += 2;
+        if (key === 'derChi' || key === 'derGuan') totals.frio += 2;
+      } else if (effectiveCode === 'superficial') {
+        interp = scope === 'fu' || key === 'derCun'
+          ? `Afección superficial / Exterior o Calor en entraña ${organShort}`
+          : `Pulso flotante en ${organShort} (posible Viento externo o Yin vacío flotante)`;
+        cat = 'exterior';
+        totals.exterior += 2.4;
+      } else if (effectiveCode === 'cuerda') {
+        interp = key === 'derGuan'
+          ? `Madera (Hígado) invadiendo ${organShort} / Estancamiento de Qi`
+          : `Estancamiento de Qi, Dolor o Ascenso de Yang en ${organShort}`;
         cat = 'qi_yu';
-        totals.qi_yu += 2.2;
-      } else if (/resbaladiz|hua/.test(low)) {
-        interp = `Flema / Humedad o retención en ${row.zang}`;
-        cat = 'flema_humedad';
-        totals.flema_humedad += 2.2;
-      } else if (/rápid|rapid|rebosant|fuerte|exceso|shi/.test(low)) {
-        interp = `Calor o Exceso localizado en ${row.zang}`;
+        totals.qi_yu += 2.8;
+      } else if (effectiveCode === 'calor') {
+        interp = `Exceso de Calor o Fuego activo en ${organShort}`;
         cat = 'calor';
-        totals.calor += 2;
+        totals.calor += 2.8;
+        totals.exceso += 1.5;
+      } else if (effectiveCode === 'resbaladizo') {
+        interp = `Acumulación de Humedad, Flema o retención en ${organShort}`;
+        cat = 'flema_humedad';
+        totals.flema_humedad += 2.8;
+      } else if (effectiveCode === 'rugoso') {
+        interp = `Estasis de Sangre (Xue Yu) o sequedad de Sangre/Jing en ${organShort}`;
+        cat = 'xue_yu';
+        totals.xue_yu += 2.6;
       }
 
+      const rawDisplay = [STATE_LABELS[state] || '', note].filter(Boolean).join(' · ');
       findings.push({
-        pos: row.pos,
-        raw: txt,
+        key,
+        scope,
+        state: effectiveCode,
+        pos: `${meta.posLabel} → ${organTarget}`,
+        raw: rawDisplay,
         interp,
         catMeta: CATEGORIES[cat]
       });
     }
     return findings;
+  }
+
+  function inferStateFromText(txt) {
+    const low = (txt || '').toLowerCase();
+    if (/filiforme|fino|xi/.test(low)) return 'filiforme';
+    if (/debil|débil|vacio|vacío|xu/.test(low)) return 'debil';
+    if (/profund|hundid|chen|lent/.test(low)) return 'profundo';
+    if (/superf|flotant/.test(low)) return 'superficial';
+    if (/cuerda|xian|tens/.test(low)) return 'cuerda';
+    if (/resbaladiz|hua/.test(low)) return 'resbaladizo';
+    if (/rugos|asper|ásper|estasis/.test(low)) return 'rugoso';
+    if (/rápid|rapid|rebosant|fuerte|calor|fuego|exceso|shi/.test(low)) return 'calor';
+    return '';
   }
 
   function detectCombinedPulseSyndrome(lp, patList, posFindings) {
@@ -324,6 +428,32 @@ window.PulseAnalyzerModule = (function () {
     const isDeep = prof === 'Profundo / Hundido (Chen)';
     const isWeak = fza === 'Débil / Deficiente (Xu)' || has('Débil');
     const isStrong = fza === 'Fuerte / Exceso (Shi)';
+
+    const findPos = (k) => posFindings.find((f) => f.key === k);
+    const izqGuan = findPos('izqGuan');
+    const derGuan = findPos('derGuan');
+    const izqCun = findPos('izqCun');
+    const izqChi = findPos('izqChi');
+    const derChi = findPos('derChi');
+
+    if (izqGuan?.state === 'cuerda' && (derGuan?.state === 'debil' || derGuan?.state === 'profundo')) {
+      return {
+        titulo: 'Pulso Bilateral: Guan Izq. (Hígado) en Cuerda + Guan Der. (Bazo) Débil',
+        lectura: 'Patrón clásico de Desarmonía Hígado–Bazo (Madera invadiendo la Tierra).'
+      };
+    }
+    if ((izqCun?.state === 'calor' || izqCun?.state === 'superficial') && (izqChi?.state === 'filiforme' || izqChi?.state === 'debil')) {
+      return {
+        titulo: 'Pulso Bilateral: Cun Izq. (Corazón) en Exceso/Calor + Chi Izq. (Riñón Yin) Débil/Filiforme',
+        lectura: 'Patrón clásico de Desarmonía Corazón–Riñón (el Agua de Riñón no asciende a moderar el Fuego de Corazón).'
+      };
+    }
+    if ((derGuan?.state === 'debil' || derGuan?.state === 'profundo') && (derChi?.state === 'debil' || derChi?.state === 'profundo')) {
+      return {
+        titulo: 'Pulso Bilateral: Guan Der. (Bazo) + Chi Der. (Mingmen) Débiles/Profundos',
+        lectura: 'Patrón clásico de Deficiencia conjunta de Yang de Bazo y Yang de Riñón.'
+      };
+    }
 
     if (has('Filiforme') && isRapid) {
       return {

@@ -47,6 +47,7 @@
     initPhotos();
     initSignature();
     initBodyMap();
+    initZangFuPulseCells();
     initEvaSlider();
     renderSessionRows(DEFAULT_SESSIONS_COUNT);
     bindActions();
@@ -409,6 +410,77 @@
     });
   }
 
+  // ==================== MAPA BILATERAL ZANG-FU DEL PULSO ====================
+  const ZANG_FU_KEYS = ['derCun', 'izqCun', 'derGuan', 'izqGuan', 'derChi', 'izqChi'];
+
+  function capFirst(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function initZangFuPulseCells() {
+    document.querySelectorAll('.zangfu-cell').forEach((cell) => {
+      const pos = cell.dataset.pos;
+      const scopeInput = document.getElementById(`pulso${capFirst(pos)}Scope`);
+      const stateSelect = document.getElementById(`pulso${capFirst(pos)}State`);
+      const noteInput = document.getElementById(`pulso${capFirst(pos)}`);
+
+      const syncHighlight = () => {
+        const active = Boolean((stateSelect && stateSelect.value) || (noteInput && noteInput.value.trim()));
+        cell.classList.toggle('has-finding', active);
+      };
+
+      cell.querySelectorAll('.zf-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          cell.querySelectorAll('.zf-tab').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (scopeInput) scopeInput.value = btn.dataset.scope;
+          refreshSyndromeSuggestions();
+          markDirty();
+        });
+      });
+
+      stateSelect?.addEventListener('change', () => {
+        syncHighlight();
+        refreshSyndromeSuggestions();
+        markDirty();
+      });
+      noteInput?.addEventListener('input', syncHighlight);
+    });
+  }
+
+  function collectZangFuPositions() {
+    const out = {};
+    ZANG_FU_KEYS.forEach((pos) => {
+      const scope = document.getElementById(`pulso${capFirst(pos)}Scope`)?.value || 'zang';
+      const state = document.getElementById(`pulso${capFirst(pos)}State`)?.value || '';
+      const note = document.getElementById(`pulso${capFirst(pos)}`)?.value.trim() || '';
+      out[pos] = { scope, state, note };
+    });
+    return out;
+  }
+
+  function populateZangFuPositions(map = {}) {
+    ZANG_FU_KEYS.forEach((pos) => {
+      const entry = map[pos] || {};
+      const scope = entry.scope || 'zang';
+      const state = entry.state || '';
+      const scopeInput = document.getElementById(`pulso${capFirst(pos)}Scope`);
+      const stateSelect = document.getElementById(`pulso${capFirst(pos)}State`);
+      const noteInput = document.getElementById(`pulso${capFirst(pos)}`);
+      const cell = document.querySelector(`.zangfu-cell[data-pos="${pos}"]`);
+
+      if (scopeInput) scopeInput.value = scope;
+      if (stateSelect) stateSelect.value = state;
+      if (cell) {
+        cell.querySelectorAll('.zf-tab').forEach((b) => {
+          b.classList.toggle('active', b.dataset.scope === scope);
+        });
+        const active = Boolean(state || (noteInput && noteInput.value.trim()));
+        cell.classList.toggle('has-finding', active);
+      }
+    });
+  }
+
   // ==================== ESCALA EVA ====================
   function initEvaSlider() {
     const updateEvaUI = () => {
@@ -573,6 +645,7 @@
         pulsoIzqGuan: document.getElementById('pulsoIzqGuan').value.trim(),
         pulsoDerChi: document.getElementById('pulsoDerChi').value.trim(),
         pulsoIzqChi: document.getElementById('pulsoIzqChi').value.trim(),
+        zangFuPosiciones: collectZangFuPositions(),
         pulsoNotas: document.getElementById('pulsoNotas').value.trim()
       },
       sintomas: {
@@ -678,6 +751,7 @@
     document.getElementById('pulsoIzqGuan').value = lp.pulsoIzqGuan || '';
     document.getElementById('pulsoDerChi').value = lp.pulsoDerChi || '';
     document.getElementById('pulsoIzqChi').value = lp.pulsoIzqChi || '';
+    populateZangFuPositions(lp.zangFuPosiciones || {});
     document.getElementById('pulsoNotas').value = lp.pulsoNotas || '';
 
     const s = rec?.sintomas || {};
