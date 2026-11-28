@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=15" />
+  <link rel="stylesheet" href="css/styles.css?v=16" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -1332,16 +1332,27 @@
                 <button type="button" class="map-filter-chip" data-map-filter="H">H</button>
               </div>
 
+              <div class="treat-zoom-bar">
+                <span style="font-size:0.74rem; font-weight:700; color:var(--text-secondary);">Encuadre anatómico:</span>
+                <div class="treat-zoom-btns" id="treatZoomBtns">
+                  <button type="button" class="zoom-Region-btn active" data-zoom-region="full"> Cuerpo Completo</button>
+                  <button type="button" class="zoom-Region-btn" data-zoom-region="hands">🔍 Brazos y Manos</button>
+                  <button type="button" class="zoom-Region-btn" data-zoom-region="feet">🔍 Piernas y Pies</button>
+                </div>
+              </div>
+
               <div class="channel-detail-strip" id="treatChannelDetailStrip" hidden></div>
 
-              <div class="treat-figure-frame">
+              <div class="treat-figure-frame" id="treatFigureFrame">
                 <div class="treat-view-labels">
                   <span>VISTA ANTERIOR</span>
                   <span>VISTA POSTERIOR</span>
                 </div>
-                <img src="assets/body-map.jpg" alt="Figura humana con recorrido de los 12 canales y los 5 Puntos Shu Antiguos" />
-                <svg class="treat-meridian-svg" id="treatMeridianSvg" viewBox="0 0 1200 896" preserveAspectRatio="none"></svg>
-                <div class="treat-acupoints-layer" id="treatAcupointsLayer"></div>
+                <div class="treat-zoom-stage">
+                  <img src="assets/body-map.jpg" alt="Figura humana con recorrido de los 12 canales y los 5 Puntos Shu Antiguos" />
+                  <svg class="treat-meridian-svg" id="treatMeridianSvg" viewBox="0 0 1200 896" preserveAspectRatio="none"></svg>
+                  <div class="treat-acupoints-layer" id="treatAcupointsLayer"></div>
+                </div>
               </div>
 
               <!-- Leyenda de colores de los 5 Elementos en cada punto -->
@@ -1508,13 +1519,13 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js?v=15"></script>
-  <script src="js/db.js?v=15"></script>
-  <script src="js/signature.js?v=15"></script>
-  <script src="js/bodymap.js?v=15"></script>
-  <script src="js/pulse-analyzer.js?v=15"></script>
-  <script src="js/syndromes.js?v=15"></script>
-  <script src="js/acupoints.js?v=15"></script>
-  <script src="js/app.js?v=15"></script>
+  <script src="js/rut.js?v=16"></script>
+  <script src="js/db.js?v=16"></script>
+  <script src="js/signature.js?v=16"></script>
+  <script src="js/bodymap.js?v=16"></script>
+  <script src="js/pulse-analyzer.js?v=16"></script>
+  <script src="js/syndromes.js?v=16"></script>
+  <script src="js/acupoints.js?v=16"></script>
+  <script src="js/app.js?v=16"></script>
 </body>
 </html>

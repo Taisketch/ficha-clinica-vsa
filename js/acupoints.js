@@ -2,14 +2,12 @@
  * Módulo 5: Plan de Tratamiento Acupuntural — Recorrido de los 12 Canales y los 5 Puntos Shu Antiguos (5 Elementos)
  * Centro Salud Vida Sana Austral
  *
- * En las figuras humanas (Anterior y Posterior):
- * - Traza en SVG el recorrido anatómico completo de los 12 Meridianos Principales (P, IG, E, B, C, ID, V, R, Pc, SJ, VB, H).
- * - Muestra exclusivamente los 60 Puntos Shu Antiguos / de los 5 Elementos (Wu Shu Xue: Jing-Pozo, Ying-Manantial,
- *   Shu-Arroyo, Jing-Río y He-Mar — 5 puntos por canal desde los dedos hasta codos y rodillas), coloreados según su
- *   propio Elemento (Madera, Fuego, Tierra, Metal, Agua) y marcando Tonificación (Madre) y Sedación (Hijo).
+ * Incluye:
+ * - Recorrido anatómico SVG de los 12 Meridianos Principales distribuido limpiamente entre ambas extremidades.
+ * - Exclusivamente los 60 Puntos Shu Antiguos / de los 5 Elementos (Jing-Pozo, Ying-Manantial, Shu-Arroyo, Jing-Río y He-Mar).
+ * - Algoritmo anticolisión de etiquetas en abanico con líneas guía (leader lines) y Zoom anatómico a Manos o Pies.
  */
 window.TreatmentModule = (function () {
-  // Colores de cada uno de los 5 Elementos (fieles al diagrama clásico Wu Xing)
   const FIVE_ELEMENT_COLORS = {
     madera: { label: 'Madera', dot: '#16a34a', ring: '#14532d', text: '#ffffff', cellBg: '#dcfce7', cellText: '#14532d' },
     fuego: { label: 'Fuego', dot: '#dc2626', ring: '#7f1d1d', text: '#ffffff', cellBg: '#fee2e2', cellText: '#7f1d1d' },
@@ -19,19 +17,20 @@ window.TreatmentModule = (function () {
     extra: { label: 'Extra / Comando', dot: '#6d28d9', ring: '#4c1d95', text: '#ffffff', cellBg: '#ede9fe', cellText: '#4c1d95' }
   };
 
-  // Metadatos y recorrido SVG (en porcentaje 0..100 sobre assets/body-map.jpg 1200x896) de los 12 Canales Principales
+  // Recorrido de los 12 Canales Principales con separación limpia en extremidades superiores e inferiores
   const MERIDIANS_INFO = {
     P: {
       id: 'P',
       nombre: 'Pulmón (Taiyin de Mano)',
       element: 'metal',
       polarity: 'yin',
+      limbGroup: 'hands',
       stroke: '#334155',
       hora: '03:00 – 05:00',
       trayecto: 'Nace en el Jiao Medio, sube al Pulmón y garganta, emerge en P-1 infraclavicular y desciende por el borde anterorradial del brazo hasta el pulgar (P-11).',
       segments: [
         { dashed: true, pts: [[25.2, 38.0], [25.2, 28.5], [25.2, 20.8], [30.6, 23.2]] },
-        { pts: [[30.6, 23.2], [33.5, 29.5], [35.2, 37.8], [36.5, 43.2], [37.3, 47.4], [37.7, 48.8], [39.4, 51.0], [41.0, 53.2]] }
+        { pts: [[30.6, 23.2], [33.5, 29.5], [35.2, 37.8], [36.8, 44.8], [37.8, 48.2], [39.5, 50.8], [41.1, 53.4]] }
       ],
       labelPos: { x: 34.4, y: 31.2 }
     },
@@ -40,11 +39,12 @@ window.TreatmentModule = (function () {
       nombre: 'Intestino Grueso (Yangming de Mano)',
       element: 'metal',
       polarity: 'yang',
+      limbGroup: 'hands',
       stroke: '#64748b',
       hora: '05:00 – 07:00',
       trayecto: 'Nace en el dedo índice (IG-1), asciende por el borde radial dorsal de mano, antebrazo y codo (IG-11) hacia el hombro, cuello y ala nasal contralateral.',
       segments: [
-        { pts: [[59.7, 57.0], [60.4, 54.4], [61.0, 52.4], [62.0, 49.4], [63.6, 44.0], [65.2, 37.8], [65.8, 29.8], [66.8, 22.4], [71.5, 20.2], [74.8, 19.8]] },
+        { pts: [[59.6, 57.4], [60.4, 54.5], [61.3, 51.6], [62.4, 48.4], [63.8, 43.2], [65.2, 37.8], [65.8, 29.8], [66.8, 22.4], [71.5, 20.2], [74.8, 19.8]] },
         { pts: [[21.8, 20.5], [23.2, 16.5], [24.2, 12.6], [26.0, 11.4]] }
       ],
       labelPos: { x: 64.2, y: 31.5 }
@@ -54,52 +54,56 @@ window.TreatmentModule = (function () {
       nombre: 'Estómago (Yangming del Pie)',
       element: 'tierra',
       polarity: 'yang',
+      limbGroup: 'feet',
       stroke: '#d97706',
       hora: '07:00 – 09:00',
       trayecto: 'Inicia bajo el ojo, recorre cara y mandíbula, desciende por tórax (4 cun) y abdomen (2 cun), cara anterolateral de muslo y tibia (E-36) hasta el 2.º ortejo (E-45).',
       segments: [
         { pts: [[23.8, 9.8], [23.8, 12.2], [22.8, 13.5], [22.2, 8.6]] },
-        { pts: [[23.2, 14.0], [23.4, 18.0], [21.2, 21.2], [21.0, 29.5], [22.8, 36.5], [22.8, 43.0], [22.6, 50.0], [20.9, 62.0], [20.2, 72.8], [20.2, 77.2], [20.6, 85.0], [21.2, 92.0], [20.9, 94.0], [20.8, 95.4], [20.8, 96.8]] }
+        { pts: [[23.2, 14.0], [23.4, 18.0], [21.2, 21.2], [21.0, 29.5], [22.8, 36.5], [22.8, 43.0], [22.6, 50.0], [20.9, 62.0], [20.2, 77.2], [20.5, 84.5], [21.0, 90.4], [20.6, 92.8], [20.3, 95.0], [20.0, 97.1]] }
       ],
-      labelPos: { x: 20.2, y: 63.0 }
+      labelPos: { x: 20.1, y: 63.0 }
     },
     B: {
       id: 'B',
       nombre: 'Bazo (Taiyin del Pie)',
       element: 'tierra',
       polarity: 'yin',
+      limbGroup: 'feet',
       stroke: '#ca8a04',
       hora: '09:00 – 11:00',
       trayecto: 'Nace en el lado medial del 1.er ortejo (B-1), sube por el borde medial del pie, tobillo y tibia (B-9), muslo anteromedial, abdomen (4 cun) y tórax lateral.',
       segments: [
-        { pts: [[22.6, 96.4], [22.6, 95.0], [22.6, 93.6], [22.7, 91.6], [22.8, 84.0], [22.9, 75.8], [23.2, 65.0], [23.4, 51.0], [21.4, 43.0], [21.4, 36.0], [19.2, 25.5], [17.8, 32.0]] }
+        { pts: [[22.3, 96.9], [22.5, 94.7], [22.7, 92.5], [22.8, 90.0], [22.9, 83.0], [23.0, 75.8], [23.2, 65.0], [23.4, 51.0], [21.4, 43.0], [21.4, 36.0], [19.2, 25.5], [17.8, 32.0]] }
       ],
-      labelPos: { x: 23.4, y: 83.2 }
+      labelPos: { x: 23.4, y: 83.0 }
     },
     C: {
       id: 'C',
       nombre: 'Corazón (Shaoyin de Mano)',
       element: 'fuego',
       polarity: 'yin',
+      limbGroup: 'hands',
       stroke: '#dc2626',
       hora: '11:00 – 13:00',
       trayecto: 'Nace en el Corazón, emerge en el hueco axilar y desciende por el borde anteromedial (cubital) del brazo, codo (C-3) y muñeca (C-7) hasta el meñique (C-9).',
       segments: [
         { dashed: true, pts: [[26.2, 28.5], [31.6, 25.8]] },
-        { pts: [[31.6, 25.8], [32.8, 32.0], [33.2, 38.2], [34.5, 43.2], [35.2, 46.8], [35.6, 49.0], [36.4, 53.0], [36.8, 57.0]] }
+        { pts: [[31.6, 25.8], [32.8, 32.0], [33.2, 38.2], [34.8, 45.0], [35.6, 48.8], [36.3, 53.0], [36.9, 57.2]] }
       ],
-      labelPos: { x: 32.6, y: 42.5 }
+      labelPos: { x: 32.6, y: 42.2 }
     },
     ID: {
       id: 'ID',
       nombre: 'Intestino Delgado (Taiyang de Mano)',
       element: 'fuego',
       polarity: 'yang',
+      limbGroup: 'hands',
       stroke: '#ef4444',
       hora: '13:00 – 15:00',
       trayecto: 'Nace en el meñique (ID-1), asciende por el borde cubital de mano (ID-3), muñeca (ID-5) y codo (ID-8), zigzaguea en la escápula y sube al cuello, pómulo y oído.',
       segments: [
-        { pts: [[86.7, 57.0], [86.2, 54.4], [85.7, 52.2], [85.4, 49.4], [84.4, 44.0], [82.8, 38.2], [82.0, 31.5], [81.5, 26.8], [78.4, 24.8], [79.8, 21.6], [74.8, 19.8], [77.0, 16.2], [77.8, 12.2]] }
+        { pts: [[86.4, 57.2], [85.8, 54.4], [85.4, 51.5], [84.9, 48.4], [83.9, 43.4], [82.8, 38.2], [82.0, 31.5], [81.5, 26.8], [78.4, 24.8], [79.8, 21.6], [74.8, 19.8], [77.0, 16.2], [77.8, 12.2]] }
       ],
       labelPos: { x: 82.0, y: 43.0 }
     },
@@ -108,12 +112,13 @@ window.TreatmentModule = (function () {
       nombre: 'Vejiga (Taiyang del Pie)',
       element: 'agua',
       polarity: 'yang',
+      limbGroup: 'feet',
       stroke: '#0284c7',
       hora: '15:00 – 17:00',
       trayecto: 'Inicia en el canto interno del ojo, cruza el cráneo hacia la nuca, desciende paralelo a la columna dorsal/lumbar/sacra, fosa poplítea (V-40) y maléolo externo (V-60) hasta el 5.º ortejo (V-67).',
       segments: [
         { pts: [[24.5, 9.5], [24.6, 5.2]] },
-        { pts: [[74.0, 5.0], [73.4, 15.0], [72.6, 22.0], [72.6, 48.5], [71.4, 61.5], [71.4, 73.2], [70.6, 83.0], [70.1, 91.8], [69.4, 94.4], [69.2, 95.6], [69.5, 96.8]] },
+        { pts: [[74.0, 5.0], [73.4, 15.0], [72.6, 22.0], [72.6, 48.5], [71.4, 61.5], [71.4, 73.2], [70.5, 82.5], [69.9, 90.4], [69.2, 92.8], [68.8, 95.0], [69.4, 97.0]] },
         { dashed: true, pts: [[73.4, 19.5], [70.8, 23.0], [70.8, 48.5], [71.4, 73.2]] }
       ],
       labelPos: { x: 72.2, y: 31.0 }
@@ -123,25 +128,28 @@ window.TreatmentModule = (function () {
       nombre: 'Riñón (Shaoyin del Pie)',
       element: 'agua',
       polarity: 'yin',
+      limbGroup: 'feet',
       stroke: '#0369a1',
       hora: '17:00 – 19:00',
-      trayecto: 'Nace bajo el 5.º dedo hacia la planta (R-1), rodea el maléolo medial (R-3), sube por la cara posteromedial de pierna (R-7) y rodilla (R-10), y asciende junto a la línea media hasta la clavícula.',
+      trayecto: 'Nace en la planta del pie (R-1), bordea el arco medial (R-2) y maléolo interno (R-3), sube por cara posteromedial de pierna (R-7) y fosa poplítea medial (R-10), ascendiendo junto a la línea media abdominal hasta la clavícula.',
       segments: [
-        { pts: [[27.4, 96.2], [27.3, 94.4], [27.4, 92.2], [27.4, 89.2], [27.4, 81.5], [27.3, 73.2], [27.2, 62.0], [26.0, 50.0], [26.0, 36.0], [26.8, 30.5], [26.8, 22.2]] }
+        { pts: [[78.8, 96.2], [78.0, 93.8], [77.5, 91.2], [77.5, 87.8], [77.4, 80.5], [77.2, 73.2], [76.8, 61.0], [75.8, 50.5]] },
+        { dashed: true, pts: [[26.0, 50.0], [26.0, 36.0], [26.8, 30.5], [26.8, 22.2]] }
       ],
-      labelPos: { x: 26.2, y: 61.5 }
+      labelPos: { x: 78.2, y: 80.5 }
     },
     Pc: {
       id: 'Pc',
       nombre: 'Pericardio (Jueyin de Mano)',
       element: 'fuego_min',
       polarity: 'yin',
+      limbGroup: 'hands',
       stroke: '#be123c',
       hora: '19:00 – 21:00',
       trayecto: 'Nace en el centro del pecho, emerge lateral al pezón y recorre el eje central anterior del brazo, pliegue del codo (Pc-3), antebrazo (Pc-5), muñeca (Pc-7) y palma (Pc-8) hasta el dedo medio (Pc-9).',
       segments: [
         { dashed: true, pts: [[24.8, 29.2], [19.8, 29.6], [18.4, 25.4]] },
-        { pts: [[18.4, 25.4], [16.4, 31.8], [16.0, 38.0], [14.8, 42.6], [14.3, 45.4], [13.6, 48.8], [12.6, 52.8], [11.3, 58.6]] }
+        { pts: [[18.4, 25.4], [16.4, 31.8], [16.0, 38.0], [14.6, 44.6], [13.6, 48.8], [12.5, 53.4], [11.3, 58.6]] }
       ],
       labelPos: { x: 15.6, y: 31.8 }
     },
@@ -150,11 +158,12 @@ window.TreatmentModule = (function () {
       nombre: 'San Jiao (Shaoyang de Mano)',
       element: 'fuego_min',
       polarity: 'yang',
+      limbGroup: 'hands',
       stroke: '#e11d48',
       hora: '21:00 – 23:00',
       trayecto: 'Nace en el dedo anular (SJ-1), sube por el dorso de la mano (SJ-2, SJ-3), centro dorsal del antebrazo (SJ-6), olécranon (SJ-10), hombro posterior, cuello retroauricular y sien.',
       segments: [
-        { pts: [[87.8, 58.0], [87.5, 54.8], [87.2, 52.6], [86.8, 49.0], [85.8, 45.4], [84.8, 41.2], [84.2, 36.8], [83.6, 29.8], [82.2, 23.0], [78.8, 19.6], [77.8, 13.0], [78.0, 9.6]] }
+        { pts: [[88.3, 58.4], [87.9, 55.4], [87.4, 52.4], [86.8, 49.0], [86.2, 44.8], [85.1, 40.8], [84.2, 36.8], [83.6, 29.8], [82.2, 23.0], [78.8, 19.6], [77.8, 13.0], [78.0, 9.6]] }
       ],
       labelPos: { x: 85.0, y: 30.2 }
     },
@@ -163,11 +172,12 @@ window.TreatmentModule = (function () {
       nombre: 'Vesícula Biliar (Shaoyang del Pie)',
       element: 'madera',
       polarity: 'yang',
+      limbGroup: 'feet',
       stroke: '#16a34a',
       hora: '23:00 – 01:00',
       trayecto: 'Nace en el canto externo del ojo, recorre región temporal y nuca, desciende por el flanco costal, cadera lateral, peroné (VB-34, VB-38) y dorso lateral del pie hasta el 4.º ortejo (VB-44).',
       segments: [
-        { pts: [[27.0, 9.6], [28.0, 8.2], [28.0, 12.2], [28.4, 20.6], [30.8, 34.5], [30.4, 40.5], [31.6, 49.2], [31.1, 63.0], [30.8, 75.6], [30.3, 85.8], [30.6, 93.8], [30.8, 95.2], [31.0, 96.5]] },
+        { pts: [[27.0, 9.6], [28.0, 8.2], [28.0, 12.2], [28.4, 20.6], [30.8, 34.5], [30.4, 40.5], [31.6, 49.2], [31.1, 63.0], [30.8, 75.6], [30.3, 85.4], [30.6, 92.4], [31.1, 94.7], [31.5, 96.8]] },
         { pts: [[77.8, 10.2], [77.8, 14.2], [79.8, 19.6]] }
       ],
       labelPos: { x: 31.4, y: 62.5 }
@@ -177,17 +187,17 @@ window.TreatmentModule = (function () {
       nombre: 'Hígado (Jueyin del Pie)',
       element: 'madera',
       polarity: 'yin',
+      limbGroup: 'feet',
       stroke: '#15803d',
       hora: '01:00 – 03:00',
       trayecto: 'Nace en el 1.er ortejo (H-1), sube por el dorso del pie (H-2, H-3), maléolo interno (H-4), tibia y rodilla medial (H-8), muslo interno e ingle hasta el hipocondrio (H-14).',
       segments: [
-        { pts: [[28.7, 96.6], [28.8, 95.2], [28.8, 93.7], [28.5, 91.8], [28.3, 83.0], [28.0, 74.6], [28.2, 63.0], [26.8, 50.2], [30.2, 39.2], [28.6, 33.8]] }
+        { pts: [[29.0, 96.9], [28.8, 94.8], [28.5, 92.6], [28.1, 90.1], [28.0, 82.5], [27.8, 74.6], [28.1, 63.0], [26.8, 50.2], [30.2, 39.2], [28.6, 33.8]] }
       ],
-      labelPos: { x: 28.6, y: 82.8 }
+      labelPos: { x: 28.0, y: 82.5 }
     }
   };
 
-  // Matriz exacta de los 5 Puntos Shu Antiguos (60 puntos = 12 meridianos × 5 categorías)
   const SHU_ANTIGUOS_MATRIX = {
     yin: [
       { mer: 'P', nombre: 'Pulmón (Metal)', pozo: 'P-11', manantial: 'P-10', arroyo: 'P-9', rio: 'P-8', mar: 'P-5', tonif: 'P-9', sed: 'P-5' },
@@ -207,30 +217,30 @@ window.TreatmentModule = (function () {
     ]
   };
 
-  // Los 60 Puntos Shu Antiguos (5 Elementos) — ÚNICOS puntos mostrados sobre las figuras humanas
+  // Coordenadas espaciadas sobre cada canal para los 60 Puntos Shu Antiguos (5 Elementos)
   const SHU_POINTS_DB = {
     // --- PULMÓN (Yin · Metal) ---
     'P-11': {
       code: 'P-11', name: 'Shaoshang', meridian: 'P', shuCat: 'Jing-Pozo', ptElement: 'madera', wuXingMod: '',
-      x: 41.0, y: 53.2,
+      x: 41.1, y: 53.4,
       loc: 'Ángulo ungueal radial del dedo pulgar (0.1 cun proximal).',
       accion: 'Despeja Calor agudo de garganta/amigdalitis, fiebre alta, tos espasmódica y reanima en síncope.'
     },
     'P-10': {
       code: 'P-10', name: 'Yuji', meridian: 'P', shuCat: 'Ying-Manantial', ptElement: 'fuego', wuXingMod: '',
-      x: 39.4, y: 51.0,
+      x: 39.5, y: 50.8,
       loc: 'Centro de la eminencia tenar, en la unión de la piel palmar y dorsal del 1.er metacarpiano.',
       accion: 'Aclara Calor de Pulmón: faringitis, afonía, tos seca con ardor bronquial y calor en las palmas.'
     },
     'P-9': {
       code: 'P-9', name: 'Taiyuan', meridian: 'P', shuCat: 'Shu-Arroyo · Yuan', ptElement: 'tierra', wuXingMod: 'tonif',
-      x: 37.7, y: 48.8,
+      x: 37.8, y: 48.2,
       loc: 'Pliegue ventral de la muñeca, en la depresión radial a la arteria radial.',
       accion: 'Punto Madre (Tonificación): tonifica Qi y Yin de Pulmón, refuerza defensas (Wei Qi), transforma Flema y reúne los vasos.'
     },
     'P-8': {
       code: 'P-8', name: 'Jingqu', meridian: 'P', shuCat: 'Jing-Río', ptElement: 'metal', wuXingMod: 'estacional',
-      x: 37.3, y: 47.4,
+      x: 36.8, y: 44.8,
       loc: '1 cun por encima del pliegue de la muñeca, medial a la apófisis estiloides radial.',
       accion: 'Punto Metal del Metal: hace descender el Qi pulmonar en tos, asma, disnea y dolor de muñeca radial.'
     },
@@ -244,25 +254,25 @@ window.TreatmentModule = (function () {
     // --- INTESTINO GRUESO (Yang · Metal) ---
     'IG-1': {
       code: 'IG-1', name: 'Shangyang', meridian: 'IG', shuCat: 'Jing-Pozo', ptElement: 'metal', wuXingMod: 'estacional',
-      x: 59.7, y: 57.0,
+      x: 59.6, y: 57.4,
       loc: 'Ángulo ungueal radial del dedo índice (2.º dedo).',
       accion: 'Despeja Calor intenso en garganta, odontalgia aguda, inflamación submandibular y fiebre.'
     },
     'IG-2': {
       code: 'IG-2', name: 'Erjian', meridian: 'IG', shuCat: 'Ying-Manantial', ptElement: 'agua', wuXingMod: 'sed',
-      x: 60.4, y: 54.4,
+      x: 60.4, y: 54.5,
       loc: 'Borde radial del dedo índice, depresión distal a la articulación metacarpofalángica.',
       accion: 'Punto Hijo (Sedación): enfría Calor de Intestino Grueso, dolor dental, epistaxis y faringitis.'
     },
     'IG-3': {
       code: 'IG-3', name: 'Sanjian', meridian: 'IG', shuCat: 'Shu-Arroyo', ptElement: 'madera', wuXingMod: '',
-      x: 61.0, y: 52.4,
+      x: 61.3, y: 51.6,
       loc: 'Borde radial de la mano, proximal a la cabeza del 2.º metacarpiano.',
       accion: 'Trata dolor/artritis de los dedos y dorso de la mano, dolor ocular/faríngeo y pesadez somática.'
     },
     'IG-5': {
       code: 'IG-5', name: 'Yangxi', meridian: 'IG', shuCat: 'Jing-Río', ptElement: 'fuego', wuXingMod: '',
-      x: 62.0, y: 49.4,
+      x: 62.4, y: 48.4,
       loc: 'Centro de la tabaquera anatómica en el borde radial de la muñeca.',
       accion: 'Punto local maestro en tendinitis de De Quervain/muñeca radial; aclara Fuego en ojos, oídos y cefalea.'
     },
@@ -276,25 +286,25 @@ window.TreatmentModule = (function () {
     // --- ESTÓMAGO (Yang · Tierra) ---
     'E-45': {
       code: 'E-45', name: 'Lidui', meridian: 'E', shuCat: 'Jing-Pozo', ptElement: 'metal', wuXingMod: 'sed',
-      x: 20.8, y: 96.8,
+      x: 20.0, y: 97.1,
       loc: 'Ángulo ungueal lateral del 2.º ortejo del pie.',
       accion: 'Punto Hijo (Sedación): descarga exceso de Calor en Estómago y mente (insomnio con pesadillas, bruxismo, sinusitis).'
     },
     'E-44': {
       code: 'E-44', name: 'Neiting', meridian: 'E', shuCat: 'Ying-Manantial', ptElement: 'agua', wuXingMod: '',
-      x: 20.8, y: 95.4,
+      x: 20.3, y: 95.0,
       loc: 'Comisura interdigital entre el 2.º y 3.er ortejo del pie.',
       accion: 'Enfría Fuego de Estómago: reflujo ácido, gastritis ardiente, aftas, gingivitis, odontalgia, bruxismo y cefalea frontal.'
     },
     'E-43': {
       code: 'E-43', name: 'Xiangu', meridian: 'E', shuCat: 'Shu-Arroyo', ptElement: 'madera', wuXingMod: '',
-      x: 20.9, y: 94.0,
+      x: 20.6, y: 92.8,
       loc: 'Dorso del pie, depresión proximal a la unión entre el 2.º y 3.er metatarsiano.',
       accion: 'Mueve Madera dentro de Tierra: distensión abdominal/gases, borborigmos, edema facial y dolor dorsal del pie.'
     },
     'E-41': {
       code: 'E-41', name: 'Jiexi', meridian: 'E', shuCat: 'Jing-Río', ptElement: 'fuego', wuXingMod: 'tonif',
-      x: 21.2, y: 92.0,
+      x: 21.0, y: 90.4,
       loc: 'Centro del pliegue anterior del tobillo, entre los tendones extensor del hallux y común de los dedos.',
       accion: 'Punto Madre (Tonificación): libera tobillo y pie caído, despeja cefalea frontal/mareo y activa el tránsito intestinal.'
     },
@@ -308,31 +318,31 @@ window.TreatmentModule = (function () {
     // --- BAZO (Yin · Tierra) ---
     'B-1': {
       code: 'B-1', name: 'Yinbai', meridian: 'B', shuCat: 'Jing-Pozo', ptElement: 'madera', wuXingMod: '',
-      x: 22.6, y: 96.4,
+      x: 22.3, y: 96.9,
       loc: 'Ángulo ungueal medial del 1.er ortejo (dedo gordo del pie).',
       accion: 'Fortalece al Bazo para contener la Sangre (menorragia/sangrados), calma la rumia mental y pesadillas.'
     },
     'B-2': {
       code: 'B-2', name: 'Dadu', meridian: 'B', shuCat: 'Ying-Manantial', ptElement: 'fuego', wuXingMod: 'tonif',
-      x: 22.6, y: 95.0,
+      x: 22.5, y: 94.7,
       loc: 'Borde medial del 1.er ortejo, depresión distal e inferior a la 1.ª articulación metatarsofalángica.',
       accion: 'Punto Madre (Tonificación): calienta y tonifica Bazo, resuelve distensión abdominal, pesadez y dolor en hallux.'
     },
     'B-3': {
       code: 'B-3', name: 'Taibai', meridian: 'B', shuCat: 'Shu-Arroyo · Yuan', ptElement: 'tierra', wuXingMod: 'estacional',
-      x: 22.6, y: 93.6,
+      x: 22.7, y: 92.5,
       loc: 'Borde medial del pie, depresión proximal e inferior a la cabeza del 1.er metatarsiano.',
       accion: 'Tonifica Qi y Yang de Bazo, disuelve Humedad, mejora digestión lenta, memoria/concentración y pesadez articular.'
     },
     'B-5': {
       code: 'B-5', name: 'Shangqiu', meridian: 'B', shuCat: 'Jing-Río', ptElement: 'metal', wuXingMod: 'sed',
-      x: 22.7, y: 91.6,
+      x: 22.8, y: 90.0,
       loc: 'Depresión anterior e inferior al maléolo medial.',
       accion: 'Punto Hijo (Sedación): drena Humedad en articulaciones/tejido conectivo, distensión intestinal, rigidez lingual y tobillo.'
     },
     'B-9': {
       code: 'B-9', name: 'Yinlingquan', meridian: 'B', shuCat: 'He-Mar', ptElement: 'agua', wuXingMod: '',
-      x: 22.9, y: 75.8,
+      x: 23.0, y: 75.8,
       loc: 'Depresión en el borde posteroinferior del cóndilo medial de la tibia.',
       accion: 'Maestro de la Humedad: elimina edema, retención de líquidos, diarrea, leucorrea, disuria y gonalgia medial.'
     },
@@ -340,25 +350,25 @@ window.TreatmentModule = (function () {
     // --- CORAZÓN (Yin · Fuego) ---
     'C-9': {
       code: 'C-9', name: 'Shaochong', meridian: 'C', shuCat: 'Jing-Pozo', ptElement: 'madera', wuXingMod: 'tonif',
-      x: 36.8, y: 57.0,
+      x: 36.9, y: 57.2,
       loc: 'Ángulo ungueal radial del dedo meñique (5.º dedo).',
       accion: 'Punto Madre (Tonificación): reanima el Shen, alivia palpitaciones, dolor precordial y ansiedad aguda.'
     },
     'C-8': {
       code: 'C-8', name: 'Shaofu', meridian: 'C', shuCat: 'Ying-Manantial', ptElement: 'fuego', wuXingMod: 'estacional',
-      x: 36.4, y: 53.0,
+      x: 36.3, y: 53.0,
       loc: 'Palma de la mano, entre el 4.º y 5.º metacarpiano.',
       accion: 'Drena Fuego pleno de Corazón e Intestino Delgado: insomnio agitado, aftas linguales, prurito y disuria ardiente.'
     },
     'C-7': {
       code: 'C-7', name: 'Shenmen', meridian: 'C', shuCat: 'Shu-Arroyo · Yuan', ptElement: 'tierra', wuXingMod: 'sed',
-      x: 35.6, y: 49.0,
+      x: 35.6, y: 48.8,
       loc: 'Pliegue ventral de la muñeca, depresión radial al hueso pisiforme.',
       accion: 'Punto Hijo (Sedación) y Yuan: gran pacificador del Shen en insomnio, ansiedad, estrés, palpitaciones y mala memoria.'
     },
     'C-4': {
       code: 'C-4', name: 'Lingdao', meridian: 'C', shuCat: 'Jing-Río', ptElement: 'metal', wuXingMod: '',
-      x: 35.2, y: 46.8,
+      x: 34.8, y: 45.0,
       loc: 'Cara anterocubital del antebrazo, 1.5 cun proximal a C-7.',
       accion: 'Calma tristeza/congoja súbita, afonía repentina, opresión cardíaca y dolor cubital de muñeca/codo.'
     },
@@ -372,25 +382,25 @@ window.TreatmentModule = (function () {
     // --- INTESTINO DELGADO (Yang · Fuego) ---
     'ID-1': {
       code: 'ID-1', name: 'Shaoze', meridian: 'ID', shuCat: 'Jing-Pozo', ptElement: 'metal', wuXingMod: '',
-      x: 86.7, y: 57.0,
+      x: 86.4, y: 57.2,
       loc: 'Ángulo ungueal cubital del dedo meñique (5.º dedo).',
       accion: 'Despeja Calor-Viento cefálico, rigidez de nuca, faringitis y promueve la lactancia.'
     },
     'ID-2': {
       code: 'ID-2', name: 'Qiangu', meridian: 'ID', shuCat: 'Ying-Manantial', ptElement: 'agua', wuXingMod: '',
-      x: 86.2, y: 54.4,
+      x: 85.8, y: 54.4,
       loc: 'Borde cubital de la mano, depresión distal a la 5.ª articulación metacarpofalángica.',
       accion: 'Aclara Calor en cabeza, ojos, oídos (tinnitus), garganta y alivia parestesia del meñique.'
     },
     'ID-3': {
       code: 'ID-3', name: 'Houxi', meridian: 'ID', shuCat: 'Shu-Arroyo · Apertura Du Mai', ptElement: 'madera', wuXingMod: 'tonif',
-      x: 85.7, y: 52.2,
+      x: 85.4, y: 51.5,
       loc: 'Borde cubital de la mano, depresión proximal a la cabeza del 5.º metacarpiano.',
       accion: 'Punto Madre (Tonificación) y Apertura de Du Mai: relaja toda la columna (cervicalgia, tortícolis, dorsalgia y lumbalgia).'
     },
     'ID-5': {
       code: 'ID-5', name: 'Yanggu', meridian: 'ID', shuCat: 'Jing-Río', ptElement: 'fuego', wuXingMod: 'estacional',
-      x: 85.4, y: 49.4,
+      x: 84.9, y: 48.4,
       loc: 'Borde cubital de la muñeca, entre la estiloides cubital y el hueso piramidal.',
       accion: 'Trata dolor cubital de muñeca (complejo fibrocartílago triangular), dolor mandibular/ATM, tinnitus y rigidez cervical.'
     },
@@ -404,25 +414,25 @@ window.TreatmentModule = (function () {
     // --- VEJIGA (Yang · Agua) ---
     'V-67': {
       code: 'V-67', name: 'Zhiyin', meridian: 'V', shuCat: 'Jing-Pozo', ptElement: 'metal', wuXingMod: 'tonif',
-      x: 69.5, y: 96.8,
+      x: 69.4, y: 97.0,
       loc: 'Ángulo ungueal lateral del 5.º ortejo (dedo pequeño del pie).',
       accion: 'Punto Madre (Tonificación): despeja cefalea occipital/vértice, congestión nasal y corrige malposición fetal (con moxa).'
     },
     'V-66': {
       code: 'V-66', name: 'Zutonggu', meridian: 'V', shuCat: 'Ying-Manantial', ptElement: 'agua', wuXingMod: 'estacional',
-      x: 69.2, y: 95.6,
+      x: 68.8, y: 95.0,
       loc: 'Borde lateral del pie, depresión distal e inferior a la 5.ª articulación metatarsofalángica.',
       accion: 'Enfría Calor en Vejiga (cistitis/ardor urinario) y descarga pesadez/cefalea occipital y cervical.'
     },
     'V-65': {
       code: 'V-65', name: 'Shugu', meridian: 'V', shuCat: 'Shu-Arroyo', ptElement: 'madera', wuXingMod: 'sed',
-      x: 69.4, y: 94.4,
+      x: 69.2, y: 92.8,
       loc: 'Borde lateral del pie, depresión proximal e inferior a la cabeza del 5.º metatarsiano.',
       accion: 'Punto Hijo (Sedación): alivia dolor agudo a lo largo de todo el canal Taiyang (nuca rígida, espalda, lumbociática).'
     },
     'V-60': {
       code: 'V-60', name: 'Kunlun', meridian: 'V', shuCat: 'Jing-Río', ptElement: 'fuego', wuXingMod: '',
-      x: 70.1, y: 91.8,
+      x: 69.9, y: 90.4,
       loc: 'Depresión entre la prominencia del maléolo externo y el tendón de Aquiles.',
       accion: 'Gran analgésico de todo el eje raquídeo: cefalea tensional, cervicalgia, lumbalgia, ciática y esguince/Aquiles.'
     },
@@ -433,34 +443,34 @@ window.TreatmentModule = (function () {
       accion: 'Punto Comando de la región lumbar: indispensable en lumbalgia aguda/crónica, lumbociática, rodilla y afecciones cutáneas.'
     },
 
-    // --- RIÑÓN (Yin · Agua) ---
+    // --- RIÑÓN (Yin · Agua — en Pierna Derecha Posterior/Plantar para máxima claridad visual) ---
     'R-1': {
       code: 'R-1', name: 'Yongquan', meridian: 'R', shuCat: 'Jing-Pozo', ptElement: 'madera', wuXingMod: 'sed',
-      x: 27.4, y: 96.2,
+      x: 78.8, y: 96.2,
       loc: 'Planta del pie, en la depresión central del tercio anterior al flexionar los ortejos.',
       accion: 'Punto Hijo (Sedación): hace descender el Yang y el Fuego de la cabeza (insomnio, vértigo, cefalea, crisis de ansiedad).'
     },
     'R-2': {
       code: 'R-2', name: 'Rangu', meridian: 'R', shuCat: 'Ying-Manantial', ptElement: 'fuego', wuXingMod: '',
-      x: 27.3, y: 94.4,
+      x: 78.0, y: 93.8,
       loc: 'Borde medial del pie, depresión inferior a la tuberosidad del hueso escafoides.',
       accion: 'Punto principal para aclarar Calor por Deficiencia de Yin: bochornos, calor en 5 centros, sudor nocturno y cistitis.'
     },
     'R-3': {
       code: 'R-3', name: 'Taixi', meridian: 'R', shuCat: 'Shu-Arroyo · Yuan', ptElement: 'tierra', wuXingMod: '',
-      x: 27.4, y: 92.2,
+      x: 77.5, y: 91.2,
       loc: 'Depresión entre el maléolo medial y el tendón de Aquiles.',
       accion: 'Nutre profundamente Yin, Yang y Jing de Riñón: lumbalgia crónica, rodillas débiles, tinnitus, fatiga, líbido e insomnio.'
     },
     'R-7': {
       code: 'R-7', name: 'Fuliu', meridian: 'R', shuCat: 'Jing-Río', ptElement: 'metal', wuXingMod: 'tonif',
-      x: 27.4, y: 89.2,
-      loc: 'Cara medial de la pierna, 2 cun por encima de R-3 delante del tendón de Aquiles.',
+      x: 77.5, y: 87.8,
+      loc: 'Cara posteromedial de la pierna, 2 cun por encima de R-3 delante del tendón de Aquiles.',
       accion: 'Punto Madre (Tonificación): tonifica Riñón, resuelve edema en piernas y regula de forma maestra la sudoración.'
     },
     'R-10': {
       code: 'R-10', name: 'Yingu', meridian: 'R', shuCat: 'He-Mar', ptElement: 'agua', wuXingMod: 'estacional',
-      x: 27.3, y: 73.2,
+      x: 77.2, y: 73.2,
       loc: 'Extremo medial del pliegue poplíteo, entre los tendones semitendinoso y semimembranoso.',
       accion: 'Nutre el Agua renal, drena Humedad-Calor del Jiao Inferior (urinario/ginecológico) y trata dolor posteromedial de rodilla.'
     },
@@ -474,7 +484,7 @@ window.TreatmentModule = (function () {
     },
     'Pc-8': {
       code: 'Pc-8', name: 'Laogong', meridian: 'Pc', shuCat: 'Ying-Manantial', ptElement: 'fuego', wuXingMod: 'estacional',
-      x: 12.6, y: 52.8,
+      x: 12.5, y: 53.4,
       loc: 'Centro de la palma de la mano, entre el 2.º y 3.er metacarpiano.',
       accion: 'Enfría Fuego de Corazón y Estómago: aftas bucales, halitosis, ansiedad intensa, insomnio y sudoración palmar.'
     },
@@ -486,7 +496,7 @@ window.TreatmentModule = (function () {
     },
     'Pc-5': {
       code: 'Pc-5', name: 'Jianshi', meridian: 'Pc', shuCat: 'Jing-Río', ptElement: 'metal', wuXingMod: '',
-      x: 14.3, y: 45.4,
+      x: 14.6, y: 44.6,
       loc: 'Cara anterior del antebrazo, 3 cun sobre el pliegue de la muñeca entre ambos tendones palmares.',
       accion: 'Disuelve Flema que nubla el Shen (niebla mental, nudo en garganta, angustia), calma náuseas y regula palpitaciones.'
     },
@@ -500,25 +510,25 @@ window.TreatmentModule = (function () {
     // --- SAN JIAO (Yang · Fuego Ministerial) ---
     'SJ-1': {
       code: 'SJ-1', name: 'Guanchong', meridian: 'SJ', shuCat: 'Jing-Pozo', ptElement: 'metal', wuXingMod: '',
-      x: 87.8, y: 58.0,
+      x: 88.3, y: 58.4,
       loc: 'Ángulo ungueal cubital del 4.º dedo (anular).',
       accion: 'Despeja Calor de Shaoyang en cabeza, oídos (otalgia/tinnitus agudo), faringe y cefalea temporal.'
     },
     'SJ-2': {
       code: 'SJ-2', name: 'Yemen', meridian: 'SJ', shuCat: 'Ying-Manantial', ptElement: 'agua', wuXingMod: '',
-      x: 87.5, y: 54.8,
+      x: 87.9, y: 55.4,
       loc: 'Dorso de la mano, comisura entre el 4.º y 5.º dedo.',
       accion: 'Puerta de los Líquidos: humedece ojos secos y boca seca, alivia tinnitus/migraña y dolor de mano/dedos.'
     },
     'SJ-3': {
       code: 'SJ-3', name: 'Zhongzhu', meridian: 'SJ', shuCat: 'Shu-Arroyo', ptElement: 'madera', wuXingMod: 'tonif',
-      x: 87.2, y: 52.6,
+      x: 87.4, y: 52.4,
       loc: 'Dorso de la mano, depresión entre el 4.º y 5.º metacarpiano proximal a los nudillos.',
       accion: 'Punto Madre (Tonificación): mueve el Qi estancado de Shaoyang en migraña temporal, tinnitus, vértigo, cervicalgia y hombro.'
     },
     'SJ-6': {
       code: 'SJ-6', name: 'Zhigou', meridian: 'SJ', shuCat: 'Jing-Río', ptElement: 'fuego', wuXingMod: 'estacional',
-      x: 85.8, y: 45.4,
+      x: 86.2, y: 44.8,
       loc: 'Cara dorsal del antebrazo, 3 cun sobre el pliegue dorsal de la muñeca entre radio y cúbito.',
       accion: 'Desbloquea el mecanismo del Qi en los 3 Jiao: punto cardinal en estreñimiento, dolor costal/intercostal y hombro.'
     },
@@ -532,25 +542,25 @@ window.TreatmentModule = (function () {
     // --- VESÍCULA BILIAR (Yang · Madera) ---
     'VB-44': {
       code: 'VB-44', name: 'Zuqiaoyin', meridian: 'VB', shuCat: 'Jing-Pozo', ptElement: 'metal', wuXingMod: '',
-      x: 31.0, y: 96.5,
+      x: 31.5, y: 96.8,
       loc: 'Ángulo ungueal lateral del 4.º ortejo del pie.',
       accion: 'Desciende Yang de Hígado/VB en migraña intensa, dolor ocular, tinnitus agudo e insomnio con ensueños excesivos.'
     },
     'VB-43': {
       code: 'VB-43', name: 'Xiaxi', meridian: 'VB', shuCat: 'Ying-Manantial', ptElement: 'agua', wuXingMod: 'tonif',
-      x: 30.8, y: 95.2,
+      x: 31.1, y: 94.7,
       loc: 'Comisura interdigital entre el 4.º y 5.º ortejo del pie.',
       accion: 'Punto Madre (Tonificación): nutre el Agua para calmar Madera en cefalea temporal, vértigo, ojos rojos, tinnitus y bruxismo.'
     },
     'VB-41': {
       code: 'VB-41', name: 'Zulinqi', meridian: 'VB', shuCat: 'Shu-Arroyo · Apertura Dai Mai', ptElement: 'madera', wuXingMod: 'estacional',
-      x: 30.6, y: 93.8,
+      x: 30.6, y: 92.4,
       loc: 'Dorso lateral del pie, depresión proximal a la unión del 4.º y 5.º metatarsiano.',
       accion: 'Abre Dai Mai: específico en migraña, SPM/tensión mamaria, dolor hipocondrial, ciática lateral y lumbalgia en cinturón.'
     },
     'VB-38': {
       code: 'VB-38', name: 'Yangfu', meridian: 'VB', shuCat: 'Jing-Río', ptElement: 'fuego', wuXingMod: 'sed',
-      x: 30.3, y: 85.8,
+      x: 30.3, y: 85.4,
       loc: 'Cara lateral de la pierna, 4 cun sobre el maléolo externo en el borde anterior del peroné.',
       accion: 'Punto Hijo (Sedación): drena Fuego de VB e Hígado, boca amarga, suspiros, migraña hemicraneal y dolor errático articular.'
     },
@@ -564,38 +574,36 @@ window.TreatmentModule = (function () {
     // --- HÍGADO (Yin · Madera) ---
     'H-1': {
       code: 'H-1', name: 'Dadun', meridian: 'H', shuCat: 'Jing-Pozo', ptElement: 'madera', wuXingMod: 'estacional',
-      x: 28.7, y: 96.6,
+      x: 29.0, y: 96.9,
       loc: 'Ángulo ungueal lateral del 1.er ortejo (dedo gordo del pie).',
       accion: 'Desbloquea Qi de Hígado en el Jiao Inferior: dolor pélvico/inguinal, sangrado uterino disfuncional y urgencia urinaria.'
     },
     'H-2': {
       code: 'H-2', name: 'Xingjian', meridian: 'H', shuCat: 'Ying-Manantial', ptElement: 'fuego', wuXingMod: 'sed',
-      x: 28.8, y: 95.2,
+      x: 28.8, y: 94.8,
       loc: 'Comisura interdigital entre el 1.er y 2.º ortejo del pie.',
       accion: 'Punto Hijo (Sedación): apaga el Fuego y Yang de Hígado (rabia/irritabilidad, cefalea pulsátil, ojos rojos, insomnio, bruxismo).'
     },
     'H-3': {
       code: 'H-3', name: 'Taichong', meridian: 'H', shuCat: 'Shu-Arroyo · Yuan', ptElement: 'tierra', wuXingMod: '',
-      x: 28.8, y: 93.7,
+      x: 28.5, y: 92.6,
       loc: 'Dorso del pie, depresión distal a la unión de las bases del 1.er y 2.º metatarsiano.',
       accion: 'Gran regulador del Qi y Sangre de Hígado: estrés, frustración, contracturas, cefalea, distensión digestiva y ciclo menstrual.'
     },
     'H-4': {
       code: 'H-4', name: 'Zhongfeng', meridian: 'H', shuCat: 'Jing-Río', ptElement: 'metal', wuXingMod: '',
-      x: 28.5, y: 91.8,
+      x: 28.1, y: 90.1,
       loc: 'Cara anterior del tobillo, depresión medial al tendón del músculo tibial anterior.',
       accion: 'Moviliza Qi hepático estancado (suspiros, dolor hipocondrial/lumbar al erguirse) y trata esguince medial de tobillo.'
     },
     'H-8': {
       code: 'H-8', name: 'Ququan', meridian: 'H', shuCat: 'He-Mar', ptElement: 'agua', wuXingMod: 'tonif',
-      x: 28.0, y: 74.6,
+      x: 27.8, y: 74.6,
       loc: 'Extremo medial del pliegue de la rodilla, anterior a los tendones semitendinoso/semimembranoso.',
       accion: 'Punto Madre (Tonificación): nutre Sangre y Yin de Hígado (calambres, uñas frágiles, ojos/piel seca) y trata rodilla medial.'
     }
   };
 
-  // Puntos Comando / Clásicos complementarios (para reconocer puntos provenientes del motor de síndromes en Pestaña 3
-  // sin ensuciar la figura humana, la cual mantiene exclusivamente los 60 Puntos Shu Antiguos)
   const EXTRA_REFERENCE_POINTS = {
     'IG-4': { code: 'IG-4', name: 'Hegu', meridian: 'IG', shuCat: 'Yuan de IG · Comando Cara/Boca', ptElement: 'metal', loc: 'Dorso de la mano, entre 1.er y 2.º metacarpiano.', accion: 'Gran analgésico general, comanda cara/boca/cefalea y junto a H-3 mueve intensamente el Qi.' },
     'P-7': { code: 'P-7', name: 'Lieque', meridian: 'P', shuCat: 'Luo · Apertura Ren Mai · Comando Cabeza/Nuca', ptElement: 'metal', loc: '1.5 cun sobre el pliegue radial de la muñeca.', accion: 'Libera el Exterior, comanda cabeza y nuca y abre Ren Mai.' },
@@ -616,7 +624,6 @@ window.TreatmentModule = (function () {
     'Du-20': { code: 'Du-20', name: 'Baihui', meridian: 'Du', shuCat: 'Cima del Yang', ptElement: 'extra', loc: 'Vértice craneal.', accion: 'Calma el Shen, eleva el Qi y despeja la mente.' }
   };
 
-  // Protocolos clínicos construidos sobre los 5 Puntos Shu Antiguos (5 Elementos) según patología
   const PATHOLOGY_PROTOCOLS = [
     {
       id: 'lumbalgia_ciatica',
@@ -787,11 +794,112 @@ window.TreatmentModule = (function () {
     return found;
   }
 
-  // Convierte array de puntos [[xPct, yPct], ...] en comando SVG path suave sobre 1200x896
   function buildSvgPathFromPct(pts) {
     if (!pts || pts.length === 0) return '';
     const scaled = pts.map(([xp, yp]) => [Number((xp * 12).toFixed(1)), Number((yp * 8.96).toFixed(1))]);
     return scaled.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
+  }
+
+  /**
+   * Calcula posiciones de etiquetas en abanico (sin colisión vertical) a izquierda/derecha de cada extremidad,
+   * retornando coordenadas de la pastilla + línea guía hacia el punto exacto.
+   */
+  function resolveCalloutLayout(pointsToLabel, isZoomed) {
+    const minGapY = isZoomed ? 2.15 : 3.9;
+    const offsetX = isZoomed ? 2.1 : 3.4;
+
+    const buckets = {
+      antLeft: [],
+      antRight: [],
+      postLeft: [],
+      postRight: []
+    };
+
+    pointsToLabel.forEach((pt) => {
+      // Decidir hacia qué lado proyectar la etiqueta para no tapar el cuerpo ni cruzar otro canal
+      if (pt.x < 25.2) {
+        buckets.antLeft.push({ pt, side: 'left', minX: 1.5, maxX: 23.5 });
+      } else if (pt.x < 50.0) {
+        buckets.antRight.push({ pt, side: 'right', minX: 26.8, maxX: 48.5 });
+      } else if (pt.x < 74.8) {
+        buckets.postLeft.push({ pt, side: 'left', minX: 51.5, maxX: 73.2 });
+      } else {
+        buckets.postRight.push({ pt, side: 'right', minX: 76.4, maxX: 98.5 });
+      }
+    });
+
+    const results = [];
+    Object.values(buckets).forEach((list) => {
+      if (list.length === 0) return;
+      list.sort((a, b) => a.pt.y - b.pt.y);
+
+      // Inicializar posición en columna limpia fuera del contorno de mano/pie
+      const items = list.map((entry) => {
+        const { pt, side, minX, maxX } = entry;
+        let rawLx = side === 'left' ? pt.x - offsetX : pt.x + offsetX;
+
+        if (side === 'left' && pt.x < 25.2) {
+          if (pt.y >= 42 && pt.y <= 61) rawLx = Math.min(rawLx, isZoomed ? 9.4 : 8.8);
+          else if (pt.y >= 70) rawLx = Math.min(rawLx, isZoomed ? 18.0 : 17.2);
+        } else if (side === 'right' && pt.x < 50.0) {
+          if (pt.y >= 42 && pt.y <= 61) rawLx = Math.max(rawLx, isZoomed ? 41.8 : 42.5);
+          else if (pt.y >= 70) rawLx = Math.max(rawLx, isZoomed ? 32.6 : 33.4);
+        } else if (side === 'left' && pt.x >= 50.0) {
+          if (pt.y >= 42 && pt.y <= 61) rawLx = Math.min(rawLx, isZoomed ? 58.2 : 57.5);
+          else if (pt.y >= 70) rawLx = Math.min(rawLx, isZoomed ? 67.2 : 66.5);
+        } else if (side === 'right' && pt.x >= 74.8) {
+          if (pt.y >= 42 && pt.y <= 61) rawLx = Math.max(rawLx, isZoomed ? 90.8 : 91.4);
+          else if (pt.y >= 70) rawLx = Math.max(rawLx, isZoomed ? 82.0 : 82.6);
+        }
+
+        const lx = Math.max(minX, Math.min(maxX, rawLx));
+        return {
+          pt,
+          side,
+          lx,
+          ly: pt.y
+        };
+      });
+
+      // Pasadas iterativas de separación simétrica (empuja arriba y abajo por igual sin apilar todo al fondo)
+      for (let iter = 0; iter < 12; iter++) {
+        let moved = false;
+        for (let i = 0; i < items.length - 1; i++) {
+          const curr = items[i];
+          const next = items[i + 1];
+          const diff = next.ly - curr.ly;
+          if (diff < minGapY) {
+            const push = (minGapY - diff) / 2;
+            curr.ly -= push;
+            next.ly += push;
+            moved = true;
+          }
+        }
+        // Mantener dentro del margen superior e inferior visible
+        if (items[0].ly < 4.5) {
+          items[0].ly = 4.5;
+          for (let i = 1; i < items.length; i++) {
+            if (items[i].ly - items[i - 1].ly < minGapY) {
+              items[i].ly = items[i - 1].ly + minGapY;
+            }
+          }
+        }
+        const lastIdx = items.length - 1;
+        if (items[lastIdx].ly > 97.6) {
+          items[lastIdx].ly = 97.6;
+          for (let i = lastIdx - 1; i >= 0; i--) {
+            if (items[i + 1].ly - items[i].ly < minGapY) {
+              items[i].ly = items[i + 1].ly - minGapY;
+            }
+          }
+        }
+        if (!moved) break;
+      }
+
+      items.forEach((it) => results.push(it));
+    });
+
+    return results;
   }
 
   function createController(options = {}) {
@@ -806,7 +914,9 @@ window.TreatmentModule = (function () {
       notasPlan: ''
     };
 
-    let activeChannelFilter = 'all'; // 'all' | 'selected' | 'P' | 'IG' | 'E' | 'B' | 'C' | 'ID' | 'V' | 'R' | 'Pc' | 'SJ' | 'VB' | 'H'
+    let activeChannelFilter = 'all';
+    let zoomRegion = 'full'; // 'full' | 'hands' | 'feet'
+    let hoveredCode = null;
     let focusedCode = null;
 
     const els = {
@@ -816,6 +926,8 @@ window.TreatmentModule = (function () {
       btnAppendProtocol: document.getElementById('btnAppendProtocol'),
       protocolInfoCard: document.getElementById('treatProtocolInfoCard'),
       filterBar: document.getElementById('treatMapFilterBar'),
+      zoomBtnsWrap: document.getElementById('treatZoomBtns'),
+      figureFrame: document.getElementById('treatFigureFrame'),
       channelDetailStrip: document.getElementById('treatChannelDetailStrip'),
       svgPathsContainer: document.getElementById('treatMeridianSvg'),
       markersLayer: document.getElementById('treatAcupointsLayer'),
@@ -920,6 +1032,21 @@ window.TreatmentModule = (function () {
       ).join('');
     }
 
+    function setZoomRegion(regionKey) {
+      zoomRegion = regionKey;
+      if (els.figureFrame) {
+        els.figureFrame.classList.remove('zoom-hands', 'zoom-feet');
+        if (regionKey === 'hands') els.figureFrame.classList.add('zoom-hands');
+        if (regionKey === 'feet') els.figureFrame.classList.add('zoom-feet');
+      }
+      if (els.zoomBtnsWrap) {
+        els.zoomBtnsWrap.querySelectorAll('[data-zoom-region]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.zoomRegion === regionKey);
+        });
+      }
+      renderMeridianPathsAndMarkers();
+    }
+
     function togglePoint(code) {
       if (!code) return;
       const idx = state.puntosSeleccionados.indexOf(code);
@@ -991,10 +1118,32 @@ window.TreatmentModule = (function () {
         setChannelFilter(btn.dataset.mapFilter);
       });
 
+      els.zoomBtnsWrap?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-zoom-region]');
+        if (!btn) return;
+        setZoomRegion(btn.dataset.zoomRegion);
+      });
+
       els.markersLayer?.addEventListener('click', (e) => {
-        const marker = e.target.closest('[data-pt-marker]');
-        if (!marker) return;
-        togglePoint(marker.dataset.ptMarker);
+        const hit = e.target.closest('[data-pt-marker]');
+        if (!hit) return;
+        togglePoint(hit.dataset.ptMarker);
+      });
+
+      els.markersLayer?.addEventListener('mouseover', (e) => {
+        const hit = e.target.closest('[data-pt-marker]');
+        const code = hit ? hit.dataset.ptMarker : null;
+        if (code !== hoveredCode) {
+          hoveredCode = code;
+          renderMeridianPathsAndMarkers();
+        }
+      });
+
+      els.markersLayer?.addEventListener('mouseleave', () => {
+        if (hoveredCode !== null) {
+          hoveredCode = null;
+          renderMeridianPathsAndMarkers();
+        }
       });
 
       els.svgPathsContainer?.addEventListener('click', (e) => {
@@ -1037,7 +1186,6 @@ window.TreatmentModule = (function () {
         onChange(getData());
       });
 
-      // Buscador rápido (busca entre los 60 Shu Antiguos)
       if (els.pointSearchInput && els.pointSearchDropdown) {
         const updateDropdown = () => {
           const q = els.pointSearchInput.value.trim().toLowerCase();
@@ -1196,8 +1344,8 @@ window.TreatmentModule = (function () {
         state.puntosSeleccionados.map((c) => SHU_POINTS_DB[c]?.meridian).filter(Boolean)
       );
       const isSingleMer = Boolean(MERIDIANS_INFO[activeChannelFilter]);
+      const isZoomed = zoomRegion !== 'full';
 
-      // Barra informativa cuando se inspecciona un canal individual
       if (els.channelDetailStrip) {
         if (isSingleMer) {
           const mInfo = MERIDIANS_INFO[activeChannelFilter];
@@ -1215,7 +1363,20 @@ window.TreatmentModule = (function () {
         }
       }
 
-      // 1. Renderizar trayectos SVG de los 12 Canales
+      // Determinar puntos visibles y cuáles llevan etiqueta en abanico
+      const visiblePoints = Object.values(SHU_POINTS_DB).filter((pt) => {
+        if (selectedSet.has(pt.code)) return true;
+        if (activeChannelFilter === 'selected') return false;
+        if (isSingleMer) return pt.meridian === activeChannelFilter;
+        return true;
+      });
+
+      const pointsWithCallout = visiblePoints.filter(
+        (pt) => selectedSet.has(pt.code) || isSingleMer || hoveredCode === pt.code
+      );
+      const callouts = resolveCalloutLayout(pointsWithCallout, isZoomed);
+
+      // 1. Renderizar canales + líneas guía (leader lines) en SVG 1200x896
       let defsHtml = `
         <defs>
           ${Object.values(MERIDIANS_INFO)
@@ -1232,21 +1393,21 @@ window.TreatmentModule = (function () {
       let pathsHtml = Object.values(MERIDIANS_INFO)
         .map((m) => {
           let opacity = 0.62;
-          let width = 2.6;
+          let width = isZoomed ? 2.0 : 2.5;
           if (isSingleMer) {
             if (m.id === activeChannelFilter) {
               opacity = 1;
-              width = 4.2;
+              width = isZoomed ? 2.8 : 4.0;
             } else {
               opacity = 0.13;
-              width = 1.8;
+              width = 1.6;
             }
           } else if (activeChannelFilter === 'selected') {
             opacity = selectedMeridians.has(m.id) ? 0.92 : 0.14;
-            width = selectedMeridians.has(m.id) ? 3.4 : 1.8;
+            width = selectedMeridians.has(m.id) ? (isZoomed ? 2.5 : 3.3) : 1.6;
           } else if (selectedMeridians.has(m.id)) {
             opacity = 0.92;
-            width = 3.2;
+            width = isZoomed ? 2.4 : 3.1;
           }
 
           const segsSvg = m.segments
@@ -1263,8 +1424,8 @@ window.TreatmentModule = (function () {
           const showLabel = isSingleMer ? m.id === activeChannelFilter : activeChannelFilter !== 'selected' || selectedMeridians.has(m.id);
           const badgeSvg = showLabel
             ? `<g transform="translate(${lx},${ly})">
-                <rect x="-15" y="-9" width="30" height="17" rx="6" fill="#ffffff" stroke="${m.stroke}" stroke-width="1.5" opacity="0.92" />
-                <text x="0" y="3.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="${m.stroke}" font-family="Plus Jakarta Sans, sans-serif">${m.id}</text>
+                <rect x="-14" y="-8.5" width="28" height="16" rx="5" fill="#ffffff" stroke="${m.stroke}" stroke-width="1.4" opacity="0.93" />
+                <text x="0" y="3.5" text-anchor="middle" font-size="10" font-weight="800" fill="${m.stroke}" font-family="Plus Jakarta Sans, sans-serif">${m.id}</text>
               </g>`
             : '';
 
@@ -1272,39 +1433,64 @@ window.TreatmentModule = (function () {
         })
         .join('');
 
-      els.svgPathsContainer.innerHTML = defsHtml + pathsHtml;
+      // Líneas guía en abanico desde cada punto a su etiqueta desplazada
+      const leaderLinesSvg = callouts
+        .map((c) => {
+          const x1 = (c.pt.x * 12).toFixed(1);
+          const y1 = (c.pt.y * 8.96).toFixed(1);
+          const x2 = (c.lx * 12).toFixed(1);
+          const y2 = (c.ly * 8.96).toFixed(1);
+          const strokeCol = MERIDIANS_INFO[c.pt.meridian]?.stroke || '#14533c';
+          // Pequeño quiebre tipo atlas médico
+          const midX = (((c.pt.x + c.lx) / 2) * 12).toFixed(1);
+          return `<polyline points="${x1},${y1} ${midX},${y2} ${x2},${y2}" fill="none" stroke="${strokeCol}" stroke-width="${isZoomed ? 1.1 : 1.45}" stroke-opacity="0.82" pointer-events="none" />`;
+        })
+        .join('');
 
-      // 2. Renderizar ÚNICAMENTE los 60 Puntos Shu Antiguos (5 Elementos)
-      const visiblePoints = Object.values(SHU_POINTS_DB).filter((pt) => {
-        if (selectedSet.has(pt.code)) return true;
-        if (activeChannelFilter === 'selected') return false;
-        if (isSingleMer) return pt.meridian === activeChannelFilter;
-        return true; // en 'all' muestra los 60 puntos Shu Antiguos sobre sus canales
-      });
+      els.svgPathsContainer.innerHTML = defsHtml + pathsHtml + leaderLinesSvg;
 
-      els.markersLayer.innerHTML = visiblePoints
+      // 2. Renderizar puntos + etiquetas desplazadas sin superposición
+      const dotsHtml = visiblePoints
         .map((pt, idx) => {
           const isSelected = selectedSet.has(pt.code);
           const isFocused = focusedCode === pt.code;
-          const forceShowTag = isSelected || isSingleMer;
           const elColor = FIVE_ELEMENT_COLORS[pt.ptElement] || FIVE_ELEMENT_COLORS.tierra;
           const modLabel = pt.wuXingMod === 'tonif' ? ' [▲ Tonificación]' : pt.wuXingMod === 'sed' ? ' [▼ Sedación]' : '';
-          const labelDir = pt.x < 23 || (pt.x >= 50 && pt.x < 73) ? 'dir-left' : 'dir-right';
 
           return `
             <button
               type="button"
-              class="acupoint-marker ${isSelected ? 'selected' : 'unselected'} ${forceShowTag ? 'show-tag' : ''} ${isFocused ? 'focused' : ''} ${labelDir}"
+              class="acupoint-marker ${isSelected ? 'selected' : 'unselected'} ${isFocused ? 'focused' : ''}"
               data-pt-marker="${escapeHtml(pt.code)}"
-              style="left:${pt.x}%; top:${pt.y}%; --pt-dot:${elColor.dot}; --pt-ring:${elColor.ring}; --pt-tag-bg:${MERIDIANS_INFO[pt.meridian]?.stroke || elColor.ring}; z-index:${isFocused ? 45 : isSelected ? 30 + (idx % 6) : isSingleMer ? 22 : 10};"
+              style="left:${pt.x}%; top:${pt.y}%; --pt-dot:${elColor.dot}; --pt-ring:${elColor.ring}; z-index:${isFocused ? 45 : isSelected ? 30 + (idx % 6) : 14};"
               title="${escapeHtml(pt.code)} (${escapeHtml(pt.name)}) · ${escapeHtml(pt.shuCat)} [${escapeHtml(elColor.label)}]${modLabel} — ${escapeHtml(pt.accion)}"
             >
               <span class="acupoint-dot"></span>
-              <span class="acupoint-tag">${escapeHtml(pt.code)}</span>
             </button>
           `;
         })
         .join('');
+
+      const pillsHtml = callouts
+        .map((c) => {
+          const pt = c.pt;
+          const tagBg = MERIDIANS_INFO[pt.meridian]?.stroke || '#14533c';
+          const alignClass = c.side === 'left' ? 'align-left' : 'align-right';
+          return `
+            <button
+              type="button"
+              class="acupoint-callout-pill ${alignClass}"
+              data-pt-marker="${escapeHtml(pt.code)}"
+              style="left:${c.lx}%; top:${c.ly}%; --pt-tag-bg:${tagBg};"
+              title="${escapeHtml(pt.code)} (${escapeHtml(pt.name)}) — ${escapeHtml(pt.accion)}"
+            >
+              ${escapeHtml(pt.code)}
+            </button>
+          `;
+        })
+        .join('');
+
+      els.markersLayer.innerHTML = dotsHtml + pillsHtml;
     }
 
     function renderSelectedPointsCards() {
@@ -1316,7 +1502,7 @@ window.TreatmentModule = (function () {
         els.selectedPointsList.innerHTML = `
           <div class="treat-empty-points">
             <strong>Seleccione un protocolo o punto Shu Antiguo.</strong>
-            <span>Haga clic sobre cualquiera de los <strong>5 Puntos Shu Antiguos</strong> a lo largo de los canales en la figura, elija una <strong>patología</strong> arriba o use la <strong>Matriz de los 5 Elementos</strong> abajo para ver qué hace cada punto.</span>
+            <span>Haga clic sobre cualquiera de los <strong>5 Puntos Shu Antiguos</strong> a lo largo de los canales en la figura (puede usar <strong>🔍 Brazos y Manos</strong> o <strong>🔍 Piernas y Pies</strong> para ampliar), elija una <strong>patología</strong> arriba o use la <strong>Matriz de los 5 Elementos</strong> abajo.</span>
           </div>`;
         return;
       }
@@ -1528,6 +1714,7 @@ window.TreatmentModule = (function () {
     MERIDIANS_INFO,
     SHU_ANTIGUOS_MATRIX,
     PATHOLOGY_PROTOCOLS,
+    resolveCalloutLayout,
     normalizePointCode,
     extractPointsFromString,
     createController

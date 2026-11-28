@@ -2815,6 +2815,43 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   border-radius: 999px;
 }
 
+.treat-zoom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.6rem;
+}
+
+.treat-zoom-btns {
+  display: inline-flex;
+  background: #f1f5f9;
+  padding: 0.18rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  gap: 0.15rem;
+}
+
+.zoom-Region-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.zoom-Region-btn.active {
+  background: #ffffff;
+  color: var(--vsa-forest-900);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
 .treat-figure-frame {
   position: relative;
   width: 100%;
@@ -2825,7 +2862,24 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   user-select: none;
 }
 
-.treat-figure-frame img {
+.treat-zoom-stage {
+  position: relative;
+  width: 100%;
+  transform-origin: 50% 50%;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.treat-figure-frame.zoom-hands .treat-zoom-stage {
+  transform: scale(1.78) translateY(3%);
+  transform-origin: 50% 49%;
+}
+
+.treat-figure-frame.zoom-feet .treat-zoom-stage {
+  transform: scale(1.92) translateY(-2%);
+  transform-origin: 50% 91%;
+}
+
+.treat-zoom-stage img {
   width: 100%;
   height: auto;
   display: block;
@@ -2849,7 +2903,7 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   grid-template-columns: 1fr 1fr;
   text-align: center;
   pointer-events: none;
-  z-index: 4;
+  z-index: 8;
 }
 
 .treat-view-labels span {
@@ -2857,7 +2911,7 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   font-weight: 800;
   letter-spacing: 0.06em;
   color: var(--vsa-forest-800);
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
   justify-self: center;
@@ -2876,7 +2930,7 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   transform: translate(-50%, -50%);
   background: none;
   border: none;
-  padding: 0;
+  padding: 2px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -2886,75 +2940,101 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
 }
 
 .acupoint-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--pt-dot, #16a34a);
-  border: 1.9px solid var(--pt-ring, #14532d);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border: 1.6px solid var(--pt-ring, #14532d);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
 .acupoint-marker.unselected .acupoint-dot {
-  width: 8px;
-  height: 8px;
-  opacity: 0.88;
-}
-
-.acupoint-marker.unselected .acupoint-tag {
-  display: none;
-}
-
-.acupoint-marker.show-tag .acupoint-tag {
-  display: inline-block;
+  width: 7px;
+  height: 7px;
+  opacity: 0.9;
 }
 
 .acupoint-marker.unselected:hover {
-  z-index: 48 !important;
+  z-index: 50 !important;
 }
 
 .acupoint-marker.unselected:hover .acupoint-dot {
   opacity: 1;
-  transform: scale(1.4);
-}
-
-.acupoint-marker.unselected:hover .acupoint-tag {
-  display: inline-block;
+  transform: scale(1.45);
 }
 
 .acupoint-marker.selected .acupoint-dot {
-  width: 13px;
-  height: 13px;
+  width: 10.5px;
+  height: 10.5px;
   background: var(--pt-dot, #16a34a);
-  border: 2.2px solid var(--pt-ring, #14532d);
-  box-shadow: 0 0 0 3.5px rgba(20, 83, 60, 0.25), 0 2px 6px rgba(0, 0, 0, 0.35);
+  border: 2px solid var(--pt-ring, #14532d);
+  box-shadow: 0 0 0 2.8px rgba(20, 83, 60, 0.25), 0 2px 5px rgba(0, 0, 0, 0.32);
 }
 
 .acupoint-marker.focused .acupoint-dot {
-  transform: scale(1.3);
-  box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.36), 0 3px 8px rgba(0, 0, 0, 0.42);
+  transform: scale(1.28);
+  box-shadow: 0 0 0 4.5px rgba(22, 163, 74, 0.36), 0 3px 7px rgba(0, 0, 0, 0.4);
 }
 
-.acupoint-tag {
+/* Etiquetas desplazadas en abanico (sin superposición) */
+.acupoint-callout-pill {
   position: absolute;
+  transform: translate(-50%, -50%);
   white-space: nowrap;
-  font-size: 0.64rem;
+  font-family: inherit;
+  font-size: 0.62rem;
   font-weight: 800;
   line-height: 1;
-  padding: 0.15rem 0.34rem;
+  padding: 0.16rem 0.36rem;
   border-radius: 5px;
   background: var(--pt-tag-bg, #14533c);
   color: #ffffff;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
-  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 35;
+  transition: transform 0.12s ease;
 }
 
-.acupoint-marker.dir-right .acupoint-tag {
-  left: calc(100% + 4px);
+.acupoint-callout-pill:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  z-index: 55;
 }
 
-.acupoint-marker.dir-left .acupoint-tag {
-  right: calc(100% + 4px);
+.acupoint-callout-pill.align-right {
+  transform: translate(0, -50%);
+}
+
+.acupoint-callout-pill.align-right:hover {
+  transform: translate(0, -50%) scale(1.08);
+}
+
+.acupoint-callout-pill.align-left {
+  transform: translate(-100%, -50%);
+}
+
+.acupoint-callout-pill.align-left:hover {
+  transform: translate(-100%, -50%) scale(1.08);
+}
+
+/* Al hacer zoom en manos o pies, compensar escala de puntos/etiquetas para que se vean aún más nítidos y separados */
+.treat-figure-frame.zoom-hands .acupoint-dot,
+.treat-figure-frame.zoom-feet .acupoint-dot {
+  transform: scale(0.72);
+}
+
+.treat-figure-frame.zoom-hands .acupoint-marker.selected .acupoint-dot,
+.treat-figure-frame.zoom-feet .acupoint-marker.selected .acupoint-dot {
+  transform: scale(0.78);
+}
+
+.treat-figure-frame.zoom-hands .acupoint-callout-pill,
+.treat-figure-frame.zoom-feet .acupoint-callout-pill {
+  font-size: 0.42rem;
+  padding: 0.1rem 0.24rem;
+  border-radius: 3.5px;
 }
 
 .shu-elements-legend {
