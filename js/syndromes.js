@@ -160,8 +160,8 @@ window.TcmSyndromeEngine = (function () {
     if (hasArr(s.toraxResp, 'Voz débil') || hasArr(s.cefalea, 'Cefalea sorda') || hasArr(s.constitucional, 'Debilidad lumbar/rodillas') || hasArr(s.constitucional, 'Caída de cabello') || hasArr(s.constitucional, 'Uñas frágiles') || hasArr(s.orina, 'Nocturia')) xuPts += 2;
     if (hasArr(s.apetito, 'Poco')) xuPts += 1;
     if (hasArr(s.apetito, 'Distensión') || hasArr(s.apetito, 'Pesadez') || hasArr(s.cefalea, 'Cefalea pulsátil') || hasArr(s.toraxResp, 'Opresión torácica')) shiPts += 1.8;
-    if (lp.pulsoFuerza === 'Débil / Deficiente (Xu)' || hasArr(lp.pulsoPatologico, 'Débil') || hasArr(lp.pulsoPatologico, 'Filiforme')) xuPts += 2.5;
-    if (lp.pulsoFuerza === 'Fuerte / Exceso (Shi)' || hasArr(lp.pulsoPatologico, 'Rebosante') || hasArr(lp.pulsoPatologico, 'De Cuerda') || hasArr(lp.pulsoPatologico, 'Tenso')) shiPts += 2.5;
+    if (lp.pulsoFuerza === 'Débil / Deficiente (Xu)' || hasArr(lp.pulsoPatologico, 'Vacío') || hasArr(lp.pulsoPatologico, 'Débil') || hasArr(lp.pulsoPatologico, 'Diminuto') || hasArr(lp.pulsoPatologico, 'Filiforme') || hasArr(lp.pulsoPatologico, 'Blando')) xuPts += 2.5;
+    if (lp.pulsoFuerza === 'Fuerte / Exceso (Shi)' || hasArr(lp.pulsoPatologico, 'Lleno') || hasArr(lp.pulsoPatologico, 'Rebosante') || hasArr(lp.pulsoPatologico, 'Grande') || hasArr(lp.pulsoPatologico, 'De Cuerda') || hasArr(lp.pulsoPatologico, 'Tenso')) shiPts += 2.5;
     if (hasArr(lp.lenguaForma, 'Dentada') || hasArr(lp.lenguaForma, 'Delgada') || lp.saburraColor === 'Sin saburra (Pelada)') xuPts += 2;
     if (lp.saburraEspesor === 'Espesa / Gruesa') shiPts += 2;
 
@@ -248,14 +248,14 @@ window.TcmSyndromeEngine = (function () {
   function buildSyndromeCatalog(lp, s, zd, hasArr, hasPinType) {
     const wm = lp.wristMap || {};
     const mapCode = {
-      debil: ['Débil'],
-      filiforme: ['Filiforme'],
+      debil: ['Vacío', 'Débil', 'Diminuto', 'Blando'],
+      filiforme: ['Filiforme', 'Blando'],
       profundo: ['Profundo'],
       superficial: ['Superficial', 'Hueco'],
       cuerda: ['De Cuerda', 'Tenso'],
-      calor: ['Fuerte'],
-      resbaladizo: ['Resbaladizo'],
-      rugoso: ['Rugoso']
+      calor: ['Lleno / Fuerte', 'Fuerte', 'Rápido', 'Desbordante'],
+      resbaladizo: ['Resbaladizo', 'Suave / Moderado'],
+      rugoso: ['Rugoso', 'Corto']
     };
     const posMatch = (posKey, _allowedScopes, states) => {
       const cell = wm[posKey];

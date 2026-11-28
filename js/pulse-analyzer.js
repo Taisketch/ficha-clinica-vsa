@@ -124,10 +124,78 @@ window.PulseAnalyzerModule = (function () {
 
   function getPathologicPulseMeaning(name, lp) {
     const isRapid = lp.pulsoVelocidad === 'Rápido (Shuo)' || lp.pulsoVelocidad === 'Acelerado (Ji)';
-    const isWeak = lp.pulsoFuerza === 'Débil / Deficiente (Xu)' || (lp.pulsoPatologico || []).includes('Débil');
+    const isWeak =
+      lp.pulsoFuerza === 'Débil / Deficiente (Xu)' ||
+      (lp.pulsoPatologico || []).some((x) => ['Vacío', 'Débil', 'Diminuto', 'Blando'].includes(x));
     const isDeep = lp.pulsoProfundidad === 'Profundo / Hundido (Chen)';
 
     switch (name) {
+      case 'Vacío':
+        return {
+          titulo: 'Pulso Vacío / Deficiente (Xu Mai · 虛脈)',
+          cat: 'qi_yang_xu',
+          significado: 'Blando, amplio y sin fuerza en las tres profundidades (cede o se ahueca al presionar). Indica Deficiencia de Qi y Sangre, especialmente deficiencia de Yang/Qi cardíaco para impulsar los vasos.',
+          weights: { qi_yang_xu: 4.5, xue_yin_xu: 3 },
+          conf: ['Taiyin', 'Shaoyin']
+        };
+      case 'Lleno':
+        return {
+          titulo: 'Pulso Lleno / Pleno (Shi Mai · 實脈)',
+          cat: 'exceso',
+          significado: 'Potente, largo y firme en los tres niveles de profundidad. Indica Síndrome de Exceso / Plenitud (patógeno fuerte frente a un Zhengqi aún vigoroso).',
+          weights: { exceso: 4.6, calor: 2, qi_yu: 2 },
+          conf: ['Yangming']
+        };
+      case 'Diminuto':
+        return {
+          titulo: 'Pulso Diminuto / Nimio (Wei Mai · 微脈)',
+          cat: 'qi_yang_xu',
+          significado: 'Extremadamente fino y blando, al límite de la percepción (aparece y desaparece al presionar). Indica agotamiento severo de Yang, Qi, Yin y Sangre (Shaoyin avanzado).',
+          weights: { qi_yang_xu: 5, xue_yin_xu: 4 },
+          conf: ['Shaoyin']
+        };
+      case 'Blando':
+        return {
+          titulo: 'Pulso Blando / Empapado (Ru Mai · 濡脈)',
+          cat: 'flema_humedad',
+          significado: 'Superficial, fino y sin fuerza (como algodón flotando en agua; desaparece al profundizar). Indica Deficiencia de Qi/Yin/Sangre combinada con Humedad, o falta de anclaje del Yang.',
+          weights: { flema_humedad: 3.6, qi_yang_xu: 3.4, xue_yin_xu: 2.8 },
+          conf: ['Taiyin', 'Shaoyin']
+        };
+      case 'Moderado':
+        return {
+          titulo: 'Pulso Moderado / Suave (Huan Mai · 緩脈)',
+          cat: isWeak ? 'flema_humedad' : 'normal',
+          significado: '4 latidos/resp., suave y plástico: si es armónico indica presencia de Qi del Estómago; en contexto patológico orienta a Humedad (Bazo/Taiyin) o Taiyang Zhongfeng (ataque de viento con sudor).',
+          weights: isWeak ? { flema_humedad: 2.8, qi_yang_xu: 2 } : { flema_humedad: 1.8 },
+          conf: ['Taiyin', 'Taiyang']
+        };
+      case 'Grande':
+        return {
+          titulo: 'Pulso Grande / Amplio (Da Mai · 大脈)',
+          cat: isWeak ? 'fuga_yang' : 'calor',
+          significado: isWeak
+            ? 'Amplio en superficie pero sin fuerza al centro: agotamiento del Zhengqi / Shulao o Viento interno por vacío de Xue/Yin.'
+            : 'Ancho, dilatado y potente: Calor de Exceso (Yangming).',
+          weights: isWeak ? { qi_yang_xu: 3.5, fuga_yang: 3 } : { calor: 4.2, exceso: 3 },
+          conf: isWeak ? ['Taiyin', 'Jueyin'] : ['Yangming']
+        };
+      case 'Piel de Tambor':
+        return {
+          titulo: 'Pulso Piel de Tambor (Ge Mai · 革脈)',
+          cat: 'xue_yin_xu',
+          significado: 'Rígido y tenso en los bordes superficiales pero hueco y vacío en el centro (como cuero de tambor). Indica pérdida severa de Sangre (hemorragias, metrorragia) o agotamiento grave de Esencia (Jing).',
+          weights: { xue_yin_xu: 4.8, fuga_yang: 3.2 },
+          conf: ['Jueyin', 'Shaoyin']
+        };
+      case 'Escondido':
+        return {
+          titulo: 'Pulso Escondido / Oculto (Fu Mai · 伏脈)',
+          cat: 'frio',
+          significado: 'Oculto pegado al hueso (requiere presionar profundo para percibirlo). Indica Patógeno Latente (Fuxie en membranas profundas), dolor extremo o bloqueo severo del Qi/Yang.',
+          weights: { frio: 3.2, qi_yu: 3, qi_yang_xu: 2.5 },
+          conf: ['Shaoyin']
+        };
       case 'De Cuerda':
         return {
           titulo: 'Pulso de Cuerda (Xian Mai)',
@@ -469,12 +537,22 @@ window.PulseAnalyzerModule = (function () {
           : 'Qi contracorriente de Pulmón (disnea, opresión torácica, tos).';
         cat = 'fuga_yang';
         totals.fuga_yang += 3.2;
-      } else if (/debil|débil|vacio|vacío|xu|impercept/.test(low)) {
+      } else if (/blando|ru\b/.test(low)) {
+        interp = `Deficiencia de Qi/Yin combinada con Humedad en ${r.pos}`;
+        cat = 'flema_humedad';
+        totals.flema_humedad += 2.2;
+        totals.qi_yang_xu += 2;
+      } else if (/debil|débil|vacio|vacío|xu|impercept|diminut/.test(low)) {
         interp = r.key.startsWith('der')
           ? `Deficiencia de Qi / Yang postnatal en ${r.pos}`
           : `Deficiencia de Sangre / Yin / Yang en ${r.pos}`;
         cat = r.key.startsWith('der') ? 'qi_yang_xu' : 'xue_yin_xu';
         totals[cat] += 2.5;
+      } else if (/lleno|fuerte|desbordant|rápid|rapid/.test(low)) {
+        interp = `Exceso / Plenitud o Calor localizado en ${r.pos}`;
+        cat = 'calor';
+        totals.calor += 2.6;
+        totals.exceso += 2;
       } else if (/filiforme|fino|xi/.test(low)) {
         interp = `Deficiencia de Sangre (Xue) o Yin en ${r.pos}`;
         cat = 'xue_yin_xu';
@@ -511,7 +589,10 @@ window.PulseAnalyzerModule = (function () {
     if (!fullRecord) return null;
     const isPulseWeakOrRootless =
       lp.pulsoFuerza === 'Débil / Deficiente (Xu)' ||
+      patList.includes('Vacío') ||
       patList.includes('Débil') ||
+      patList.includes('Diminuto') ||
+      patList.includes('Blando') ||
       patList.includes('Disperso') ||
       patList.includes('Hueco') ||
       lp.pulsoBalanceManos === 'seis_yin';
