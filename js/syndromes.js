@@ -135,7 +135,7 @@ window.TcmSyndromeEngine = (function () {
     if (hasArr(s.sedTemp, 'Fríos')) heatPts += 2;
     if (hasArr(s.sed, 'Ausencia') || hasArr(s.sed, 'Poca')) coldPts += 1.5;
     if (hasArr(s.sed, 'Insaciable') || hasArr(s.sed, 'Boca seca')) heatPts += 1.5;
-    if (hasArr(s.orina, 'Abundante')) coldPts += 1.5;
+    if (hasArr(s.orina, 'Abundante') || hasArr(s.orina, 'Nocturia')) coldPts += 1.5;
     if (hasArr(s.orina, 'Escasa') || hasArr(s.orina, 'Con dolor')) heatPts += 1.5;
     if (hasArr(s.heces, 'No digeridas') || hasArr(s.heces, 'Diarrea')) coldPts += 1;
     if (hasArr(s.heces, 'Secas') || hasArr(s.heces, 'Duras') || hasArr(s.heces, 'Olor fuerte')) heatPts += 1.5;
@@ -152,7 +152,7 @@ window.TcmSyndromeEngine = (function () {
     if (s.energiaDescanso === 'Empeora') shiPts += 2;
     if (Array.isArray(s.energiaHorario) && s.energiaHorario.length > 0) xuPts += 1.5;
     if (hasArr(s.sudor, 'En reposo') || hasArr(s.sudor, 'De noche')) xuPts += 2;
-    if (hasArr(s.toraxResp, 'Voz débil') || hasArr(s.cefalea, 'Cefalea sorda') || hasArr(s.constitucional, 'Debilidad lumbar/rodillas') || hasArr(s.constitucional, 'Caída cabello / uñas frágiles')) xuPts += 2;
+    if (hasArr(s.toraxResp, 'Voz débil') || hasArr(s.cefalea, 'Cefalea sorda') || hasArr(s.constitucional, 'Debilidad lumbar/rodillas') || hasArr(s.constitucional, 'Caída de cabello') || hasArr(s.constitucional, 'Uñas frágiles') || hasArr(s.orina, 'Nocturia')) xuPts += 2;
     if (hasArr(s.apetito, 'Poco')) xuPts += 1;
     if (hasArr(s.apetito, 'Distensión') || hasArr(s.apetito, 'Pesadez') || hasArr(s.cefalea, 'Cefalea pulsátil') || hasArr(s.toraxResp, 'Opresión torácica')) shiPts += 1.8;
     if (lp.pulsoFuerza === 'Débil / Deficiente (Xu)' || hasArr(lp.pulsoPatologico, 'Débil') || hasArr(lp.pulsoPatologico, 'Filiforme')) xuPts += 2.5;
@@ -192,7 +192,8 @@ window.TcmSyndromeEngine = (function () {
     if (
       hasArr(s.bocaEstomago, 'Reflujo / Acidez') ||
       hasArr(s.bocaEstomago, 'Náuseas') ||
-      hasArr(s.bocaEstomago, 'Eructos / Hipo')
+      hasArr(s.bocaEstomago, 'Eructos') ||
+      hasArr(s.bocaEstomago, 'Hipo')
     ) {
       pathogens.add('Rebeldía de Qi (Qi Ni)');
     }
@@ -279,7 +280,8 @@ window.TcmSyndromeEngine = (function () {
         puntos: 'MC6 (Neiguan), RM12 (Zhongwan), RM13 (Shangwan), E36 (Zusanli), H3 (Taichong), B4 (Gongsun)',
         rules: [
           { when: hasArr(s.bocaEstomago, 'Reflujo / Acidez'), weight: 4, core: true, label: 'Reflujo ácido / regurgitación o acidez' },
-          { when: hasArr(s.bocaEstomago, 'Eructos / Hipo'), weight: 3.5, core: true, label: 'Eructos frecuentes o hipo' },
+          { when: hasArr(s.bocaEstomago, 'Eructos'), weight: 3.2, core: true, label: 'Eructos frecuentes' },
+          { when: hasArr(s.bocaEstomago, 'Hipo'), weight: 3.2, core: true, label: 'Hipo (rebeldía diafragmática/gástrica)' },
           { when: hasArr(s.bocaEstomago, 'Náuseas'), weight: 3.4, core: true, label: 'Náuseas' },
           { when: hasArr(s.apetito, 'Distensión'), weight: 2.4, label: 'Distensión epigástrica' },
           { when: hasArr(s.emociones, 'Frustración') || hasArr(s.emociones, 'Rabia') || hasArr(s.emociones, 'Ansiedad'), weight: 2, label: 'Componente emocional / estrés asociado' },
@@ -364,7 +366,8 @@ window.TcmSyndromeEngine = (function () {
         puntos: 'H8 (Ququan), E36 (Zusanli), B6 (Sanyinjiao), V17 (Geshu), V18 (Ganshu), V20 (Pishu), RM4 (Guanyuan)',
         rules: [
           { when: hasArr(s.constitucional, 'Calambres musculares'), weight: 3.2, core: true, label: 'Calambres musculares o tics (tendones)' },
-          { when: hasArr(s.constitucional, 'Caída cabello / uñas frágiles'), weight: 2.8, core: true, label: 'Caída de cabello / uñas quebradizas' },
+          { when: hasArr(s.constitucional, 'Uñas frágiles'), weight: 3, core: true, label: 'Uñas frágiles / quebradizas (Hígado)' },
+          { when: hasArr(s.constitucional, 'Caída de cabello'), weight: 2, label: 'Caída de cabello por déficit de Xue' },
           { when: hasArr(s.cefalea, 'Coronilla / Vértice') || hasArr(s.cefalea, 'Cefalea sorda'), weight: 2.6, core: true, label: 'Cefalea en coronilla (Jue Yin) o sorda' },
           { when: hasArr(s.ojos, 'Visión borrosa'), weight: 2.8, core: true, label: 'Visión borrosa' },
           { when: hasArr(s.ojos, 'Secos'), weight: 2.5, core: true, label: 'Ojos secos' },
@@ -537,7 +540,8 @@ window.TcmSyndromeEngine = (function () {
           { when: hasArr(s.constitucional, 'Manos y pies fríos'), weight: 2.8, core: true, label: 'Manos y pies fríos (especialmente rodillas/pies)' },
           { when: hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 3, core: true, label: 'Debilidad y frío lumbar / rodillas' },
           { when: hasArr(s.constitucional, 'Edema tobillos/piernas'), weight: 2.8, core: true, label: 'Edema en tobillos y piernas' },
-          { when: hasArr(s.orina, 'Abundante') || hasArr(s.orina, 'Frecuente') || hasArr(s.orina, 'Incontinencia'), weight: 3, core: true, label: 'Orina abundante, nicturia o incontinencia' },
+          { when: hasArr(s.orina, 'Nocturia'), weight: 3.4, core: true, label: 'Nocturia (orina nocturna)' },
+          { when: hasArr(s.orina, 'Abundante') || hasArr(s.orina, 'Frecuente') || hasArr(s.orina, 'Incontinencia'), weight: 2.8, core: true, label: 'Orina abundante, frecuente o incontinencia' },
           { when: hasArr(s.menstOtros, 'Leucorrea clara/blanca'), weight: 2, label: 'Leucorrea blanca/acuosa' },
           { when: hasArr(s.emociones, 'Miedo'), weight: 2.2, label: 'Emoción de Miedo / inseguridad' },
           { when: hasArr(s.heces, 'Diarrea') || hasArr(s.heces, 'No digeridas'), weight: 2.4, label: 'Diarrea matinal / heces no digeridas' },
@@ -555,7 +559,7 @@ window.TcmSyndromeEngine = (function () {
         principio: 'Nutrir la Esencia (Jing) de Riñón y tonificar Yin/Sangre (Tian Jing Bu Sui).',
         puntos: 'R3 (Taixi), R6 (Zhaohai), V23 (Shenshu), RM4 (Guanyuan), VB39 (Xuanzhong), DM20 (Baihui)',
         rules: [
-          { when: hasArr(s.constitucional, 'Caída cabello / uñas frágiles'), weight: 3.4, core: true, label: 'Caída prematura de cabello / fragilidad' },
+          { when: hasArr(s.constitucional, 'Caída de cabello'), weight: 3.4, core: true, label: 'Caída prematura de cabello (Riñón)' },
           { when: hasArr(s.constitucional, 'Debilidad lumbar/rodillas'), weight: 3.2, core: true, label: 'Debilidad ósea lumbar y de rodillas' },
           { when: hasArr(s.oidos, 'Pérdida Audición') || hasArr(s.oidos, 'Sordera') || hasArr(s.oidos, 'Tinnitus'), weight: 3, core: true, label: 'Hipoacusia / disminución auditiva o tinnitus' },
           { when: hasArr(s.cefalea, 'Cefalea sorda') || hasArr(s.ojos, 'Vértigo'), weight: 2.4, label: 'Cefalea vacía/sorda o mareo crónico' },
