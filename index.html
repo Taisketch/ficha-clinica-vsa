@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=14" />
+  <link rel="stylesheet" href="css/styles.css?v=15" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -1282,8 +1282,8 @@
         <!-- ==================== TAB 5: TRATAMIENTO Y PROTOCOLOS ==================== -->
         <section class="tab-panel" id="tab-5" role="tabpanel">
           <div class="section-heading">
-            <h2>5. Plan de Tratamiento Acupuntural y Protocolos</h2>
-            <span>Selección visual de puntos sobre figura humana, protocolos por patología y Tabla de Puntos Comando</span>
+            <h2>5. Tratamiento: Recorrido de Canales y los 5 Puntos Shu Antiguos</h2>
+            <span>Trayecto de los 12 meridianos sobre la figura humana, los 5 Puntos de los 5 Elementos y protocolos por patología</span>
           </div>
 
           <!-- Resumen limpio para impresión PDF -->
@@ -1295,7 +1295,7 @@
 
             <div class="treat-proto-bar">
               <div class="form-group" style="margin:0;">
-                <label class="field-label" for="treatProtocolSelect">Protocolo Clínico según Patología / Motivo de Consulta</label>
+                <label class="field-label" for="treatProtocolSelect">Protocolo de Puntos Shu Antiguos según Patología</label>
                 <select id="treatProtocolSelect"></select>
               </div>
               <div class="treat-proto-btns">
@@ -1313,32 +1313,48 @@
 
           <!-- Estudio Central: Figura Humana Anatómica + Ficha Explicativa de Puntos -->
           <div class="treat-studio-grid no-print">
-            <!-- Figura Humana al centro/izquierda -->
+            <!-- Figura Humana con Recorrido de los 12 Canales y los 60 Puntos Shu Antiguos -->
             <div class="treat-figure-card">
               <div class="treat-map-filter-bar" id="treatMapFilterBar">
-                <button type="button" class="map-filter-chip active" data-map-filter="selected_or_master">Puntos Clave</button>
+                <button type="button" class="map-filter-chip active" data-map-filter="all">12 Canales</button>
                 <button type="button" class="map-filter-chip" data-map-filter="selected">Solo Seleccionados</button>
-                <button type="button" class="map-filter-chip" data-map-filter="all">Todos (80+)</button>
-                <button type="button" class="map-filter-chip" data-map-filter="metal">P · IG</button>
-                <button type="button" class="map-filter-chip" data-map-filter="tierra">E · B</button>
-                <button type="button" class="map-filter-chip" data-map-filter="fuego">C · ID</button>
-                <button type="button" class="map-filter-chip" data-map-filter="agua">V · R</button>
-                <button type="button" class="map-filter-chip" data-map-filter="fuego_min">Pc · SJ</button>
-                <button type="button" class="map-filter-chip" data-map-filter="madera">VB · H</button>
-                <button type="button" class="map-filter-chip" data-map-filter="extra">Ren · Du · Extra</button>
+                <button type="button" class="map-filter-chip" data-map-filter="P">P</button>
+                <button type="button" class="map-filter-chip" data-map-filter="IG">I.G</button>
+                <button type="button" class="map-filter-chip" data-map-filter="E">E</button>
+                <button type="button" class="map-filter-chip" data-map-filter="B">B</button>
+                <button type="button" class="map-filter-chip" data-map-filter="C">C</button>
+                <button type="button" class="map-filter-chip" data-map-filter="ID">I.D</button>
+                <button type="button" class="map-filter-chip" data-map-filter="V">V</button>
+                <button type="button" class="map-filter-chip" data-map-filter="R">R</button>
+                <button type="button" class="map-filter-chip" data-map-filter="Pc">Pc</button>
+                <button type="button" class="map-filter-chip" data-map-filter="SJ">S.J</button>
+                <button type="button" class="map-filter-chip" data-map-filter="VB">V.B</button>
+                <button type="button" class="map-filter-chip" data-map-filter="H">H</button>
               </div>
+
+              <div class="channel-detail-strip" id="treatChannelDetailStrip" hidden></div>
 
               <div class="treat-figure-frame">
                 <div class="treat-view-labels">
                   <span>VISTA ANTERIOR</span>
                   <span>VISTA POSTERIOR</span>
                 </div>
-                <img src="assets/body-map.jpg" alt="Figura humana anterior y posterior para localización de puntos de acupuntura" />
+                <img src="assets/body-map.jpg" alt="Figura humana con recorrido de los 12 canales y los 5 Puntos Shu Antiguos" />
+                <svg class="treat-meridian-svg" id="treatMeridianSvg" viewBox="0 0 1200 896" preserveAspectRatio="none"></svg>
                 <div class="treat-acupoints-layer" id="treatAcupointsLayer"></div>
               </div>
 
+              <!-- Leyenda de colores de los 5 Elementos en cada punto -->
+              <div class="shu-elements-legend">
+                <span class="legend-title">Elemento del punto:</span>
+                <span><i class="leg-dot" style="background:#16a34a; border-color:#14532d;"></i> Madera</span>
+                <span><i class="leg-dot" style="background:#dc2626; border-color:#7f1d1d;"></i> Fuego</span>
+                <span><i class="leg-dot" style="background:#eab308; border-color:#854d0e;"></i> Tierra</span>
+                <span><i class="leg-dot" style="background:#f8fafc; border-color:#475569;"></i> Metal</span>
+                <span><i class="leg-dot" style="background:#0284c7; border-color:#0c4a6e;"></i> Agua</span>
+              </div>
               <div class="treat-figure-caption">
-                Haga clic sobre cualquier punto en la figura para agregarlo o quitarlo de la prescripción y ver su acción clínica.
+                Haga clic en un canal (ej. <strong>P</strong>, <strong>E</strong>, <strong>V</strong>, <strong>VB</strong>) para resaltar su recorrido completo, o en cualquiera de sus 5 puntos Shu Antiguos para ver qué hace.
               </div>
             </div>
 
@@ -1353,7 +1369,7 @@
               </div>
 
               <div class="treat-search-wrap">
-                <input type="text" id="treatPointSearch" placeholder="Buscar y agregar punto (ej. IG-4, E-36, V-23, Shenmen, Hegu)..." autocomplete="off" />
+                <input type="text" id="treatPointSearch" placeholder="Buscar punto Shu Antiguo (ej. E-36, VB-34, C-7, R-3, Pozo, Mar)..." autocomplete="off" />
                 <div class="pt-search-dropdown" id="treatPointSearchDropdown" hidden></div>
               </div>
 
@@ -1361,35 +1377,54 @@
             </div>
           </div>
 
-          <!-- Tabla Interactiva de Puntos Comando (5 Elementos) -->
+          <!-- Matriz Interactiva de los 5 Puntos Shu Antiguos (5 Elementos: Canales Yin y Canales Yang) -->
           <details class="cmd-table-drawer no-print" open>
             <summary>
-              <span>Tabla Rápida de Puntos Comando (Xi · Luo · Yuan · Mu · Shu · Horario)</span>
-              <span class="cmd-drawer-hint">Clic en cualquier celda para activar/desactivar en la figura ▾</span>
+              <span>Matriz de los 5 Puntos Shu Antiguos (5 Elementos: Pozo · Manantial · Arroyo · Río · Mar)</span>
+              <span class="cmd-drawer-hint">▲Ton = Madre (Tonificación) · ▼Sed = Hijo (Sedación) ▾</span>
             </summary>
-            <div class="cmd-table-scroll">
-              <table class="cmd-points-table">
-                <thead>
-                  <tr>
-                    <th style="background:#f8fafc;">CATEGORÍA</th>
-                    <th class="cmd-head-metal">P</th>
-                    <th class="cmd-head-metal">I.G</th>
-                    <th class="cmd-head-tierra">E</th>
-                    <th class="cmd-head-tierra">B</th>
-                    <th class="cmd-head-fuego">C</th>
-                    <th class="cmd-head-fuego">I.D</th>
-                    <th class="cmd-head-agua">V</th>
-                    <th class="cmd-head-agua">R</th>
-                    <th class="cmd-head-fuego_min">Pc</th>
-                    <th class="cmd-head-fuego_min">S.J</th>
-                    <th class="cmd-head-madera">V.B</th>
-                    <th class="cmd-head-madera">H</th>
-                  </tr>
-                </thead>
-                <tbody id="treatCommandTableBody"></tbody>
-              </table>
+
+            <div class="shu-matrices-grid">
+              <!-- Órganos Yin -->
+              <div>
+                <div class="shu-subtable-title">Meridianos Yin (Pozo = Madera → Mar = Agua)</div>
+                <div class="cmd-table-scroll" style="margin-top:0.35rem;">
+                  <table class="cmd-points-table shu-compact-table">
+                    <thead>
+                      <tr>
+                        <th style="background:#f8fafc;">CANAL YIN</th>
+                        <th class="cmd-head-madera">Pozo<br/><small>Madera</small></th>
+                        <th class="cmd-head-fuego">Manantial<br/><small>Fuego</small></th>
+                        <th class="cmd-head-tierra">Arroyo/Yuan<br/><small>Tierra</small></th>
+                        <th class="cmd-head-metal">Río<br/><small>Metal</small></th>
+                        <th class="cmd-head-agua">Mar<br/><small>Agua</small></th>
+                      </tr>
+                    </thead>
+                    <tbody id="treatShuYinBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Entrañas Yang -->
+              <div>
+                <div class="shu-subtable-title">Meridianos Yang (Pozo = Metal → Mar = Tierra)</div>
+                <div class="cmd-table-scroll" style="margin-top:0.35rem;">
+                  <table class="cmd-points-table shu-compact-table">
+                    <thead>
+                      <tr>
+                        <th style="background:#f8fafc;">CANAL YANG</th>
+                        <th class="cmd-head-metal">Pozo<br/><small>Metal</small></th>
+                        <th class="cmd-head-agua">Manantial<br/><small>Agua</small></th>
+                        <th class="cmd-head-madera">Arroyo<br/><small>Madera</small></th>
+                        <th class="cmd-head-fuego">Río<br/><small>Fuego</small></th>
+                        <th class="cmd-head-tierra">Mar<br/><small>Tierra</small></th>
+                      </tr>
+                    </thead>
+                    <tbody id="treatShuYangBody"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-            <div class="cmd-extra-wrap" id="treatExtraCommandContainer"></div>
           </details>
 
           <!-- Técnicas Terapéuticas, Notas y Envío a Seguimiento -->
@@ -1399,7 +1434,7 @@
 
             <div class="form-group" style="margin-bottom:0;">
               <label class="field-label" for="treatNotasPlan">Notas de Combinación / Lateralidad / Indicaciones Terapéuticas</label>
-              <textarea id="treatNotasPlan" rows="3" placeholder="Ej. Punción bilateral en IG-4 + H-3 (4 Puertas), electroacupuntura continua en V-23 y V-25 por 20 min, moxa suave en Ren-4..."></textarea>
+              <textarea id="treatNotasPlan" rows="3" placeholder="Ej. Tonificación en R-7 y B-2; sedación en H-2; electroacupuntura en V-40 y VB-34 por 20 min..."></textarea>
             </div>
 
             <div class="treat-bottom-actions">
@@ -1473,13 +1508,13 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js?v=14"></script>
-  <script src="js/db.js?v=14"></script>
-  <script src="js/signature.js?v=14"></script>
-  <script src="js/bodymap.js?v=14"></script>
-  <script src="js/pulse-analyzer.js?v=14"></script>
-  <script src="js/syndromes.js?v=14"></script>
-  <script src="js/acupoints.js?v=14"></script>
-  <script src="js/app.js?v=14"></script>
+  <script src="js/rut.js?v=15"></script>
+  <script src="js/db.js?v=15"></script>
+  <script src="js/signature.js?v=15"></script>
+  <script src="js/bodymap.js?v=15"></script>
+  <script src="js/pulse-analyzer.js?v=15"></script>
+  <script src="js/syndromes.js?v=15"></script>
+  <script src="js/acupoints.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>
