@@ -756,14 +756,14 @@
       updateDialUI();
     });
 
-    function evaluateBpmAndSync(syncSelect = true) {
+    function evaluateBpmOnly() {
       const raw = parseFloat(beats30Input.value);
       rateBadge.className = 'mtc-rate-Classification';
 
       if (isNaN(raw) || raw <= 0) {
         lpmDisplay.textContent = '--';
         rateBadge.innerHTML =
-          'Cuente los latidos durante 30 segundos e ingréselos arriba para clasificar automáticamente según MTC (<strong>&lt;60 Lento</strong> · <strong>60–80 Normal</strong> · <strong>&ge;90 Rápido</strong>).';
+          'Cuente los latidos durante 30 segundos e ingréselos arriba para clasificar según MTC (<strong>&lt;60 Lento</strong> · <strong>60–80 Normal</strong> · <strong>&ge;90 Rápido</strong>).';
         return;
       }
 
@@ -772,38 +772,34 @@
 
       if (lpm < 60) {
         rateBadge.classList.add('rate-slow');
-        rateBadge.innerHTML = `<strong>${lpm} LPM → Pulso Lento (Chi Mai · &lt;60 lpm):</strong> Indica Síndrome de <strong>Frío</strong> (Frío por exceso si tiene fuerza; Deficiencia de Yang si es débil).`;
-        if (syncSelect && velSelect) velSelect.value = 'Lento (Chi)';
+        rateBadge.innerHTML = `<strong>${lpm} LPM → Lento (Chi · &lt;60 lpm):</strong> Rango de frecuencia lenta según MTC (asociado a Frío o constitución deportiva).`;
       } else if (lpm <= 80) {
         rateBadge.classList.add('rate-normal');
-        rateBadge.innerHTML = `<strong>${lpm} LPM → Pulso Normal / Moderado (Ping–Huan Mai · 60–80 lpm):</strong> Frecuencia fisiológica equilibrada (4–5 lat/resp · Qi de Estómago conservado).`;
-        if (syncSelect && velSelect) velSelect.value = 'Normal (Moderado)';
+        rateBadge.innerHTML = `<strong>${lpm} LPM → Normal / Moderado (60–80 lpm):</strong> Rango fisiológico armónico en MTC (4–5 lat/resp).`;
       } else if (lpm < 90) {
         rateBadge.classList.add('rate-borderline');
-        rateBadge.innerHTML = `<strong>${lpm} LPM → Levemente Acelerado (81–89 lpm):</strong> Zona intermedia con tendencia a Calor leve o activación simpática/emocional.`;
-        if (syncSelect && velSelect && !velSelect.value) velSelect.value = 'Normal (Moderado)';
+        rateBadge.innerHTML = `<strong>${lpm} LPM → Levemente acelerado (81–89 lpm):</strong> Zona intermedia (evaluar tras reposo).`;
       } else if (lpm <= 120) {
         rateBadge.classList.add('rate-fast');
-        rateBadge.innerHTML = `<strong>${lpm} LPM → Pulso Rápido (Shu Mai · 90–120 lpm):</strong> Indica Síndrome de <strong>Calor</strong> (Calor Pleno si es fuerte; Calor por Deficiencia de Yin si es fino/vacío).`;
-        if (syncSelect && velSelect) velSelect.value = 'Rápido (Shuo)';
+        rateBadge.innerHTML = `<strong>${lpm} LPM → Rápido (Shuo · 90–120 lpm):</strong> Rango de frecuencia rápida según MTC (asociado a Calor).`;
       } else {
         rateBadge.classList.add('rate-fast');
-        rateBadge.innerHTML = `<strong>${lpm} LPM → Muy Rápido / Acelerado (Ji Mai · &gt;120 lpm):</strong> Exuberancia de Yang/Calor extremo o agotamiento de Jing/Yuanqi si es débil.`;
-        if (syncSelect && velSelect) velSelect.value = 'Rápido (Shuo)';
-      }
-
-      if (syncSelect) {
-        refreshSyndromeSuggestions();
+        rateBadge.innerHTML = `<strong>${lpm} LPM → Muy Rápido / Acelerado (Ji · &gt;120 lpm):</strong> Frecuencia muy elevada según MTC.`;
       }
     }
 
-    beats30Input.addEventListener('input', () => {
-      evaluateBpmAndSync(true);
+    beats30Input.addEventListener('input', (e) => {
+      e.stopPropagation();
+      evaluateBpmOnly();
+      markDirty();
+    });
+    beats30Input.addEventListener('change', (e) => {
+      e.stopPropagation();
       markDirty();
     });
 
     updateDialUI();
-    window._evaluateBpmFromSaved = () => evaluateBpmAndSync(false);
+    window._evaluateBpmFromSaved = () => evaluateBpmOnly();
   }
 
   // ==================== ESCALA EVA ====================
