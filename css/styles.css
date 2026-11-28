@@ -1153,6 +1153,252 @@ input.input-invalid {
   gap: 1rem;
 }
 
+/* ======================== ASISTENTE DE SÍNDROMES MTC (BIAN ZHENG) ======================== */
+.syndrome-live-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: linear-gradient(90deg, var(--vsa-sage-50) 0%, #ffffff 100%);
+  border: 1px solid var(--vsa-sage-200);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 1rem;
+  margin-bottom: 1.1rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.syndrome-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.syndrome-pulse-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--vsa-sage-600);
+  box-shadow: 0 0 0 4px rgba(42, 133, 99, 0.16);
+  flex-shrink: 0;
+}
+
+.syndrome-analysis-panel {
+  margin-top: 1.45rem;
+  background: linear-gradient(165deg, #f5fbf8 0%, #ffffff 55%, #f8fbf9 100%);
+  border: 1.5px solid var(--vsa-sage-200);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.45rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.syndrome-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.syndrome-panel-header h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--vsa-forest-900);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.syndrome-panel-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.eight-principles-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+}
+
+.ba-gang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+}
+
+.ba-gang-pill strong {
+  color: var(--vsa-forest-800);
+}
+
+.syndrome-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.syndrome-empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 1.5rem 1rem;
+  background: #ffffff;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.syndrome-result-card {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 1.05rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  box-shadow: var(--shadow-xs);
+  position: relative;
+}
+
+.syndrome-result-card.rank-1 {
+  border-color: var(--vsa-sage-500);
+  box-shadow: 0 6px 18px rgba(20, 83, 60, 0.09);
+}
+
+.syndrome-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.syndrome-title-group h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--vsa-forest-900);
+}
+
+.syndrome-pinyin {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.affinity-badge {
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.affinity-badge.high {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.affinity-badge.medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.affinity-badge.low {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.affinity-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: #edf2ef;
+  overflow: hidden;
+}
+
+.affinity-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--vsa-sage-500), var(--vsa-forest-800));
+}
+
+.syndrome-matched-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.matched-tag {
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 0.16rem 0.52rem;
+  border-radius: 6px;
+  background: var(--vsa-sage-50);
+  color: var(--vsa-forest-800);
+  border: 1px solid var(--vsa-sage-200);
+}
+
+.matched-tag.src-lengua,
+.matched-tag.src-pulso {
+  background: #eff6ff;
+  color: #1e40af;
+  border-color: #bfdbfe;
+}
+
+.syndrome-clinical-meta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.syndrome-clinical-meta strong {
+  color: var(--text-primary);
+}
+
+.quick-syndrome-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.quick-syn-btn {
+  border: 1px solid var(--vsa-sage-200);
+  background: var(--vsa-sage-50);
+  color: var(--vsa-forest-800);
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.quick-syn-btn:hover {
+  background: var(--vsa-forest-800);
+  color: #ffffff;
+}
+
 /* ======================== TAB 4: MAPA CORPORAL REALISTA Y EVA ======================== */
 .bodymap-layout {
   display: grid;
@@ -1580,6 +1826,7 @@ input[type='range'].eva-slider::-webkit-slider-thumb {
   .fields-grid-3,
   .habits-row,
   .symptoms-masonry,
+  .syndrome-cards-grid,
   .menstruation-cols,
   .emotions-sleep-cols,
   .energy-cols {

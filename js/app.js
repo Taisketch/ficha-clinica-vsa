@@ -53,6 +53,7 @@
 
     setTodayIfEmpty();
     await refreshSavedRecordsList();
+    refreshSyndromeSuggestions();
     markClean();
   });
 
@@ -337,6 +338,7 @@
       bgImage,
       onChange: (data, focusPinId) => {
         renderPinsList(data.pins, focusPinId);
+        refreshSyndromeSuggestions();
         markDirty();
       }
     });
@@ -718,6 +720,7 @@
 
     currentRecordLabel.textContent = dp.nombre || (currentRecordId ? 'Paciente sin nombre' : 'Nueva Ficha');
     window._updateSignatureCaption?.();
+    refreshSyndromeSuggestions();
     markClean();
   }
 
@@ -824,9 +827,13 @@
   function bindActions() {
     form.addEventListener('input', (e) => {
       if (e.target === rutInput || e.target === nombreInput || e.target === fechaNacInput || e.target === nivelDolorInput) return;
+      refreshSyndromeSuggestions();
       markDirty();
     });
-    form.addEventListener('change', markDirty);
+    form.addEventListener('change', () => {
+      refreshSyndromeSuggestions();
+      markDirty();
+    });
 
     document.getElementById('btnSaveTop').addEventListener('click', handleSave);
     document.getElementById('btnSaveBottom').addEventListener('click', handleSave);
@@ -941,6 +948,133 @@
       },
       seguimiento: Array.isArray(raw.seguimiento) ? raw.seguimiento : []
     };
+  }
+
+  // ==================== MOTOR EN TIEMPO REAL DE SÍNDROMES MTC ====================
+  function refreshSyndromeSuggestions() {
+    if (!window.TcmSyndromeEngine) return;
+    const stripSummary = document.getElementById('syndromeStripSummary');
+    const signalsBadge = document.getElementById('syndromeSignalsBadge');
+    const eightBox = document.getElementById('eightPrinciplesBox');
+    const resultsContainer = document.getElementById('syndromeResultsContainer');
+    const tab4Quick = document.getElementById('tab4QuickSyndromes');
+
+    if (!resultsContainer) return;
+
+    const analysis = TcmSyndromeEngine.analyzeRecord(collectFormRecord());
+    signalsBadge.textContent = `${analysis.totalSignals} ${analysis.totalSignals === 1 ? 'hallazgo activo' : 'hallazgos activos'}`;
+
+    if (analysis.totalSignals === 0) {
+      stripSummary.innerHTML = 'Seleccione síntomas (y opcionalmente lengua/pulso) para obtener posibles síndromes MTC en tiempo real.';
+      eightBox.hidden = true;
+      tab4Quick.hidden = true;
+      resultsContainer.innerHTML = `
+        <div class="syndrome-empty-state">
+          Marque al menos <strong>2 o 3 síntomas</strong> del paciente arriba para visualizar los posibles síndromes en Medicina Tradicional China, sus principios terapéuticos y puntos sugeridos.
+        </div>`;
+      return;
+    }
+
+    // Mostrar Ocho Principios (Ba Gang)
+    if (analysis.eightPrinciples) {
+      const ep = analysis.eightPrinciples;
+      eightBox.hidden = false;
+      let html = `
+        <span class="ba-gang-pill"><strong>Termorregulación:</strong> ${escapeHtml(ep.thermalLabel)}</span>
+        <span class="ba-gang-pill"><strong>Naturaleza:</strong> ${escapeHtml(ep.natureLabel)}</span>
+      `;
+      if (ep.pathogens.length > 0) {
+        html += `<span class="ba-gang-pill"><strong>Factores asociados:</strong> ${escapeHtml(ep.pathogens.join(' · '))}</span>`;
+      }
+      eightBox.innerHTML = html;
+    }
+
+    if (analysis.topSyndromes.length === 0) {
+      stripSummary.innerHTML = `<strong>${analysis.totalSignals} hallazgos marcados</strong> — agregue algún síntoma o parámetro de lengua/pulso adicional para perfilar un síndrome específico.`;
+      tab4Quick.hidden = true;
+      resultsContainer.innerHTML = `
+        <div class="syndrome-empty-state">
+          Se detectan <strong>${analysis.totalSignals}</strong> hallazgos aislados, pero aún faltan signos acompañantes para confirmar un patrón sindrómico específico. Continúe marcando síntomas o parámetros de lengua/pulso.
+        </div>`;
+      return;
+    }
+
+    const top1 = analysis.topSyndromes[0];
+    stripSummary.innerHTML = `Orientación principal: <strong>${escapeHtml(top1.nombre)}</strong> (${top1.confidencePct}% afinidad)` +
+      (analysis.topSyndromes[1] ? ` · 2ª opción: <strong>${escapeHtml(analysis.topSyndromes[1].nombre)}</strong>` : '');
+
+    // Renderizar tarjetas detalladas en Pestaña 3
+    resultsContainer.innerHTML = '';
+    analysis.topSyndromes.forEach((syn, idx) => {
+      const card = document.createElement('div');
+      card.className = 'syndrome-result-card' + (idx === 0 ? ' rank-1' : '');
+
+      const tagsHtml = syn.matched
+        .map((m) => {
+          const prefix = m.source === 'lengua' ? 'Lengua: ' : m.source === 'pulso' ? 'Pulso: ' : m.source === 'dolor' ? 'Mapa: ' : '';
+          return `<span class="matched-tag src-${escapeAttr(m.source)}">✓ ${escapeHtml(prefix + m.label)}</span>`;
+        })
+        .join('');
+
+      card.innerHTML = `
+        <div class="syndrome-card-top">
+          <div class="syndrome-title-group">
+            <h4>#${idx + 1} · ${escapeHtml(syn.nombre)}</h4>
+            <div class="syndrome-pinyin">${escapeHtml(syn.pinyin)} · Sistema: ${escapeHtml(syn.organo)}</div>
+          </div>
+          <span class="affinity-badge ${escapeAttr(syn.affinityTier)}">${syn.confidencePct}% · ${escapeHtml(syn.affinityLabel)}</span>
+        </div>
+        <div class="affinity-meter"><div class="affinity-meter-fill" style="width:${syn.confidencePct}%"></div></div>
+        <div style="font-size:0.81rem; color:var(--text-secondary);">${escapeHtml(syn.resumen)}</div>
+        <div class="syndrome-matched-tags">${tagsHtml}</div>
+        <div class="syndrome-clinical-meta">
+          <div><strong>Principio Terapéutico:</strong> ${escapeHtml(syn.principio)}</div>
+          <div><strong>Puntos Clásicos Sugeridos:</strong> ${escapeHtml(syn.puntos)}</div>
+        </div>
+        <div class="no-print" style="display:flex; justify-content:flex-end; margin-top:auto; padding-top:0.2rem;">
+          <button type="button" class="btn btn-secondary btn-sm btn-apply-syndrome">
+            + Usar en Diagnóstico MTC
+          </button>
+        </div>
+      `;
+
+      card.querySelector('.btn-apply-syndrome').addEventListener('click', () => {
+        applySyndromeToDiagnosisField(syn);
+      });
+
+      resultsContainer.appendChild(card);
+    });
+
+    // Botones rápidos en Pestaña 4 junto al cuadro de Diagnóstico MTC
+    tab4Quick.hidden = false;
+    tab4Quick.innerHTML = '<span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">Sugeridos por síntomas:</span>';
+    analysis.topSyndromes.slice(0, 3).forEach((syn) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-syn-btn';
+      btn.textContent = `+ ${syn.nombre} (${syn.confidencePct}%)`;
+      btn.addEventListener('click', () => applySyndromeToDiagnosisField(syn));
+      tab4Quick.appendChild(btn);
+    });
+  }
+
+  function applySyndromeToDiagnosisField(syn) {
+    const diagArea = document.getElementById('diagnosticoMtc');
+    if (!diagArea) return;
+    const block =
+      `• Síndrome: ${syn.nombre} (${syn.pinyin})\n` +
+      `  Principio terapéutico: ${syn.principio}\n` +
+      `  Puntos base sugeridos: ${syn.puntos}`;
+
+    if (diagArea.value.includes(syn.nombre)) {
+      showToast(`"${syn.nombre}" ya está incluido en el Diagnóstico MTC`);
+      return;
+    }
+    diagArea.value = diagArea.value.trim()
+      ? `${diagArea.value.trim()}\n\n${block}`
+      : block;
+    markDirty();
+    showToast(`✓ Síndrome "${syn.nombre}" agregado al Diagnóstico MTC`);
   }
 
   function escapeHtml(str) {

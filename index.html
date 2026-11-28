@@ -543,6 +543,15 @@
             <span>Interrogatorio sistémico de las Diez Preguntas en Medicina China</span>
           </div>
 
+          <!-- Barra rápida de estado de Síndromes en tiempo real -->
+          <div class="syndrome-live-strip no-print" id="syndromeLiveStrip">
+            <div class="syndrome-strip-left">
+              <span class="syndrome-pulse-dot"></span>
+              <span id="syndromeStripSummary">Seleccione síntomas (y opcionalmente lengua/pulso) para obtener posibles síndromes MTC en tiempo real.</span>
+            </div>
+            <a href="#syndromeAnalysisCard" class="btn btn-secondary btn-sm">Ver Síndromes ↓</a>
+          </div>
+
           <div class="symptoms-masonry">
             <!-- Frío / Calor -->
             <div class="symptom-card">
@@ -765,6 +774,30 @@
               </div>
             </div>
           </div>
+
+          <!-- PANEL DE ORIENTACIÓN DIAGNÓSTICA DE SÍNDROMES MTC (BIAN ZHENG) -->
+          <div class="syndrome-analysis-panel" id="syndromeAnalysisCard">
+            <div class="syndrome-panel-header">
+              <div>
+                <h3>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z"/><path d="M12 2a5 5 0 0 1 0 10 5 5 0 0 0 0 10"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>
+                  Orientación de Síndromes MTC (Bian Zheng)
+                </h3>
+                <p class="syndrome-panel-sub">
+                  Análisis orientativo automático cruzando <strong>3. Síntomas</strong> + <strong>2. Lengua y Pulso</strong> según criterios clásicos Zang-Fu y Ocho Principios.
+                </p>
+              </div>
+              <span class="badge-count" id="syndromeSignalsBadge">0 hallazgos activos</span>
+            </div>
+
+            <div id="eightPrinciplesBox" class="eight-principles-bar" hidden></div>
+
+            <div id="syndromeResultsContainer" class="syndrome-cards-grid">
+              <div class="syndrome-empty-state">
+                Marque al menos <strong>2 o 3 síntomas</strong> del paciente arriba para visualizar los posibles síndromes en Medicina Tradicional China, sus principios terapéuticos y puntos sugeridos.
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- ==================== TAB 4: ZONAS DE DOLOR Y MAPA CORPORAL ==================== -->
@@ -859,7 +892,10 @@
                 <textarea id="descripcionDolor" rows="4" placeholder="Describa ubicación, carácter del dolor, irradiación, horario, factores que agravan o alivian (frío, calor, presión, movimiento)..."></textarea>
               </div>
               <div class="form-group">
-                <label class="field-label" for="diagnosticoMtc">Diferenciación de Síndromes (Bian Zheng) y Plan Terapéutico</label>
+                <div class="form-label-row">
+                  <label class="field-label" for="diagnosticoMtc">Diferenciación de Síndromes (Bian Zheng) y Plan Terapéutico</label>
+                </div>
+                <div id="tab4QuickSyndromes" class="quick-syndrome-chips no-print" hidden></div>
                 <textarea id="diagnosticoMtc" rows="4" placeholder="Síndrome MTC, meridianos afectados, principio de tratamiento y selección base de puntos / técnicas (acupuntura, moxa, electro, ventosas, kinesiología)..."></textarea>
               </div>
             </div>
@@ -930,6 +966,7 @@
   <script src="js/db.js"></script>
   <script src="js/signature.js"></script>
   <script src="js/bodymap.js"></script>
+  <script src="js/syndromes.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
