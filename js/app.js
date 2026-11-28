@@ -48,6 +48,7 @@
     initSignature();
     initBodyMap();
     initWristPulseMap();
+    initPulseStopwatch();
     initEvaSlider();
     renderSessionRows(DEFAULT_SESSIONS_COUNT);
     bindActions();
@@ -662,6 +663,149 @@
     window._renderWristMapUI?.();
   }
 
+  // ==================== CRONÓMETRO DE PULSO 30s × 2 = LPM (CLASIFICACIÓN MTC) ====================
+  function playTimerDing() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.56);
+    } catch (_) {}
+  }
+
+  function initPulseStopwatch() {
+    const TARGET_SECONDS = 30;
+    const CIRCUMFERENCE = 2 * Math.PI * 42; // r = 42 => ~263.89
+
+    const ringWrap = document.getElementById('pulseTimerRingWrap');
+    const arcEl = document.getElementById('pulseTimerArc');
+    const secEl = document.getElementById('pulseTimerSeconds');
+    const startPauseBtn = document.getElementById('btnTimerStartPause');
+    const resetBtn = document.getElementById('btnTimerReset');
+    const beats30Input = document.getElementById('pulsoLatidos30s');
+    const lpmDisplay = document.getElementById('pulsoLpmDisplay');
+    const rateBadge = document.getElementById('pulsoMtcRateBadge');
+    const velSelect = document.getElementById('pulsoVelocidad');
+
+    if (!startPauseBtn || !beats30Input) return;
+
+    let running = false;
+    let elapsedMs = 0;
+    let lastTick = 0;
+    let rafId = null;
+
+    function updateDialUI() {
+      const secs = Math.min(TARGET_SECONDS, elapsedMs / 1000);
+      secEl.textContent = secs.toFixed(1).padStart(4, '0');
+      const ratio = secs / TARGET_SECONDS;
+      const offset = CIRCUMFERENCE * (1 - ratio);
+      arcEl.style.strokeDashoffset = offset.toFixed(2);
+      ringWrap.classList.toggle('finished', secs >= TARGET_SECONDS);
+    }
+
+    function tick(now) {
+      if (!running) return;
+      elapsedMs += now - lastTick;
+      lastTick = now;
+      if (elapsedMs >= TARGET_SECONDS * 1000) {
+        elapsedMs = TARGET_SECONDS * 1000;
+        running = false;
+        startPauseBtn.textContent = '✓ 30 seg';
+        updateDialUI();
+        playTimerDing();
+        showToast('⏱ 30 segundos completados — ingrese los latidos contados');
+        beats30Input.focus();
+        beats30Input.select();
+        return;
+      }
+      updateDialUI();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    startPauseBtn.addEventListener('click', () => {
+      if (elapsedMs >= TARGET_SECONDS * 1000) {
+        elapsedMs = 0;
+      }
+      if (!running) {
+        running = true;
+        lastTick = performance.now();
+        startPauseBtn.textContent = '⏸ Pausar';
+        rafId = requestAnimationFrame(tick);
+      } else {
+        running = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        startPauseBtn.textContent = '▶ Reanudar';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      elapsedMs = 0;
+      startPauseBtn.textContent = '▶ Iniciar';
+      updateDialUI();
+    });
+
+    function evaluateBpmAndSync(syncSelect = true) {
+      const raw = parseFloat(beats30Input.value);
+      rateBadge.className = 'mtc-rate-Classification';
+
+      if (isNaN(raw) || raw <= 0) {
+        lpmDisplay.textContent = '--';
+        rateBadge.innerHTML =
+          'Cuente los latidos durante 30 segundos e ingréselos arriba para clasificar automáticamente según MTC (<strong>&lt;60 Lento</strong> · <strong>60–80 Normal</strong> · <strong>&ge;90 Rápido</strong>).';
+        return;
+      }
+
+      const lpm = Math.round(raw * 2);
+      lpmDisplay.textContent = String(lpm);
+
+      if (lpm < 60) {
+        rateBadge.classList.add('rate-slow');
+        rateBadge.innerHTML = `<strong>${lpm} LPM → Pulso Lento (Chi Mai · &lt;60 lpm):</strong> Indica Síndrome de <strong>Frío</strong> (Frío por exceso si tiene fuerza; Deficiencia de Yang si es débil).`;
+        if (syncSelect && velSelect) velSelect.value = 'Lento (Chi)';
+      } else if (lpm <= 80) {
+        rateBadge.classList.add('rate-normal');
+        rateBadge.innerHTML = `<strong>${lpm} LPM → Pulso Normal / Moderado (Ping–Huan Mai · 60–80 lpm):</strong> Frecuencia fisiológica equilibrada (4–5 lat/resp · Qi de Estómago conservado).`;
+        if (syncSelect && velSelect) velSelect.value = 'Normal (Moderado)';
+      } else if (lpm < 90) {
+        rateBadge.classList.add('rate-borderline');
+        rateBadge.innerHTML = `<strong>${lpm} LPM → Levemente Acelerado (81–89 lpm):</strong> Zona intermedia con tendencia a Calor leve o activación simpática/emocional.`;
+        if (syncSelect && velSelect && !velSelect.value) velSelect.value = 'Normal (Moderado)';
+      } else if (lpm <= 120) {
+        rateBadge.classList.add('rate-fast');
+        rateBadge.innerHTML = `<strong>${lpm} LPM → Pulso Rápido (Shu Mai · 90–120 lpm):</strong> Indica Síndrome de <strong>Calor</strong> (Calor Pleno si es fuerte; Calor por Deficiencia de Yin si es fino/vacío).`;
+        if (syncSelect && velSelect) velSelect.value = 'Rápido (Shuo)';
+      } else {
+        rateBadge.classList.add('rate-fast');
+        rateBadge.innerHTML = `<strong>${lpm} LPM → Muy Rápido / Acelerado (Ji Mai · &gt;120 lpm):</strong> Exuberancia de Yang/Calor extremo o agotamiento de Jing/Yuanqi si es débil.`;
+        if (syncSelect && velSelect) velSelect.value = 'Rápido (Shuo)';
+      }
+
+      if (syncSelect) {
+        refreshSyndromeSuggestions();
+      }
+    }
+
+    beats30Input.addEventListener('input', () => {
+      evaluateBpmAndSync(true);
+      markDirty();
+    });
+
+    updateDialUI();
+    window._evaluateBpmFromSaved = () => evaluateBpmAndSync(false);
+  }
+
   // ==================== ESCALA EVA ====================
   function initEvaSlider() {
     const updateEvaUI = () => {
@@ -827,6 +971,8 @@
         pulsoDerChi: document.getElementById('pulsoDerChi').value.trim(),
         pulsoIzqChi: document.getElementById('pulsoIzqChi').value.trim(),
         wristMap: JSON.parse(JSON.stringify(wristPositionsState)),
+        latidos30s: document.getElementById('pulsoLatidos30s')?.value || '',
+        frecuenciaLpm: document.getElementById('pulsoLpmDisplay')?.textContent !== '--' ? document.getElementById('pulsoLpmDisplay')?.textContent : '',
         pulsoNotas: document.getElementById('pulsoNotas').value.trim()
       },
       sintomas: {
@@ -933,6 +1079,11 @@
     document.getElementById('pulsoDerChi').value = lp.pulsoDerChi || '';
     document.getElementById('pulsoIzqChi').value = lp.pulsoIzqChi || '';
     loadWristStateFromRecord(lp);
+    const b30El = document.getElementById('pulsoLatidos30s');
+    if (b30El) {
+      b30El.value = lp.latidos30s || '';
+      window._evaluateBpmFromSaved?.();
+    }
     document.getElementById('pulsoNotas').value = lp.pulsoNotas || '';
 
     const s = rec?.sintomas || {};

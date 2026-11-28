@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=6" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -505,7 +505,55 @@
 
                 <div class="sub-block">
                   <label class="field-label" for="pulsoNotas" style="display:block; margin-bottom:0.4rem;">Observaciones generales del pulso</label>
-                  <textarea id="pulsoNotas" rows="3" placeholder="Notas adicionales sobre el pulso..."></textarea>
+                  <textarea id="pulsoNotas" rows="2" placeholder="Notas adicionales sobre el pulso..."></textarea>
+                </div>
+
+                <!-- CRONÓMETRO CLÍNICO DE PULSO (30 SEG × 2 = LPM + CLASIFICACIÓN MTC) -->
+                <div class="sub-block pulse-timer-card">
+                  <div class="pulse-timer-header">
+                    <h4 class="sub-block-title" style="margin:0;">Cronómetro de Pulso (30 seg × 2)</h4>
+                    <span class="timer-hint-tag">Aviso sonoro a los 30 s</span>
+                  </div>
+
+                  <div class="pulse-timer-body">
+                    <!-- Reloj circular de 30 segundos -->
+                    <div class="timer-dial-col no-print">
+                      <div class="timer-ring-wrap" id="pulseTimerRingWrap">
+                        <svg viewBox="0 0 100 100" class="timer-ring-svg">
+                          <circle cx="50" cy="50" r="42" class="timer-ring-track" />
+                          <circle cx="50" cy="50" r="42" class="timer-ring-progress" id="pulseTimerArc" />
+                        </svg>
+                        <div class="timer-readout">
+                          <span id="pulseTimerSeconds">00.0</span>
+                          <small>/ 30 seg</small>
+                        </div>
+                      </div>
+
+                      <div class="timer-btn-group">
+                        <button type="button" class="btn btn-primary btn-sm" id="btnTimerStartPause">▶ Iniciar</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="btnTimerReset" title="Reiniciar a 0">↺</button>
+                      </div>
+                    </div>
+
+                    <!-- Multiplicador × 2 y resultado LPM -->
+                    <div class="timer-calc-col">
+                      <div class="bpm-calc-row">
+                        <div class="bpm-input-box">
+                          <label for="pulsoLatidos30s">Latidos en 30 s</label>
+                          <input type="number" id="pulsoLatidos30s" min="10" max="110" step="1" placeholder="Ej. 36" />
+                        </div>
+                        <div class="bpm-mult-symbol">× 2 =</div>
+                        <div class="bpm-result-box">
+                          <span class="bpm-result-label">Frecuencia (60 s)</span>
+                          <div class="bpm-result-value"><span id="pulsoLpmDisplay">--</span> <small>LPM</small></div>
+                        </div>
+                      </div>
+
+                      <div id="pulsoMtcRateBadge" class="mtc-rate-Classification">
+                        Cuente los latidos durante 30 segundos e ingréselos arriba para clasificar automáticamente según MTC (<strong>&lt;60 Lento</strong> · <strong>60–80 Normal</strong> · <strong>&ge;90 Rápido</strong>).
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1185,12 +1233,12 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js?v=6"></script>
-  <script src="js/db.js?v=6"></script>
-  <script src="js/signature.js?v=6"></script>
-  <script src="js/bodymap.js?v=6"></script>
-  <script src="js/pulse-analyzer.js?v=6"></script>
-  <script src="js/syndromes.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/rut.js?v=7"></script>
+  <script src="js/db.js?v=7"></script>
+  <script src="js/signature.js?v=7"></script>
+  <script src="js/bodymap.js?v=7"></script>
+  <script src="js/pulse-analyzer.js?v=7"></script>
+  <script src="js/syndromes.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>
