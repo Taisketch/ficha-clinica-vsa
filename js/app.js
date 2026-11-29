@@ -68,9 +68,11 @@
       onChange: (_data, reason) => {
         markDirty();
         if (reason === 'syndrome_loaded') {
-          showToast('✓ Puntos del síndrome cargados en la figura humana');
+          showToast('✓ Puntos cargados en la prescripción y figura humana');
         } else if (reason === 'copied_to_diag') {
           showToast('✓ Plan de tratamiento copiado al Diagnóstico MTC');
+        } else if (reason === 'manual_syndrome_changed') {
+          refreshSyndromeSuggestions();
         }
       },
       onSendToSession: (summary) => {
@@ -1624,7 +1626,6 @@
     if (!resultsContainer) return;
 
     const analysis = TcmSyndromeEngine.analyzeRecord(rec);
-    treatmentCtrl?.updateSyndromeSuggestions(analysis);
     signalsBadge.textContent = `${analysis.totalSignals} ${analysis.totalSignals === 1 ? 'hallazgo activo' : 'hallazgos activos'}`;
 
     if (analysis.totalSignals === 0) {
@@ -1695,8 +1696,8 @@
           <div><strong>Puntos Clásicos Sugeridos:</strong> ${escapeHtml(syn.puntos)}</div>
         </div>
         <div class="no-print" style="display:flex; justify-content:flex-end; margin-top:auto; padding-top:0.2rem;">
-          <button type="button" class="btn btn-secondary btn-sm btn-apply-syndrome">
-            + Usar en Diagnóstico MTC
+          <button type="button" class="btn btn-secondary btn-sm btn-apply-syndrome ${treatmentCtrl?.hasManualSyndrome(syn.id) ? 'added' : ''}">
+            ${treatmentCtrl?.hasManualSyndrome(syn.id) ? '✓ En Diagnóstico y Tratamiento' : '+ Usar en Diagnóstico y Tratamiento'}
           </button>
         </div>
       `;
@@ -1723,21 +1724,28 @@
 
   function applySyndromeToDiagnosisField(syn) {
     const diagArea = document.getElementById('diagnosticoMtc');
-    if (!diagArea) return;
-    const block =
-      `• Síndrome: ${syn.nombre} (${syn.pinyin})\n` +
-      `  Principio terapéutico: ${syn.principio}\n` +
-      `  Puntos base sugeridos: ${syn.puntos}`;
+    const newlySentToTreat = treatmentCtrl ? treatmentCtrl.addManualSyndrome(syn.id) : false;
 
-    if (diagArea.value.includes(syn.nombre)) {
-      showToast(`"${syn.nombre}" ya está incluido en el Diagnóstico MTC`);
-      return;
+    let addedToText = false;
+    if (diagArea && !diagArea.value.includes(syn.nombre)) {
+      const block =
+        `• Síndrome: ${syn.nombre} (${syn.pinyin})\n` +
+        `  Principio terapéutico: ${syn.principio}\n` +
+        `  Puntos base sugeridos: ${syn.puntos}`;
+      diagArea.value = diagArea.value.trim()
+        ? `${diagArea.value.trim()}\n\n${block}`
+        : block;
+      addedToText = true;
     }
-    diagArea.value = diagArea.value.trim()
-      ? `${diagArea.value.trim()}\n\n${block}`
-      : block;
+
+    refreshSyndromeSuggestions();
     markDirty();
-    showToast(`✓ Síndrome "${syn.nombre}" agregado al Diagnóstico MTC`);
+
+    if (newlySentToTreat || addedToText) {
+      showToast(`✓ "${syn.nombre}" pasado a Diagnóstico y a 5. Tratamiento`);
+    } else {
+      showToast(`"${syn.nombre}" ya está activo en Diagnóstico y en 5. Tratamiento`);
+    }
   }
 
   function escapeHtml(str) {

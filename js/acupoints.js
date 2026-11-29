@@ -714,120 +714,374 @@ window.TreatmentModule = (function () {
     'B-6': { code: 'B-6', name: 'Sanyinjiao', meridian: 'B', shuCat: 'Cruce de los 3 Yin de Pierna', ptElement: 'tierra', loc: '3 cun sobre la punta del maléolo medial.', accion: 'Fortalece Bazo, nutre Sangre/Yin de Hígado y Riñón, regula ginecología y calma el Shen.' },
     'B-10': { code: 'B-10', name: 'Xuehai', meridian: 'B', shuCat: 'Mar de la Sangre', ptElement: 'tierra', loc: '2 cun sobre el borde superomedial de la rótula.', accion: 'Nutre, aviva y refresca la Sangre (ginecología, piel y rodilla).' },
     'R-6': { code: 'R-6', name: 'Zhaohai', meridian: 'R', shuCat: 'Apertura Yin Qiao Mai', ptElement: 'agua', loc: '1 cun bajo el maléolo medial.', accion: 'Nutre el Yin renal, humedece garganta y regula el sueño.' },
-    'VB-20': { code: 'VB-20', name: 'Fengchi', meridian: 'VB', shuCat: 'Punto Local Occipital', ptElement: 'madera', loc: 'Base occipital entre ECOM y trapecio.', accion: 'Elimina Viento, subyuga Yang de Hígado y trata cefalea, vértigo y cervicalgia.' },
-    'Ren-6': { code: 'Ren-6', name: 'Qihai', meridian: 'Ren', shuCat: 'Mar del Qi', ptElement: 'extra', loc: '1.5 cun bajo el ombligo.', accion: 'Tonifica y moviliza el Qi original.' },
-    'Du-4': { code: 'Du-4', name: 'Mingmen', meridian: 'Du', shuCat: 'Puerta de la Vida (L2)', ptElement: 'fuego', loc: 'Bajo la apófisis espinosa de L2.', accion: 'Calienta el Yang de Riñón y fortalece la columna lumbar.' },
-    'Du-20': { code: 'Du-20', name: 'Baihui', meridian: 'Du', shuCat: 'Cima del Yang', ptElement: 'extra', loc: 'Vértice craneal.', accion: 'Calma el Shen, eleva el Qi y despeja la mente.' }
+    'VB-20': { code: 'VB-20', name: 'Fengchi', meridian: 'VB', shuCat: 'Punto Maestro Occipital / Viento', ptElement: 'madera', loc: 'Base occipital entre ECOM y trapecio.', accion: 'Elimina Viento, subyuga Yang de Hígado y trata cefalea, vértigo, hipertensión y cervicalgia.' },
+    'VB-21': { code: 'VB-21', name: 'Jianjing', meridian: 'VB', shuCat: 'Punto Maestro Trapecio Superior', ptElement: 'madera', loc: 'Punto más alto del hombro entre Du-14 y acromion.', accion: 'Descontractura trapecios/cuello y hace descender el Qi (precaución en embarazo).' },
+    'VB-30': { code: 'VB-30', name: 'Huantiao', meridian: 'VB', shuCat: 'Punto Maestro Cadera y Ciática', ptElement: 'madera', loc: 'Región glútea profunda entre trocánter mayor y hiato sacro.', accion: 'Libera nervio ciático/piriforme, desbloquea cadera y lumbociática irradiada.' },
+    'VB-39': { code: 'VB-39', name: 'Xuanzhong', meridian: 'VB', shuCat: 'Maestro de la Médula', ptElement: 'madera', loc: '3 cun sobre el maléolo externo en el borde anterior del peroné.', accion: 'Nutre Médula, cerebro y huesos; trata rigidez cervical, memoria y debilidad articular.' },
+    'V-10': { code: 'V-10', name: 'Tianzhu', meridian: 'V', shuCat: 'Ventana del Cielo · Suboccipital', ptElement: 'agua', loc: 'Nuca, 1.3 cun lateral a la línea media en borde externo del trapecio.', accion: 'Descomprime musculatura suboccipital, cefalea tensional y pesadez cefálica.' },
+    'IG-10': { code: 'IG-10', name: 'Shousanli', meridian: 'IG', shuCat: 'Punto Clave Antebrazo / Epicóndilo', ptElement: 'metal', loc: '2 cun distal a IG-11 en el borde posterorradial del antebrazo.', accion: 'Desinflama extensores en epicondilitis, hombro doloroso y tonifica el Qi.' },
+    'IG-15': { code: 'IG-15', name: 'Jianyu', meridian: 'IG', shuCat: 'Punto Maestro Anterior de Hombro', ptElement: 'metal', loc: 'Depresión anteroinferior al acromion al abducir el brazo.', accion: 'Libera articulación glenohumeral en manguito rotador, bursitis y hombro congelado.' },
+    'IG-20': { code: 'IG-20', name: 'Yingxiang', meridian: 'IG', shuCat: 'Cruce IG–Estómago (Fosas Nasales)', ptElement: 'metal', loc: 'Surco nasogeniano junto al borde lateral del ala nasal.', accion: 'Ventila nariz y senos paranasales en rinitis alérgica, congestión y sinusitis.' },
+    'SJ-14': { code: 'SJ-14', name: 'Jianliao', meridian: 'SJ', shuCat: 'Punto Posterolateral de Hombro', ptElement: 'fuego', loc: 'Depresión posteroinferior al acromion.', accion: 'Desinflama tendones posteriores/laterales del manguito rotador y mejora abducción.' },
+    'SJ-17': { code: 'SJ-17', name: 'Yifeng', meridian: 'SJ', shuCat: 'Cruce SJ–VB (Oído y ATM)', ptElement: 'fuego', loc: 'Detrás del lóbulo auricular entre mastoides y rama mandibular.', accion: 'Trata tinnitus, otalgia, bruxismo/ATM y parálisis facial.' },
+    'ID-9': { code: 'ID-9', name: 'Jianzhen', meridian: 'ID', shuCat: 'Punto Posterior de Hombro', ptElement: 'fuego', loc: '1 cun sobre el extremo del pliegue axilar posterior.', accion: 'Libera infraespinoso, redondo menor y dolor escapulohumeral posterior.' },
+    'E-6': { code: 'E-6', name: 'Jiache', meridian: 'E', shuCat: 'Punto Local Masetero', ptElement: 'tierra', loc: 'Sobre el vientre del músculo masetero, anterosuperior al ángulo mandibular.', accion: 'Relaja contractura mandibular en bruxismo, trismus y odontalgia inferior.' },
+    'E-7': { code: 'E-7', name: 'Xiaguan', meridian: 'E', shuCat: 'Punto Local Articulación ATM', ptElement: 'tierra', loc: 'Depresión inferior al arco cigomático y anterior al cóndilo mandibular.', accion: 'Descomprime directamente la articulación temporomandibular (ATM) y neuralgia facial.' },
+    'E-29': { code: 'E-29', name: 'Guilai', meridian: 'E', shuCat: 'Punto Ginecológico Hipogástrico', ptElement: 'tierra', loc: '4 cun bajo el ombligo y 2 cun lateral a Ren-3.', accion: 'Calienta y mueve la Sangre en el Útero: dismenorrea, amenorrea y dolor pélvico.' },
+    'E-35': { code: 'E-35', name: 'Dubi', meridian: 'E', shuCat: 'Ojo Lateral de la Rodilla', ptElement: 'tierra', loc: 'Depresión lateral al ligamento rotuliano.', accion: 'Lubrica y desinflama directamente la cápsula articular en gonalgia y artrosis.' },
+    'E-38': { code: 'E-38', name: 'Tiaokou', meridian: 'E', shuCat: 'Punto Distal Empírico de Hombro', ptElement: 'tierra', loc: '8 cun bajo la rodilla sobre la cara anterolateral tibial.', accion: 'Libera a distancia la movilidad aguda en hombro congelado y tendinopatía de hombro.' },
+    'Ren-6': { code: 'Ren-6', name: 'Qihai', meridian: 'Ren', shuCat: 'Mar del Qi', ptElement: 'extra', loc: '1.5 cun bajo el ombligo.', accion: 'Tonifica y moviliza el Qi original y eleva el Qi hundido.' },
+    'Du-4': { code: 'Du-4', name: 'Mingmen', meridian: 'Du', shuCat: 'Puerta de la Vida (L2)', ptElement: 'fuego', loc: 'Bajo la apófisis espinosa de L2.', accion: 'Calienta el Yang de Riñón (ideal con Moxa) y fortalece la columna lumbar.' },
+    'Du-14': { code: 'Du-14', name: 'Dazhui', meridian: 'Du', shuCat: 'Reunión de todos los Meridianos Yang (C7)', ptElement: 'extra', loc: 'Bajo la apófisis espinosa de C7.', accion: 'Regula el Yang defensivo (Wei Qi), despeja Calor o tonifica con Moxa y libera cuello.' },
+    'Du-20': { code: 'Du-20', name: 'Baihui', meridian: 'Du', shuCat: 'Cima del Yang · Mar de la Médula', ptElement: 'extra', loc: 'Vértice craneal en la línea media.', accion: 'Calma el Shen, eleva el Qi hundido y despeja memoria/concentración y vértigo.' },
+    'Yintang': { code: 'Yintang', name: 'Yintang (Ex-CC-3)', meridian: 'Extra', shuCat: 'Punto Extra · Calmar el Shen y Nariz', ptElement: 'extra', loc: 'Entrecejo, punto medio entre ambas cejas.', accion: 'Sedante inmediato en ansiedad/insomnio, alivia cefalea frontal y descongestiona rinitis.' },
+    'Taiyang': { code: 'Taiyang', name: 'Taiyang (Ex-CC-9)', meridian: 'Extra', shuCat: 'Punto Extra · Sienes / Migraña', ptElement: 'extra', loc: 'Depresión temporal 1 cun tras el canto externo y ceja.', accion: 'Alivia migraña hemicraneal, cefalea tensional temporal y fatiga ocular.' }
   };
 
+  // ==================== PROTOCOLOS MULTICANAL PARA LOS 24 SÍNDROMES MTC ====================
+  // Cada síndrome combina:
+  // 1) puntosShu: Puntos Shu Antiguos multicanal (canal afectado + Madre/Hijo Wu Xing + Biao-Li + ejes inter-orgánicos) -> se iluminan en la figura.
+  // 2) puntosOtros: Puntos Comando (Shu, Mu, Luo, Yuan, Xi), Vasos Maravillosos y puntos maestros sinérgicos.
+  const SYNDROME_PROTOCOLS = {
+    gan_qi_yu: {
+      id: 'gan_qi_yu',
+      nombre: 'Estancamiento de Qi de Hígado',
+      pinyin: 'Gan Qi Yu Jie',
+      organo: 'Hígado / VB',
+      logicaMulticanal: 'Desbloquea Madera (Hígado + cupla VB), moviliza el pivote Shaoyang/Jueyin de mano (SJ-6, Pc-7), protege a la Tierra para evitar que la Madera invada al Bazo (B-3, E-36) y regula el descenso con Metal (P-8).',
+      puntosShu: ['H-3', 'VB-34', 'VB-41', 'SJ-6', 'Pc-7', 'B-3', 'E-36', 'P-8'],
+      puntosOtros: ['IG-4', 'Pc-6', 'Ren-17', 'H-14', 'V-18', 'H-5', 'Yintang']
+    },
+    wei_qi_shang_ni: {
+      id: 'wei_qi_shang_ni',
+      nombre: 'Rebeldía de Qi de Estómago / Hígado invadiendo Estómago',
+      pinyin: 'Wei Qi Shang Ni / Gan Fan Wei',
+      organo: 'Estómago + Hígado',
+      logicaMulticanal: 'Restaura el descenso de Yangming (E-36, E-44), frena la agresión de Madera sobre Tierra (H-3, VB-34), sostiene Bazo (B-3) y relaja tórax/diafragma por Jueyin de mano (Pc-3) y cupla Chong–Yin Wei.',
+      puntosShu: ['E-36', 'E-44', 'H-3', 'VB-34', 'B-3', 'Pc-3'],
+      puntosOtros: ['Pc-6', 'B-4', 'Ren-12', 'V-21', 'H-14', 'V-17']
+    },
+    gan_pi_bu_he: {
+      id: 'gan_pi_bu_he',
+      nombre: 'Desarmonía Hígado – Bazo (Madera invade Tierra)',
+      pinyin: 'Gan Pi Bu He',
+      organo: 'Hígado + Bazo',
+      logicaMulticanal: 'Serena el exceso de Madera (H-3, VB-34) mientras tonifica y seca la Tierra agredida (B-3, B-9, E-36) usando E-43 (punto Madera dentro de Estómago) para cortar distensión, gases y colon irritable.',
+      puntosShu: ['H-3', 'VB-34', 'B-3', 'B-9', 'E-36', 'E-43'],
+      puntosOtros: ['H-13', 'E-25', 'V-18', 'V-20', 'Pc-6', 'B-6']
+    },
+    gan_huo_shang_yan: {
+      id: 'gan_huo_shang_yan',
+      nombre: 'Ascenso de Fuego de Hígado',
+      pinyin: 'Gan Huo Shang Yan',
+      organo: 'Hígado / VB',
+      logicaMulticanal: 'Drena al Hijo Fuego en Hígado y VB (H-2, VB-38, VB-43), atrae el calor hacia abajo por Riñón (R-1, R-2), pacifica el Shen en Corazón (C-7) y descarga el exceso cefálico vía Yangming (E-44, IG-4).',
+      puntosShu: ['H-2', 'VB-38', 'VB-43', 'R-1', 'R-2', 'C-7', 'E-44'],
+      puntosOtros: ['VB-20', 'Taiyang', 'IG-4', 'V-18', 'V-19', 'B-6']
+    },
+    gan_yang_shang_kang: {
+      id: 'gan_yang_shang_kang',
+      nombre: 'Ascenso de Yang de Hígado',
+      pinyin: 'Gan Yang Shang Kang',
+      organo: 'Hígado / Riñón',
+      logicaMulticanal: 'No solo baja el Yang en Madera (H-3, VB-41, VB-43): nutre el Agua Madre en Riñón e Hígado (R-3, R-7, H-8), apoya desde Metal (P-9 genera Agua y modera Madera) y nutre Sangre desde Bazo (B-3).',
+      puntosShu: ['H-3', 'H-8', 'R-3', 'R-7', 'VB-43', 'VB-41', 'P-9', 'B-3'],
+      puntosOtros: ['VB-20', 'SJ-5', 'IG-4', 'B-6', 'R-6', 'V-18', 'V-23']
+    },
+    gan_xue_xu: {
+      id: 'gan_xue_xu',
+      nombre: 'Deficiencia de Sangre de Hígado',
+      pinyin: 'Gan Xue Xu',
+      organo: 'Hígado + Bazo + Riñón',
+      logicaMulticanal: 'Tonifica el Agua Madre de Hígado (H-8, R-3, R-10 — Hígado y Riñón comparten origen), activa la fábrica postnatal de Sangre en Bazo-Estómago (E-36, B-3) y armoniza con Corazón que gobierna Xue (C-7).',
+      puntosShu: ['H-8', 'H-3', 'E-36', 'B-3', 'R-3', 'R-10', 'C-7'],
+      puntosOtros: ['B-10', 'V-17', 'B-6', 'V-18', 'V-20', 'Ren-4']
+    },
+    pi_qi_xu: {
+      id: 'pi_qi_xu',
+      nombre: 'Deficiencia de Qi de Bazo',
+      pinyin: 'Pi Qi Xu',
+      organo: 'Bazo / Estómago',
+      logicaMulticanal: 'Aplica tonificación Madre Fuego -> Tierra en Bazo y Estómago (B-2, B-3, E-41, E-36), apoya desde Fuego Ministerial (Pc-7), conecta el eje Taiyin con Pulmón (P-9) y contiene a la Madera (H-3).',
+      puntosShu: ['B-2', 'B-3', 'E-36', 'E-41', 'P-9', 'Pc-7', 'H-3'],
+      puntosOtros: ['Ren-12', 'H-13', 'V-20', 'V-21', 'Ren-6', 'B-6']
+    },
+    pi_yang_xu: {
+      id: 'pi_yang_xu',
+      nombre: 'Deficiencia de Yang de Bazo',
+      pinyin: 'Pi Yang Xu',
+      organo: 'Bazo + Riñón',
+      logicaMulticanal: 'Calienta la Tierra con sus puntos Fuego (B-2, E-41, B-3, E-36), drena Humedad fría (B-9) y enciende la base de Fuego de Riñón (R-7, R-3 + Mingmen) que calienta el caldero digestivo.',
+      puntosShu: ['B-2', 'B-3', 'B-9', 'E-36', 'E-41', 'R-7', 'R-3'],
+      puntosOtros: ['Du-4', 'Ren-4', 'Ren-6', 'Ren-12', 'V-20', 'V-23', 'E-25']
+    },
+    shi_kun_pi: {
+      id: 'shi_kun_pi',
+      nombre: 'Humedad / Flema-Humedad obstruyendo el Bazo',
+      pinyin: 'Shi Kun Pi / Tan Shi',
+      organo: 'Bazo / Triple Recalentador',
+      logicaMulticanal: 'Drena Humedad en Tierra (B-9, B-5 Hijo Metal, B-3, E-36) y abre simultáneamente los tres niveles del metabolismo del agua: Pulmón arriba (P-5), San Jiao al medio (SJ-6) y movimiento de Madera (VB-34).',
+      puntosShu: ['B-9', 'B-5', 'B-3', 'E-36', 'P-5', 'SJ-6', 'VB-34'],
+      puntosOtros: ['E-40', 'Ren-12', 'B-6', 'V-20', 'V-22', 'Pc-6']
+    },
+    tan_zu_fei: {
+      id: 'tan_zu_fei',
+      nombre: 'Flema – Humedad o Flema – Calor en Pulmón',
+      pinyin: 'Tan Zu Fei',
+      organo: 'Pulmón + Bazo',
+      logicaMulticanal: '«El Bazo genera la Flema y el Pulmón la almacena»: despeja Pulmón y su cupla IG (P-5, P-8, IG-11), corta la raíz productora de mucosidad en Bazo-Estómago (E-36, B-3, B-9) y abre el tórax (Pc-5).',
+      puntosShu: ['P-5', 'P-8', 'IG-11', 'E-36', 'B-3', 'B-9', 'Pc-5'],
+      puntosOtros: ['E-40', 'P-7', 'P-1', 'V-13', 'V-20', 'Ren-17', 'Ren-12']
+    },
+    wei_re: {
+      id: 'wei_re',
+      nombre: 'Calor / Fuego de Estómago',
+      pinyin: 'Wei Re / Wei Huo',
+      organo: 'Estómago / IG',
+      logicaMulticanal: 'Enfría ambos tramos del canal Yangming (E-44 Agua, E-45 Sedación Metal, E-36, IG-11, IG-2), eleva el Agua renal para proteger líquidos (R-2, R-3) y drena Fuego hepático asociado (H-2).',
+      puntosShu: ['E-44', 'E-45', 'E-36', 'IG-11', 'IG-2', 'R-2', 'H-2'],
+      puntosOtros: ['E-34', 'Ren-12', 'E-25', 'Pc-6', 'B-6']
+    },
+    wei_yin_xu: {
+      id: 'wei_yin_xu',
+      nombre: 'Deficiencia de Yin de Estómago',
+      pinyin: 'Wei Yin Xu',
+      organo: 'Estómago + Riñón + Bazo',
+      logicaMulticanal: 'Regenera líquidos gástricos combinando Tierra (E-36, B-3), irrigación profunda desde el Agua de Riñón (R-3, R-10), humectación desde Taiyin Pulmón (P-9, P-5) y apertura de líquidos (SJ-2).',
+      puntosShu: ['E-36', 'B-3', 'R-3', 'R-10', 'P-9', 'P-5', 'SJ-2'],
+      puntosOtros: ['Ren-12', 'B-6', 'R-6', 'Ren-4']
+    },
+    shen_yin_xu: {
+      id: 'shen_yin_xu',
+      nombre: 'Deficiencia de Yin de Riñón',
+      pinyin: 'Shen Yin Xu',
+      organo: 'Riñón + Pulmón + Hígado',
+      logicaMulticanal: 'Además del canal de Riñón (R-7 Madre Metal, R-3, R-10 y R-2 si hay calor vacío), tonifica su Madre en Pulmón («Metal genera Agua»: P-8, P-9, P-5), nutre el eje Agua–Madera (H-8), modera el Fuego (C-3) y sostiene desde Tierra (B-3).',
+      puntosShu: ['R-7', 'R-3', 'R-10', 'R-2', 'P-8', 'P-9', 'P-5', 'H-8', 'C-3', 'B-3'],
+      puntosOtros: ['P-7', 'R-6', 'B-6', 'V-23', 'VB-25', 'Ren-4', 'C-6']
+    },
+    shen_yang_xu: {
+      id: 'shen_yang_xu',
+      nombre: 'Deficiencia de Yang de Riñón',
+      pinyin: 'Shen Yang Xu',
+      organo: 'Riñón + Bazo + Pulmón',
+      logicaMulticanal: 'Tonifica Riñón y su Madre Metal (R-7, R-3, P-9), refuerza el Yang postnatal de Tierra (E-36, B-2, B-3) que sostiene al prenatal, activa el Yang de la cupla Vejiga (V-67, V-40) y calienta Du/Ren Mai.',
+      puntosShu: ['R-7', 'R-3', 'P-9', 'E-36', 'B-2', 'B-3', 'V-67', 'V-40'],
+      puntosOtros: ['Du-4', 'Ren-4', 'Ren-6', 'V-23', 'V-20', 'B-6']
+    },
+    shen_jing_bu_zu: {
+      id: 'shen_jing_bu_zu',
+      nombre: 'Deficiencia de Esencia (Jing) de Riñón',
+      pinyin: 'Shen Jing Bu Zu',
+      organo: 'Riñón + Médula + Bazo/Hígado',
+      logicaMulticanal: 'Consolida Riñón y su Madre Pulmón (R-3, R-7, P-9), repone el Jing prenatal desde el Qi/Sangre postnatal de Tierra (E-36, B-3), nutre Sangre hepática («Jing y Xue tienen la misma fuente»: H-8) y nutre cerebro/Shen (C-7).',
+      puntosShu: ['R-3', 'R-7', 'P-9', 'E-36', 'B-3', 'H-8', 'C-7'],
+      puntosOtros: ['VB-39', 'Du-20', 'V-23', 'V-17', 'Ren-4', 'B-6']
+    },
+    xin_shen_bu_jiao: {
+      id: 'xin_shen_bu_jiao',
+      nombre: 'Desarmonía Corazón – Riñón (Agua y Fuego)',
+      pinyin: 'Xin Shen Bu Jiao',
+      organo: 'Corazón + Riñón',
+      logicaMulticanal: 'Hace descender el Fuego de Corazón/Pericardio (C-7, C-3 punto Agua dentro del Fuego, Pc-7) mientras eleva el Agua de Riñón apoyada por Metal (R-3, R-7, R-2, R-1, P-9) y destraba el puente Madera (H-3).',
+      puntosShu: ['C-7', 'C-3', 'Pc-7', 'R-3', 'R-7', 'R-2', 'R-1', 'P-9', 'H-3'],
+      puntosOtros: ['Pc-6', 'C-6', 'R-6', 'B-6', 'V-15', 'V-23', 'Ren-15', 'Ren-4', 'Yintang']
+    },
+    xin_pi_liang_xu: {
+      id: 'xin_pi_liang_xu',
+      nombre: 'Deficiencia Conjunta de Corazón y Bazo',
+      pinyin: 'Xin Pi Liang Xu',
+      organo: 'Corazón + Bazo',
+      logicaMulticanal: 'Tonifica Fuego y Tierra en cadena generativa (C-9 Madre de C, C-7, B-2 Madre Fuego de B, B-3, E-36) y suma reserva de Sangre hepática (H-8) para nutrir el Corazón y estabilizar sueño y memoria.',
+      puntosShu: ['C-9', 'C-7', 'B-2', 'B-3', 'E-36', 'Pc-7', 'H-8'],
+      puntosOtros: ['V-15', 'V-20', 'V-17', 'Ren-12', 'Ren-14', 'B-6', 'Pc-6', 'Du-20']
+    },
+    xin_huo_kang_sheng: {
+      id: 'xin_huo_kang_sheng',
+      nombre: 'Exceso de Fuego de Corazón',
+      pinyin: 'Xin Huo Kang Sheng',
+      organo: 'Corazón / ID + Riñón',
+      logicaMulticanal: 'Drena Fuego en Corazón, Pericardio e Int. Delgado (C-8, C-7 Hijo Tierra, C-3 Agua, Pc-8, ID-2), eleva el Agua de Riñón para controlar el Fuego (R-1, R-2, R-10) y drena la Madre Madera (H-2).',
+      puntosShu: ['C-8', 'C-7', 'C-3', 'Pc-8', 'ID-2', 'R-2', 'R-1', 'H-2'],
+      puntosOtros: ['Pc-6', 'Ren-15', 'B-6', 'Ren-3', 'V-15']
+    },
+    fei_qi_xu: {
+      id: 'fei_qi_xu',
+      nombre: 'Deficiencia de Qi de Pulmón (y Wei Qi)',
+      pinyin: 'Fei Qi Xu',
+      organo: 'Pulmón + Bazo + Riñón',
+      logicaMulticanal: 'Aplica «Tonificar la Tierra para engendrar el Metal» (E-36, B-3, B-2 -> P-9, IG-11) y consolida la raíz en Riñón (R-7, R-3) para captar el Qi respiratorio y cerrar los poros (sudor espontáneo/rinitis).',
+      puntosShu: ['P-9', 'IG-11', 'E-36', 'B-3', 'B-2', 'R-7', 'R-3'],
+      puntosOtros: ['P-7', 'IG-4', 'IG-20', 'V-13', 'V-20', 'V-23', 'Ren-6', 'Ren-17', 'Du-14']
+    },
+    fei_yin_xu: {
+      id: 'fei_yin_xu',
+      nombre: 'Deficiencia de Yin de Pulmón',
+      pinyin: 'Fei Yin Xu',
+      organo: 'Pulmón + Riñón',
+      logicaMulticanal: 'Generación mutua Metal–Agua («Jin Shui Xiang Sheng»): humedece Pulmón (P-9, P-5, P-10), nutre el Agua renal (R-3, R-7, R-10), genera líquidos desde Tierra (E-36, B-3) y frena el Fuego que reseca al Metal (C-3).',
+      puntosShu: ['P-9', 'P-5', 'P-10', 'R-3', 'R-7', 'R-10', 'E-36', 'B-3', 'C-3'],
+      puntosOtros: ['P-7', 'R-6', 'V-13', 'V-23', 'B-6', 'Ren-12', 'Ren-4', 'C-6']
+    },
+    shao_yang: {
+      id: 'shao_yang',
+      nombre: 'Síndrome Shao Yang (Bisagra Exterior-Interior)',
+      pinyin: 'Shao Yang Zheng',
+      organo: 'VB + San Jiao',
+      logicaMulticanal: 'Armoniza los dos tramos del eje Shaoyang de mano y pie (SJ-3, SJ-6 + VB-41, VB-34, VB-43) apoyándose en su cupla interna Jueyin (H-3, Pc-5) y protegiendo el Estómago (E-36).',
+      puntosShu: ['SJ-3', 'SJ-6', 'VB-41', 'VB-34', 'VB-43', 'H-3', 'Pc-5', 'E-36'],
+      puntosOtros: ['SJ-5', 'Pc-6', 'VB-20', 'Du-14', 'H-14']
+    },
+    xue_yu: {
+      id: 'xue_yu',
+      nombre: 'Estasis de Sangre (Xue Yu)',
+      pinyin: 'Xue Yu Zheng',
+      organo: 'Corazón + Hígado + Bazo',
+      logicaMulticanal: '«Si el Qi se mueve, la Sangre se mueve»: moviliza Madera (H-3, VB-34), impulsa los canales ricos en Qi y Sangre (E-36, IG-11, B-3), activa los vasos desde Corazón/Pericardio (C-7, Pc-3) y desbloquea con V-40.',
+      puntosShu: ['H-3', 'VB-34', 'E-36', 'IG-11', 'B-3', 'C-7', 'Pc-3', 'V-40'],
+      puntosOtros: ['IG-4', 'B-10', 'V-17', 'B-6', 'B-8', 'Pc-6']
+    },
+    pang_guang_shi_re: {
+      id: 'pang_guang_shi_re',
+      nombre: 'Calor – Humedad en Vejiga / Jiao Inferior',
+      pinyin: 'Pang Guang Shi Re',
+      organo: 'Vejiga + Bazo + Hígado/ID',
+      logicaMulticanal: 'Despeja Vejiga y Riñón (V-66, V-65, V-40, R-2, R-10), drena la Humedad desde Bazo (B-9, B-5), limpia el canal de Hígado que rodea la uretra (H-2, H-8) y enfría el paso de Fuego desde Corazón/ID (C-8, ID-2).',
+      puntosShu: ['V-66', 'V-65', 'V-40', 'B-9', 'B-5', 'R-2', 'R-10', 'H-2', 'C-8', 'ID-2'],
+      puntosOtros: ['Ren-3', 'V-28', 'B-6', 'V-22', 'H-5']
+    },
+    gan_dan_shi_re: {
+      id: 'gan_dan_shi_re',
+      nombre: 'Calor – Humedad en Hígado y Vesícula Biliar',
+      pinyin: 'Gan Dan Shi Re',
+      organo: 'Hígado / VB + Bazo/Estómago',
+      logicaMulticanal: 'Purga Calor-Humedad de Madera (VB-34, VB-38, H-2, H-8), drena la Humedad generada en Tierra (B-9, E-36, E-44) y abre la vía de eliminación por San Jiao y Yangming (SJ-6, IG-11).',
+      puntosShu: ['VB-34', 'VB-38', 'H-2', 'H-8', 'B-9', 'E-36', 'E-44', 'SJ-6', 'IG-11'],
+      puntosOtros: ['VB-24', 'H-14', 'V-18', 'V-19', 'B-6', 'E-40', 'Pc-6']
+    }
+  };
+
+  // Protocolos por Patología enriquecidos con visión multicanal (Shu Antiguos + Otros Puntos Sinérgicos)
   const PATHOLOGY_PROTOCOLS = [
     {
       id: 'lumbalgia_ciatica',
       categoria: 'Músculo-esquelético y Dolor',
-      nombre: 'Lumbalgia y Lumbociática (Taiyang / Shaoyang)',
-      objetivo: 'Desbloquear los canales Vejiga y Vesícula Biliar, relajar tendones y tonificar la raíz renal.',
-      puntos: ['V-40', 'V-60', 'V-65', 'VB-34', 'VB-41', 'R-3', 'ID-3'],
+      nombre: 'Lumbalgia y Lumbociática (Taiyang / Shaoyang / Raíz Renal)',
+      objetivo: 'Desbloquear el eje Taiyang mano-pie (ID–Vejiga) y Shaoyang (SJ–VB), relajar tendones y sostener Riñón-Pulmón.',
+      puntos: ['V-40', 'V-60', 'V-65', 'ID-3', 'VB-34', 'VB-41', 'R-3', 'R-7', 'P-5'],
+      puntosOtros: ['V-23', 'V-25', 'Du-4', 'VB-30', 'V-58', 'SJ-5'],
       tecnicas: ['Acupuntura corporal', 'Electroacupuntura', 'Ventosas', 'Moxibustión'],
-      explicacion: 'Combina el He-Mar comando lumbar (V-40), el Jing-Río analgésico raquídeo (V-60), la sedación de dolor agudo Taiyang (V-65), el Maestro de tendones (VB-34 + VB-41), la apertura de Du Mai (ID-3) y la raíz renal (R-3).'
+      explicacion: 'Integra el eje completo Taiyang mano-pie (ID-3 abre Du Mai + V-40, V-60, V-65), Shaoyang para irradiación y tendones (VB-34, VB-41), tonificación Agua-Metal (R-3, R-7 + P-5 que relaja reflejo dorsolumbar) y puntos locales clave.'
     },
     {
       id: 'cervicalgia_trapecios',
       categoria: 'Músculo-esquelético y Dolor',
       nombre: 'Cervicalgia, Tortícolis y Tensión de Trapecios',
-      objetivo: 'Abrir Du Mai, drenar tensión de Taiyang/Shaoyang y relajar tendones cervicodorsales.',
-      puntos: ['ID-3', 'SJ-3', 'V-60', 'V-65', 'VB-34', 'VB-38'],
-      tecnicas: ['Acupuntura corporal', 'Ventosas', 'Guasha', 'Tuina / Terapia Manual'],
-      explicacion: 'Los puntos Shu-Arroyo (ID-3 para columna/Du Mai y SJ-3 para cuello lateral) junto a V-60/V-65 y VB-34/VB-38 liberan a distancia toda la cadena miofascial cervical y escapular.'
+      objetivo: 'Abrir Du Mai y Ren Mai, liberar cadenas Taiyang/Shaoyang mano-pie y relajar tendones desde Madera.',
+      puntos: ['ID-3', 'V-60', 'V-65', 'SJ-3', 'VB-34', 'VB-38', 'H-3'],
+      puntosOtros: ['VB-20', 'VB-21', 'V-10', 'Du-14', 'P-7', 'SJ-5'],
+      tecnicas: ['Acupuntura corporal', 'Ventosas', 'Tuina / Terapia Manual'],
+      explicacion: 'Combina canales homólogos mano-pie: Taiyang (ID-3 + V-60/V-65) para nuca/columna y Shaoyang (SJ-3 + VB-34/VB-38) para cuello lateral/trapecios, H-3 para contracturas por estrés y locales suboccipitales + P-7 (Comando de nuca).'
     },
     {
       id: 'hombro_codo_mano',
       categoria: 'Músculo-esquelético y Dolor',
-      nombre: 'Hombro Doloroso, Epicondilitis y Muñeca',
-      objetivo: 'Permeabilizar los tres meridianos Yang del brazo (IG, SJ, ID) y desinflamar tendones.',
-      puntos: ['IG-11', 'IG-5', 'IG-3', 'SJ-10', 'SJ-6', 'ID-8', 'VB-34'],
+      nombre: 'Hombro Doloroso, Epicondilitis y Miembro Superior',
+      objetivo: 'Permeabilizar los tres Yang de mano apoyados en sus pares homólogos de pierna (Yangming, Shaoyang, Taiyang).',
+      puntos: ['IG-11', 'IG-5', 'SJ-10', 'SJ-6', 'ID-8', 'E-36', 'VB-34'],
+      puntosOtros: ['IG-15', 'SJ-14', 'ID-9', 'E-38', 'IG-10', 'IG-4'],
       tecnicas: ['Acupuntura corporal', 'Electroacupuntura', 'Kinesiología / Ejercicio'],
-      explicacion: 'Une los tres puntos He-Mar del codo/brazo (IG-11, SJ-10, ID-8) con los distales de muñeca/mano (IG-5, IG-3, SJ-6) y el Maestro de tendones (VB-34).'
+      explicacion: 'Une los He-Mar de codo (IG-11, SJ-10, ID-8) con sus canales homólogos inferiores (E-36 Yangming y VB-34 Shaoyang/tendones), además de los "Tres Hombros" locales (IG-15, SJ-14, ID-9) y el empírico distal E-38.'
     },
     {
       id: 'tunel_carpiano',
       categoria: 'Músculo-esquelético y Dolor',
-      nombre: 'Túnel Carpiano y Dolor Palmar / Antebrazo',
-      objetivo: 'Descomprimir el canal del carpo y nutrir/movilizar los canales Yin de la mano.',
-      puntos: ['Pc-7', 'Pc-5', 'Pc-3', 'P-9', 'C-7'],
+      nombre: 'Túnel Carpiano y Dolor Palmar / Muñeca',
+      objetivo: 'Descomprimir Jueyin/Taiyin de mano en sinergia con sus pares inferiores (Hígado y Bazo) para desinflamar vainas.',
+      puntos: ['Pc-7', 'Pc-5', 'Pc-3', 'P-9', 'C-7', 'H-3', 'B-5'],
+      puntosOtros: ['Pc-6', 'SJ-4', 'SJ-5', 'IG-4'],
       tecnicas: ['Acupuntura corporal', 'Electroacupuntura', 'Kinesiología / Ejercicio'],
-      explicacion: 'Pc-7 actúa directamente en el túnel carpiano acompañado del trayecto proximal de Pericardio (Pc-5, Pc-3) y el apoyo articular de los Shu-Arroyo de muñeca (P-9 y C-7).'
+      explicacion: 'Descomprime localmente con Pc-7 y P-9/C-7, abre el eje Jueyin mano-pie (Pc-7 + H-3) para nutrir tendones y suma B-5 (drena Humedad/edema del tejido conectivo carpiano).'
     },
     {
       id: 'gonalgia_tobillo',
       categoria: 'Músculo-esquelético y Dolor',
       nombre: 'Gonalgia (Rodilla), Artrosis y Esguince de Tobillo',
-      objetivo: 'Drenar Humedad articular, nutrir tendones/huesos y aliviar el dolor al apoyar.',
-      puntos: ['E-36', 'B-9', 'VB-34', 'H-8', 'V-40', 'E-41', 'B-5'],
+      objetivo: 'Nutrir hueso (Riñón) y tendón (Hígado/VB), drenar derrame sinovial (Bazo) y activar Qi-Sangre (Yangming).',
+      puntos: ['E-36', 'B-9', 'VB-34', 'H-8', 'V-40', 'R-3', 'E-41', 'B-5'],
+      puntosOtros: ['E-35', 'E-34', 'B-10', 'VB-40', 'VB-39'],
       tecnicas: ['Acupuntura corporal', 'Electroacupuntura', 'Moxibustión'],
-      explicacion: 'Los cinco puntos He-Mar perirrotulianos (E-36, B-9, VB-34, H-8, V-40) rodean y lubrican toda la rodilla, mientras E-41 y B-5 drenan Humedad e inflamación en rodilla y tobillo.'
+      explicacion: 'Abordaje integral de los 5 sistemas articulares: Bazo drena líquido inflamatorio (B-9, B-5), Hígado/VB nutren ligamentos y meniscos (H-8, VB-34), Riñón fortalece hueso/cartílago (R-3) y Estómago/IG aportan irrigación (E-36, E-41).'
     },
     {
       id: 'cefalea_migrana',
       categoria: 'Cráneo-mandibular y Cefaleas',
-      nombre: 'Cefalea Tensional y Migraña (Shaoyang / Jueyin)',
-      objetivo: 'Subyugar el ascenso de Yang/Fuego de Hígado y Vesícula Biliar y despejar la cabeza.',
-      puntos: ['VB-41', 'VB-43', 'VB-38', 'H-2', 'H-3', 'SJ-3', 'E-44'],
+      nombre: 'Cefalea Tensional y Migraña (Shaoyang / Jueyin / Yangming)',
+      objetivo: 'Hacer descender el Yang cefálico combinando Shaoyang mano-pie, drenaje de Madera y anclaje en Agua renal.',
+      puntos: ['VB-41', 'VB-43', 'SJ-3', 'H-2', 'H-3', 'E-44', 'R-1', 'R-3'],
+      puntosOtros: ['VB-20', 'Taiyang', 'Du-20', 'IG-4', 'SJ-5', 'P-7'],
       tecnicas: ['Acupuntura corporal', 'Auriculoterapia', 'Tuina / Terapia Manual'],
-      explicacion: 'VB-41, VB-43, VB-38 y SJ-3 despejan la migraña temporal/ocular Shaoyang; H-2 y H-3 descienden el Fuego/Yang de Hígado (coronilla/sienes) y E-44 alivia la cefalea frontal.'
+      explicacion: 'Coordina Shaoyang mano-pie (SJ-3 + VB-41/VB-43) para sien/ojo, Jueyin (H-2, H-3) para coronilla/estrés, Yangming (E-44 + IG-4) para frente y Shaoyin (R-1, R-3) para atraer el exceso vascular hacia los pies.'
     },
     {
       id: 'bruxismo_atm',
       categoria: 'Cráneo-mandibular y Cefaleas',
-      nombre: 'Bruxismo, Tensión Mandibular (ATM) y Odontalgia',
-      objetivo: 'Enfriar el exceso de tensión en Yangming (Estómago/IG) y liberar la descarga nocturna de Hígado.',
-      puntos: ['E-44', 'E-45', 'IG-2', 'IG-5', 'H-2', 'H-3', 'VB-34'],
+      nombre: 'Bruxismo, Disfunción ATM y Tensión Mandibular',
+      objetivo: 'Enfriar tensión de Yangming (Estómago + IG), relajar tendones (Madera) y serenar la descarga nocturna del Shen.',
+      puntos: ['E-44', 'E-45', 'IG-2', 'IG-5', 'H-2', 'H-3', 'VB-34', 'C-7'],
+      puntosOtros: ['E-7', 'E-6', 'SJ-17', 'IG-4', 'VB-20'],
       tecnicas: ['Acupuntura corporal', 'Tuina / Terapia Manual', 'Auriculoterapia'],
-      explicacion: 'E-44, E-45 e IG-2 drenan el Calor/tensión en mandíbula y encías; H-2, H-3 y VB-34 relajan la hipertonía muscular mandibular asociada al estrés nocturno.'
+      explicacion: 'Cruza los canales que atraviesan la mandíbula (Estómago E-44/E-45 + Int. Grueso IG-2/IG-5/IG-4) con la raíz tensional nocturna en Hígado/VB (H-2, H-3, VB-34), calma del sueño (C-7) y descompresión local ATM (E-7, E-6, SJ-17).'
     },
     {
       id: 'ansiedad_insomnio',
       categoria: 'Emocional, Sueño y Sistémico',
-      nombre: 'Ansiedad, Estrés e Insomnio (Armonizar el Shen)',
-      objetivo: 'Sedar la agitación de Corazón/Pericardio, desbloquear Hígado y enraizar el Espíritu en el Yin renal.',
-      puntos: ['C-7', 'Pc-7', 'H-3', 'R-3', 'R-1', 'B-3'],
+      nombre: 'Ansiedad, Estrés e Insomnio (Comunicar Fuego, Madera, Tierra y Agua)',
+      objetivo: 'Serenar Corazón/Pericardio, desbloquear el Hun (Hígado), calmar la rumia (Bazo) y anclar en el Yin de Riñón.',
+      puntos: ['C-7', 'C-3', 'Pc-7', 'H-3', 'R-3', 'R-1', 'B-3', 'P-9'],
+      puntosOtros: ['Du-20', 'Yintang', 'Pc-6', 'Ren-17', 'B-6', 'R-6', 'V-15'],
       tecnicas: ['Acupuntura corporal', 'Auriculoterapia'],
-      explicacion: 'Los Shu-Arroyo/Yuan de Corazón y Pericardio (C-7, Pc-7) pacifican la mente; H-3 libera el estrés, R-1 y R-3 descienden el exceso mental hacia la raíz renal y B-3 calma la rumia.'
+      explicacion: 'Integra los 4 ejes del sueño: Fuego (C-7, C-3, Pc-7 calman Shen), Agua-Metal (R-3, R-1, P-9 nutren el Yin que abraza al Yang de noche), Madera (H-3 enraíza el Hun) y Tierra (B-3 frena el pensamiento obsesivo).'
     },
     {
       id: 'fatiga_energia',
       categoria: 'Emocional, Sueño y Sistémico',
       nombre: 'Fatiga Crónica, Agotamiento y Niebla Mental',
-      objetivo: 'Tonificar mediante los Puntos Madre y Yuan de Bazo, Estómago, Pulmón y Riñón.',
-      puntos: ['E-36', 'B-2', 'B-3', 'P-9', 'R-7', 'R-3'],
+      objetivo: 'Cadena generativa completa Fuego -> Tierra -> Metal -> Agua para recargar Qi postnatal y Yuan Qi.',
+      puntos: ['B-2', 'B-3', 'E-36', 'P-9', 'IG-11', 'R-7', 'R-3', 'C-7'],
+      puntosOtros: ['Ren-6', 'Ren-4', 'Ren-12', 'Du-20', 'V-20', 'V-23', 'B-6'],
       tecnicas: ['Acupuntura corporal', 'Moxibustión'],
-      explicacion: 'Aplica tonificación clásica de los 5 Elementos: Fuego->Tierra (B-2, B-3, E-36), Tierra->Metal (P-9) y Metal->Agua (R-7, R-3) para restaurar Qi postnatal y Yuan Qi.'
+      explicacion: 'Activa en cascada los 5 Elementos: Tierra postnatal (B-2, B-3, E-36) -> Metal respiratorio/defensivo (P-9, IG-11) -> Agua constitucional (R-7, R-3) + claridad del Shen/cerebro (C-7, Du-20).'
     },
     {
       id: 'digestivo_gastritis',
       categoria: 'Medicina Interna y Ginecología',
-      nombre: 'Gastritis, Reflujo, Distensión y Tránsito Intestinal',
-      objetivo: 'Armonizar el descenso de Estómago, transformar Humedad de Bazo y regular Hígado-Tierra.',
-      puntos: ['E-36', 'E-44', 'E-43', 'B-3', 'B-9', 'H-3', 'SJ-6'],
+      nombre: 'Gastritis, Reflujo, Distensión y Colon Irritable',
+      objetivo: 'Armonizar Tierra (Estómago-Bazo), regular Madera (Hígado-VB) y permeabilizar San Jiao / Chong Mai.',
+      puntos: ['E-36', 'E-44', 'E-43', 'B-3', 'B-9', 'H-3', 'VB-34', 'SJ-6'],
+      puntosOtros: ['Ren-12', 'Pc-6', 'B-4', 'E-25', 'H-13', 'V-20', 'V-21'],
       tecnicas: ['Acupuntura corporal', 'Moxibustión'],
-      explicacion: 'E-36 y B-3 regulan la digestión central; E-44 enfría acidez/reflujo, B-9 drena Humedad/diarrea, E-43 + H-3 alivian gases/colon irritable y SJ-6 moviliza en estreñimiento.'
+      explicacion: 'No se limita a Estómago: combina Tierra (E-36, E-44, B-3, B-9) con el control emocional/autonómico de Madera (H-3, VB-34, E-43), el tránsito de San Jiao (SJ-6) y la cupla maestra Pc-6 + B-4.'
     },
     {
       id: 'respiratorio_defensas',
       categoria: 'Medicina Interna y Ginecología',
       nombre: 'Tos, Asma, Rinitis Alérgica y Defensas (Wei Qi)',
-      objetivo: 'Tonificar o dispersar Pulmón según cuadro y consolidar la generación Tierra -> Metal.',
-      puntos: ['P-9', 'P-5', 'P-10', 'IG-11', 'E-36', 'B-3', 'R-3'],
+      objetivo: 'Tríada Pulmón (difusión) + Bazo-Estómago (Madre Tierra, corta Flema) + Riñón (captación del Qi).',
+      puntos: ['P-9', 'P-5', 'P-8', 'IG-11', 'E-36', 'B-3', 'R-7', 'R-3'],
+      puntosOtros: ['P-7', 'IG-4', 'IG-20', 'Yintang', 'E-40', 'V-13', 'Du-14'],
       tecnicas: ['Acupuntura corporal', 'Moxibustión', 'Ventosas'],
-      explicacion: 'P-9 (Madre Tierra), E-36 y B-3 fortalecen el sistema inmune y respiratorio; P-5 y P-10 despejan tos/flema/calor bronquial y R-3 ayuda al Riñón a captar el Qi.'
+      explicacion: 'Trata simultáneamente los tres órganos de la inmunidad y respiración en MTC: Metal (P-9, P-5, IG-11), su Madre Tierra (E-36, B-3 + E-40) y la raíz de captación en Agua (R-7, R-3).'
     },
     {
       id: 'ginecologia_climaterio',
       categoria: 'Medicina Interna y Ginecología',
-      nombre: 'Dismenorrea, Regulación Menstrual y Bochornos',
-      objetivo: 'Nutrir Sangre y Yin de Hígado/Riñón, movilizar estancamiento pélvico y aclarar Calor vacío.',
-      puntos: ['H-3', 'H-8', 'B-3', 'B-9', 'R-2', 'R-3', 'VB-41'],
+      nombre: 'Dismenorrea, Regulación Menstrual y Bochornos / Climaterio',
+      objetivo: 'Coordinar Riñón (Tiangui), Hígado (almacén de Xue), Bazo (fuente de Xue), Pulmón (Madre del Yin) y Corazón (Bao Mai).',
+      puntos: ['R-3', 'R-7', 'R-2', 'H-8', 'H-3', 'VB-41', 'B-3', 'P-9', 'C-7'],
+      puntosOtros: ['Ren-4', 'B-6', 'B-8', 'B-10', 'B-4', 'Pc-6', 'R-6', 'C-6', 'E-29'],
       tecnicas: ['Acupuntura corporal', 'Moxibustión', 'Auriculoterapia'],
-      explicacion: 'H-8 y R-3 nutren Sangre y Yin profundo; H-3 y VB-41 desbloquean dismenorrea/SPM, B-3 sostiene la Sangre y R-2 despeja específicamente bochornos y calor en 5 centros.'
+      explicacion: 'El Útero se conecta al Corazón por el Bao Mai y al Riñón por el Bao Luo: armoniza Agua-Metal (R-3, R-7, R-2, P-9), Madera (H-8, H-3, VB-41), Tierra (B-3) y Fuego (C-7, C-6) junto a Chong/Ren Mai.'
     }
   ];
 
@@ -1003,6 +1257,7 @@ window.TreatmentModule = (function () {
     const onSendToSession = options.onSendToSession || (() => {});
 
     let state = {
+      sindromesManuales: [],
       protocoloId: '',
       puntosSeleccionados: [],
       puntosPersonalizados: [],
@@ -1387,6 +1642,18 @@ window.TreatmentModule = (function () {
       });
 
       document.getElementById('tab-5')?.addEventListener('click', (e) => {
+        const batchBtn = e.target.closest('[data-load-pts-batch]');
+        if (batchBtn) {
+          const codes = batchBtn.dataset.loadPtsBatch.split(',').filter(Boolean);
+          codes.forEach((c) => {
+            if (!state.puntosSeleccionados.includes(c)) state.puntosSeleccionados.push(c);
+          });
+          const firstShu = codes.find((c) => SHU_POINTS_DB[c]);
+          if (firstShu) focusedCode = firstShu;
+          renderAll();
+          onChange(getData(), 'syndrome_loaded');
+          return;
+        }
         const cmdBtn = e.target.closest('.cmd-pt-btn');
         if (cmdBtn) {
           togglePoint(cmdBtn.dataset.pt);
@@ -1527,22 +1794,42 @@ window.TreatmentModule = (function () {
 
     function buildSessionExportObject() {
       const proto = PATHOLOGY_PROTOCOLS.find((p) => p.id === state.protocoloId);
+      const synNames = (state.sindromesManuales || [])
+        .map((id) => SYNDROME_PROTOCOLS[id]?.nombre)
+        .filter(Boolean);
       const allPts = [
         ...state.puntosSeleccionados,
         ...state.puntosPersonalizados.map((c) => c.code)
       ];
       const parts = [];
+      if (synNames.length > 0) parts.push(`Síndrome(s): ${synNames.join(' + ')}`);
       if (proto) parts.push(`Protocolo: ${proto.nombre}`);
       if (allPts.length > 0) parts.push(`Puntos: ${allPts.join(', ')}`);
       if (state.tecnicas.length > 0) parts.push(`Técnicas: ${state.tecnicas.join(' · ')}`);
       if (state.notasPlan.trim()) parts.push(`Obs: ${state.notasPlan.trim()}`);
       return {
-        hasContent: allPts.length > 0 || Boolean(proto) || Boolean(state.notasPlan.trim()),
+        hasContent: allPts.length > 0 || synNames.length > 0 || Boolean(proto) || Boolean(state.notasPlan.trim()),
         protocoloNombre: proto ? proto.nombre : '',
         puntos: allPts,
         tecnicas: [...state.tecnicas],
         tratamientoTexto: parts.join(' | ')
       };
+    }
+
+    function renderPointChipHtml(code, isOther = false) {
+      const pInfo = getPointInfo(code);
+      if (!pInfo) return '';
+      const isActive = state.puntosSeleccionados.includes(code);
+      return `
+        <button
+          type="button"
+          class="cmd-pt-btn syn-pt-chip ${isOther ? 'syn-other-chip' : ''} ${isActive ? 'active' : ''}"
+          data-pt="${escapeHtml(code)}"
+          title="${escapeHtml(pInfo.name)} (${escapeHtml(pInfo.shuCat)}) — ${escapeHtml(pInfo.accion)}"
+        >
+          <strong>${escapeHtml(code)}</strong>
+          <small>${escapeHtml(pInfo.name)}</small>
+        </button>`;
     }
 
     function renderProtocolBanner() {
@@ -1556,17 +1843,150 @@ window.TreatmentModule = (function () {
         return;
       }
       els.protocolInfoCard.hidden = false;
+      const shuChips = (proto.puntos || []).map((c) => renderPointChipHtml(c, false)).join('');
+      const otherChips = (proto.puntosOtros || []).map((c) => renderPointChipHtml(c, true)).join('');
+
       els.protocolInfoCard.innerHTML = `
         <div class="proto-banner-head">
           <div>
             <span class="proto-cat-tag">${escapeHtml(proto.categoria)}</span>
             <h4>${escapeHtml(proto.nombre)}</h4>
           </div>
-          <span class="proto-pts-pill">${proto.puntos.length} puntos Shu Antiguos</span>
+          ${
+            proto.puntosOtros?.length
+              ? `<button type="button" class="btn btn-outline btn-sm" data-load-pts-batch="${escapeAttr(proto.puntosOtros.join(','))}" style="padding:0.22rem 0.6rem; font-size:0.73rem;">+ Sumar puntos complementarios</button>`
+              : `<span class="proto-pts-pill">${proto.puntos.length} puntos Shu</span>`
+          }
         </div>
         <div class="proto-banner-goal"><strong>Objetivo terapéutico:</strong> ${escapeHtml(proto.objetivo)}</div>
         <div class="proto-banner-exp">${escapeHtml(proto.explicacion)}</div>
+        <div class="syn-pts-group" style="margin-top:0.55rem;">
+          <span class="syn-pts-group-label">Puntos Shu Antiguos multicanal (en figura):</span>
+          <div class="syn-pts-chips-wrap">${shuChips}</div>
+        </div>
+        ${
+          otherChips
+            ? `<div class="syn-pts-group" style="margin-top:0.4rem;">
+                <span class="syn-pts-group-label">Otros puntos Comando / locales que ayudan:</span>
+                <div class="syn-pts-chips-wrap">${otherChips}</div>
+              </div>`
+            : ''
+        }
       `;
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function renderManualSyndromesBox() {
+      if (!els.syndromeSyncBox) return;
+      const chosenIds = Array.isArray(state.sindromesManuales) ? state.sindromesManuales : [];
+
+      const optionsHtml = Object.values(SYNDROME_PROTOCOLS)
+        .map((sp) => {
+          const added = chosenIds.includes(sp.id) ? '✓ ' : '';
+          return `<option value="${escapeAttr(sp.id)}">${added}${escapeHtml(sp.nombre)} (${escapeHtml(sp.organo)})</option>`;
+        })
+        .join('');
+
+      let cardsHtml = '';
+      if (chosenIds.length === 0) {
+        cardsHtml = `
+          <div class="syn-sync-empty">
+            En <strong>3. Síntomas</strong>, haga clic en <strong>«+ Usar en Diagnóstico y Tratamiento»</strong> sobre el síndrome que confirme para el paciente (o agréguelo manualmente arriba) para desplegar aquí sus <strong>Puntos Shu Antiguos multicanal</strong> y <strong>otros puntos sinérgicos</strong>.
+          </div>`;
+      } else {
+        cardsHtml = `<div class="manual-syn-cards-list">${chosenIds
+          .map((id) => {
+            const sp = SYNDROME_PROTOCOLS[id];
+            if (!sp) return '';
+            const shuChips = sp.puntosShu.map((c) => renderPointChipHtml(c, false)).join('');
+            const otherChips = sp.puntosOtros.map((c) => renderPointChipHtml(c, true)).join('');
+            const allCombo = [...sp.puntosShu, ...sp.puntosOtros].join(',');
+
+            return `
+              <div class="manual-syn-card">
+                <div class="manual-syn-card-top">
+                  <div>
+                    <h5>${escapeHtml(sp.nombre)}</h5>
+                    <span class="manual-syn-sub">${escapeHtml(sp.pinyin)} · Eje terapéutico: ${escapeHtml(sp.organo)}</span>
+                  </div>
+                  <div class="manual-syn-actions">
+                    <button type="button" class="btn btn-primary btn-sm" data-load-pts-batch="${escapeAttr(sp.puntosShu.join(','))}" style="padding:0.22rem 0.6rem; font-size:0.73rem;">
+                      + Cargar Shu Antiguos
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" data-load-pts-batch="${escapeAttr(allCombo)}" style="padding:0.22rem 0.6rem; font-size:0.73rem;">
+                      + Cargar Todo
+                    </button>
+                    <button type="button" class="treat-pt-remove" data-remove-manual-syn="${escapeAttr(sp.id)}" title="Quitar síndrome de Tratamiento">✕</button>
+                  </div>
+                </div>
+                <div class="syn-multichannel-note">
+                  <strong>Lógica multicanal MTC:</strong> ${escapeHtml(sp.logicaMulticanal)}
+                </div>
+                <div class="syn-pts-group">
+                  <span class="syn-pts-group-label">Puntos Shu Antiguos multicanal (en figura):</span>
+                  <div class="syn-pts-chips-wrap">${shuChips}</div>
+                </div>
+                <div class="syn-pts-group">
+                  <span class="syn-pts-group-label">Otros puntos Comando / Vasos que también ayudan:</span>
+                  <div class="syn-pts-chips-wrap">${otherChips}</div>
+                </div>
+              </div>`;
+          })
+          .join('')}</div>`;
+      }
+
+      els.syndromeSyncBox.innerHTML = `
+        <div class="manual-syn-header">
+          <span class="syn-sync-label">Síndromes seleccionados para este paciente (${chosenIds.length})</span>
+          <select class="manual-syn-select" id="treatManualSyndromeSelect" aria-label="Agregar síndrome manualmente">
+            <option value="">+ Agregar síndrome manualmente...</option>
+            ${optionsHtml}
+          </select>
+        </div>
+        ${cardsHtml}
+      `;
+
+      const selEl = els.syndromeSyncBox.querySelector('#treatManualSyndromeSelect');
+      selEl?.addEventListener('change', () => {
+        if (selEl.value) {
+          addManualSyndrome(selEl.value);
+          selEl.value = '';
+        }
+      });
+
+      els.syndromeSyncBox.querySelectorAll('[data-remove-manual-syn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          removeManualSyndrome(btn.dataset.removeManualSyn);
+        });
+      });
+    }
+
+    function addManualSyndrome(synId) {
+      if (!synId || !SYNDROME_PROTOCOLS[synId]) return false;
+      if (!Array.isArray(state.sindromesManuales)) state.sindromesManuales = [];
+      const already = state.sindromesManuales.includes(synId);
+      if (!already) {
+        state.sindromesManuales.push(synId);
+      }
+      renderManualSyndromesBox();
+      renderPrintSummary();
+      onChange(getData(), 'manual_syndrome_changed');
+      return !already;
+    }
+
+    function removeManualSyndrome(synId) {
+      if (!Array.isArray(state.sindromesManuales)) return;
+      state.sindromesManuales = state.sindromesManuales.filter((id) => id !== synId);
+      renderManualSyndromesBox();
+      renderPrintSummary();
+      onChange(getData(), 'manual_syndrome_changed');
+    }
+
+    function hasManualSyndrome(synId) {
+      return Array.isArray(state.sindromesManuales) && state.sindromesManuales.includes(synId);
     }
 
     function renderMeridianPathsAndMarkers() {
@@ -1674,7 +2094,6 @@ window.TreatmentModule = (function () {
           const x2 = (c.lx * 12).toFixed(1);
           const y2 = (c.ly * 8.96).toFixed(1);
           const strokeCol = MERIDIANS_INFO[c.pt.meridian]?.stroke || '#14533c';
-          // Pequeño quiebre tipo atlas médico
           const midX = (((c.pt.x + c.lx) / 2) * 12).toFixed(1);
           return `<polyline points="${x1},${y1} ${midX},${y2} ${x2},${y2}" fill="none" stroke="${strokeCol}" stroke-width="${isZoomed ? 1.1 : 1.45}" stroke-opacity="0.82" pointer-events="none" />`;
         })
@@ -1734,8 +2153,8 @@ window.TreatmentModule = (function () {
       if (total === 0) {
         els.selectedPointsList.innerHTML = `
           <div class="treat-empty-points">
-            <strong>Seleccione un protocolo o punto Shu Antiguo.</strong>
-            <span>Haga clic sobre cualquiera de los <strong>5 Puntos Shu Antiguos</strong> a lo largo de los canales en la figura (puede usar <strong>🔍 Brazos y Manos</strong> o <strong>🔍 Piernas y Pies</strong> para ampliar), elija una <strong>patología</strong> arriba o use la <strong>Tabla de Puntos Comando</strong> abajo.</span>
+            <strong>Seleccione puntos para armar la fórmula del paciente.</strong>
+            <span>Puede cargar puntos desde el <strong>síndrome confirmado</strong> arriba, elegir una <strong>patología</strong>, tocar los <strong>5 Puntos Shu Antiguos</strong> en la figura o marcar celdas de la <strong>Tabla de Puntos Comando</strong>.</span>
           </div>`;
         return;
       }
@@ -1746,7 +2165,6 @@ window.TreatmentModule = (function () {
           if (!pt) return '';
           const elColor = FIVE_ELEMENT_COLORS[pt.ptElement] || FIVE_ELEMENT_COLORS.extra;
           const isFocused = focusedCode === code;
-          const isOnMap = Boolean(SHU_POINTS_DB[code]);
           const modPill =
             pt.wuXingMod === 'tonif'
               ? '<span class="pt-mod-pill tonif">▲ Tonificación (Madre)</span>'
@@ -1765,7 +2183,6 @@ window.TreatmentModule = (function () {
                   <strong class="treat-pt-name">${escapeHtml(pt.name)}</strong>
                   <span class="treat-pt-role">${escapeHtml(pt.shuCat)} · Elem. ${escapeHtml(elColor.label)}</span>
                   ${modPill}
-                  
                 </div>
                 <button type="button" class="treat-pt-remove no-print" data-remove-pt="${escapeHtml(code)}" title="Quitar punto">✕</button>
               </div>
@@ -1836,8 +2253,11 @@ window.TreatmentModule = (function () {
     function renderPrintSummary() {
       if (!els.printSummaryBox) return;
       const proto = PATHOLOGY_PROTOCOLS.find((p) => p.id === state.protocoloId);
+      const synNames = (state.sindromesManuales || [])
+        .map((id) => SYNDROME_PROTOCOLS[id]?.nombre)
+        .filter(Boolean);
       const total = state.puntosSeleccionados.length + state.puntosPersonalizados.length;
-      if (!proto && total === 0 && !state.notasPlan.trim()) {
+      if (!proto && synNames.length === 0 && total === 0 && !state.notasPlan.trim()) {
         els.printSummaryBox.innerHTML = '<p style="color:#64748b; font-size:0.85rem; margin:0;">Sin protocolo acupuntural registrado aún.</p>';
         return;
       }
@@ -1853,6 +2273,7 @@ window.TreatmentModule = (function () {
         .join('');
 
       els.printSummaryBox.innerHTML = `
+        ${synNames.length ? `<div style="margin-bottom:0.4rem;"><strong>Síndrome(s) MTC seleccionados:</strong> ${escapeHtml(synNames.join(' · '))}</div>` : ''}
         ${proto ? `<div style="margin-bottom:0.4rem;"><strong>Protocolo Clínico:</strong> ${escapeHtml(proto.nombre)} — ${escapeHtml(proto.objetivo)}</div>` : ''}
         ${state.tecnicas.length ? `<div style="margin-bottom:0.4rem;"><strong>Técnicas Terapéuticas:</strong> ${escapeHtml(state.tecnicas.join(' · '))}</div>` : ''}
         ${total > 0 ? `<div style="margin-bottom:0.35rem;"><strong>Puntos Seleccionados (${total}):</strong></div><ul style="margin:0 0 0.5rem 1.2rem; padding:0; font-size:0.83rem; line-height:1.45;">${ptsDetails}${customDetails}</ul>` : ''}
@@ -1861,6 +2282,7 @@ window.TreatmentModule = (function () {
     }
 
     function renderAll() {
+      renderManualSyndromesBox();
       renderProtocolBanner();
       renderMeridianPathsAndMarkers();
       renderSelectedPointsCards();
@@ -1872,45 +2294,9 @@ window.TreatmentModule = (function () {
       renderPrintSummary();
     }
 
-    function updateSyndromeSuggestions(analysis) {
-      if (!els.syndromeSyncBox) return;
-      if (!analysis || !Array.isArray(analysis.topSyndromes) || analysis.topSyndromes.length === 0) {
-        els.syndromeSyncBox.innerHTML = `
-          <span class="syn-sync-empty">
-            💡 Cuando marque síntomas o pulso/lengua en las pestañas 2 y 3, aquí aparecerán los síndromes detectados del paciente para cargar sus puntos.
-          </span>`;
-        return;
-      }
-
-      let html = '<span class="syn-sync-label">Síndromes detectados en este paciente:</span><div class="syn-sync-btns">';
-      analysis.topSyndromes.slice(0, 3).forEach((syn) => {
-        const codes = extractPointsFromString(syn.puntos);
-        if (codes.length === 0) return;
-        html += `
-          <button type="button" class="syn-load-pts-btn" data-syn-pts="${escapeHtml(codes.join(','))}" title="Cargar puntos sugeridos: ${escapeHtml(codes.join(', '))}">
-            <strong>+ ${escapeHtml(syn.nombre)}</strong>
-            <small>(${codes.join(', ')})</small>
-          </button>`;
-      });
-      html += '</div>';
-      els.syndromeSyncBox.innerHTML = html;
-
-      els.syndromeSyncBox.querySelectorAll('[data-syn-pts]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const codes = btn.dataset.synPts.split(',').filter(Boolean);
-          codes.forEach((c) => {
-            if (!state.puntosSeleccionados.includes(c)) state.puntosSeleccionados.push(c);
-          });
-          const firstShu = codes.find((c) => SHU_POINTS_DB[c]);
-          if (firstShu) focusedCode = firstShu;
-          renderAll();
-          onChange(getData(), 'syndrome_loaded');
-        });
-      });
-    }
-
     function getData() {
       return {
+        sindromesManuales: Array.isArray(state.sindromesManuales) ? [...state.sindromesManuales] : [],
         protocoloId: state.protocoloId || '',
         puntosSeleccionados: [...state.puntosSeleccionados],
         puntosPersonalizados: JSON.parse(JSON.stringify(state.puntosPersonalizados)),
@@ -1922,6 +2308,7 @@ window.TreatmentModule = (function () {
     function setData(raw) {
       const d = raw || {};
       state = {
+        sindromesManuales: Array.isArray(d.sindromesManuales) ? d.sindromesManuales.filter((id) => SYNDROME_PROTOCOLS[id]) : [],
         protocoloId: d.protocoloId || '',
         puntosSeleccionados: Array.isArray(d.puntosSeleccionados) ? d.puntosSeleccionados.filter((c) => getPointInfo(c)) : [],
         puntosPersonalizados: Array.isArray(d.puntosPersonalizados) ? d.puntosPersonalizados : [],
@@ -1937,7 +2324,9 @@ window.TreatmentModule = (function () {
     return {
       getData,
       setData,
-      updateSyndromeSuggestions,
+      addManualSyndrome,
+      removeManualSyndrome,
+      hasManualSyndrome,
       buildSessionExportObject
     };
   }
@@ -1948,6 +2337,7 @@ window.TreatmentModule = (function () {
     SHU_ANTIGUOS_MATRIX,
     COMMAND_TABLE,
     EXTRA_COMMAND_POINTS,
+    SYNDROME_PROTOCOLS,
     PATHOLOGY_PROTOCOLS,
     resolveCalloutLayout,
     normalizePointCode,
