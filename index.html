@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=21" />
+  <link rel="stylesheet" href="css/styles.css?v=22" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -102,6 +102,8 @@
           </div>
         </div>
 
+        <div class="clinical-alerts-banner" id="clinicalAlertsTopBanner" hidden role="alert"></div>
+
         <nav class="tabs-nav" role="tablist" aria-label="Secciones de la Ficha Clínica">
           <button type="button" class="tab-btn active" data-tab="tab-1" role="tab" aria-selected="true">
             <span class="tab-step-num">1</span> Datos Personales
@@ -148,17 +150,29 @@
                   <input type="text" id="rut" name="rut" placeholder="12.345.678-9" maxlength="12" autocomplete="off" />
                 </div>
 
-                <div class="form-group">
-                  <label class="field-label" for="fechaNacimiento">Fecha de nacimiento</label>
-                  <input type="date" id="fechaNacimiento" name="fechaNacimiento" />
-                </div>
-
-                <div class="form-group">
-                  <div class="form-label-row">
-                    <label class="field-label" for="edad">Edad</label>
-                    <span id="edadAutoHint" class="age-auto-hint"></span>
+                <div class="fields-grid-3 field-span-full">
+                  <div class="form-group">
+                    <label class="field-label" for="fechaNacimiento">Fecha de nacimiento</label>
+                    <input type="date" id="fechaNacimiento" name="fechaNacimiento" />
                   </div>
-                  <input type="text" id="edad" name="edad" placeholder="Se calcula automáticamente" />
+
+                  <div class="form-group">
+                    <div class="form-label-row">
+                      <label class="field-label" for="edad">Edad</label>
+                      <span id="edadAutoHint" class="age-auto-hint"></span>
+                    </div>
+                    <input type="text" id="edad" name="edad" placeholder="Se calcula automáticamente" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="field-label" for="sexo">Sexo</label>
+                    <select id="sexo" name="sexo">
+                      <option value="">-- Seleccionar --</option>
+                      <option value="Femenino">Femenino</option>
+                      <option value="Masculino">Masculino</option>
+                      <option value="Otro">Otro</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div class="form-group">
@@ -209,6 +223,22 @@
           <!-- Antecedentes y Hábitos -->
           <div class="clinical-card">
             <h3 class="clinical-card-title">Antecedentes Médicos y Hábitos</h3>
+
+            <div class="red-flags-box">
+              <div class="red-flags-head">
+                <span class="red-flags-title">⚠️ Precauciones Acupunturales (Banderas Rojas)</span>
+                <span class="red-flags-sub">Se mostrarán como alerta visible en toda la ficha</span>
+              </div>
+              <div class="chips-wrap">
+                <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Embarazo / Sospecha" /><span>Embarazo / Sospecha</span></label>
+                <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Marcapasos / Implante eléctrico" /><span>Marcapasos / Implante eléctrico</span></label>
+                <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Anticoagulantes / Coagulación" /><span>Anticoagulantes / Coagulación</span></label>
+                <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Lipotimia / Desmayos previos" /><span>Lipotimia / Desmayos previos</span></label>
+                <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Epilepsia / Convulsiones" /><span>Epilepsia / Convulsiones</span></label>
+                <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Alergia metal / látex / moxa" /><span>Alergia metal / látex / moxa</span></label>
+              </div>
+            </div>
+
             <div class="fields-grid-2">
               <div class="form-group field-span-full">
                 <label class="field-label" for="antecedentesPersonales">Antecedentes personales (mórbidos, cirugías, alergias)</label>
@@ -285,6 +315,7 @@
 
               <div class="signature-canvas-wrap" id="signatureWrap">
                 <canvas id="signatureCanvas"></canvas>
+                <img id="printSignatureImg" class="print-only-signature" alt="Firma digital del paciente" />
                 <div class="signature-placeholder">Firme aquí utilizando mouse, dedo o lápiz táctil</div>
                 <div class="signature-caption" id="signatureCaption">Firma del Paciente</div>
               </div>
@@ -1030,7 +1061,7 @@
             </div>
 
             <!-- Menstruación -->
-            <div class="symptom-card span-3">
+            <div class="symptom-card span-3" id="menstruacionCard">
               <h3>Menstruación / Ginecología</h3>
               <div class="menstruation-cols">
                 <div>
@@ -1452,9 +1483,10 @@
               <thead>
                 <tr>
                   <th>Sesión</th>
-                  <th style="width:155px;">Fecha</th>
+                  <th style="width:148px;">Fecha</th>
+                  <th style="width:86px;">EVA (0–10)</th>
                   <th>Síntomas / Evolución Clínica</th>
-                  <th style="width:185px;">Estado</th>
+                  <th style="width:180px;">Estado</th>
                   <th>Tratamiento / Puntos Aplicados</th>
                 </tr>
               </thead>
@@ -1500,13 +1532,13 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js?v=21"></script>
-  <script src="js/db.js?v=21"></script>
-  <script src="js/signature.js?v=21"></script>
-  <script src="js/bodymap.js?v=21"></script>
-  <script src="js/pulse-analyzer.js?v=21"></script>
-  <script src="js/syndromes.js?v=21"></script>
-  <script src="js/acupoints.js?v=21"></script>
-  <script src="js/app.js?v=21"></script>
+  <script src="js/rut.js?v=22"></script>
+  <script src="js/db.js?v=22"></script>
+  <script src="js/signature.js?v=22"></script>
+  <script src="js/bodymap.js?v=22"></script>
+  <script src="js/pulse-analyzer.js?v=22"></script>
+  <script src="js/syndromes.js?v=22"></script>
+  <script src="js/acupoints.js?v=22"></script>
+  <script src="js/app.js?v=22"></script>
 </body>
 </html>

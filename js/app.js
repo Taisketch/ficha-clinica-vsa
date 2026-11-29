@@ -58,8 +58,20 @@
 
     setTodayIfEmpty();
     await refreshSavedRecordsList();
+    syncClinicalAlertsAndSexUI();
     refreshSyndromeSuggestions();
     markClean();
+
+    // Protección contra recarga o cierre accidental en tablet / navegador cuando hay cambios sin guardar
+    window.addEventListener('beforeunload', (e) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // Sincronizar mapa corporal, firma digital y limpieza de tarjetas vacías antes de cualquier impresión (incluyendo Ctrl+P)
+    window.addEventListener('beforeprint', prepareForPrint);
   });
 
   function initTreatmentModule() {
@@ -979,13 +991,26 @@
     }
   }
 
+  function updateSessionRowEmptyFlag(tr, idxZeroBased) {
+    const fecha = tr.querySelector('.ses-fecha')?.value || '';
+    const eva = tr.querySelector('.ses-eva')?.value || '';
+    const evo = (tr.querySelector('.ses-evolucion')?.value || '').trim();
+    const est = tr.querySelector('.ses-estado')?.value || '';
+    const trat = (tr.querySelector('.ses-tratamiento')?.value || '').trim();
+    const isEmpty = !fecha && !eva && !evo && !est && !trat;
+    // Dejar al menos la fila #1 visible en PDF si todas están vacías, ocultando las restantes en blanco
+    tr.classList.toggle('is-empty-session', isEmpty && idxZeroBased > 0);
+  }
+
   function appendSingleSessionRow(num, rowData = {}) {
     const tr = document.createElement('tr');
     tr.className = 'session-row';
+    const evaVal = rowData.eva !== undefined && rowData.eva !== null ? String(rowData.eva) : '';
     tr.innerHTML = `
       <td><span class="session-num-badge">${num}</span></td>
       <td><input type="date" class="ses-fecha" value="${escapeAttr(rowData.fecha || '')}" /></td>
-      <td><textarea class="ses-evolucion" rows="2" placeholder="Evolución de síntomas, sueño, dolor (EVA)...">${escapeHtml(rowData.evolucion || '')}</textarea></td>
+      <td class="ses-eva-cell"><input type="number" class="ses-eva" min="0" max="10" step="1" placeholder="0–10" value="${escapeAttr(evaVal)}" /></td>
+      <td><textarea class="ses-evolucion" rows="2" placeholder="Evolución de síntomas, sueño, movilidad...">${escapeHtml(rowData.evolucion || '')}</textarea></td>
       <td>
         <select class="ses-estado">
           <option value="">-- Seleccionar --</option>
@@ -1001,10 +1026,23 @@
     const sel = tr.querySelector('.ses-estado');
     if (rowData.estado) sel.value = rowData.estado;
 
-    tr.querySelectorAll('input, textarea, select').forEach((el) => {
-      el.addEventListener('input', markDirty);
-      el.addEventListener('change', markDirty);
+    const evaInput = tr.querySelector('.ses-eva');
+    evaInput?.addEventListener('change', () => {
+      if (evaInput.value !== '') {
+        const n = Math.max(0, Math.min(10, Math.round(Number(evaInput.value))));
+        evaInput.value = Number.isFinite(n) ? String(n) : '';
+      }
     });
+
+    const syncRowState = () => {
+      updateSessionRowEmptyFlag(tr, num - 1);
+      markDirty();
+    };
+    tr.querySelectorAll('input, textarea, select').forEach((el) => {
+      el.addEventListener('input', syncRowState);
+      el.addEventListener('change', syncRowState);
+    });
+    updateSessionRowEmptyFlag(tr, num - 1);
     sessionsTbody.appendChild(tr);
   }
 
@@ -1013,10 +1051,100 @@
     return rows.map((tr, idx) => ({
       sesion: idx + 1,
       fecha: tr.querySelector('.ses-fecha')?.value || '',
+      eva: tr.querySelector('.ses-eva')?.value || '',
       evolucion: tr.querySelector('.ses-evolucion')?.value || '',
       estado: tr.querySelector('.ses-estado')?.value || '',
       tratamiento: tr.querySelector('.ses-tratamiento')?.value || ''
     }));
+  }
+
+  // ==================== ALERTAS DE SEGURIDAD ACUPUNTURAL Y SEXO ====================
+  const CLINICAL_ALERT_NOTES = {
+    'Embarazo / Sospecha': 'Evitar IG-4, B-6, V-60, V-67, VB-21, abdomen bajo y región lumbosacra',
+    'Marcapasos / Implante eléctrico': 'NO aplicar electroacupuntura',
+    'Anticoagulantes / Coagulación': 'Precaución con punción profunda, sangría y ventosas intensas',
+    'Lipotimia / Desmayos previos': 'Puncionar en decúbito supino con estímulo suave',
+    'Epilepsia / Convulsiones': 'Supervisión continua y evitar sobreestimulación',
+    'Alergia metal / látex / moxa': 'Verificar insumos y evitar alérgeno reportado'
+  };
+
+  function syncClinicalAlertsAndSexUI() {
+    const banner = document.getElementById('clinicalAlertsTopBanner');
+    const alerts = getCheckedValues('alertasClinicas');
+    if (banner) {
+      if (alerts.length === 0) {
+        banner.hidden = true;
+        banner.innerHTML = '';
+      } else {
+        banner.hidden = false;
+        const pills = alerts
+          .map((a) => {
+            const hint = CLINICAL_ALERT_NOTES[a] ? ` <small>· ${escapeHtml(CLINICAL_ALERT_NOTES[a])}</small>` : '';
+            return `<span class="clinical-alert-pill">⚠️ ${escapeHtml(a)}${hint}</span>`;
+          })
+          .join('');
+        banner.innerHTML = `<span class="clinical-alerts-title">Precaución Clínica Activa:</span>${pills}`;
+      }
+    }
+
+    const sexoVal = document.getElementById('sexo')?.value || '';
+    const menstCard = document.getElementById('menstruacionCard');
+    if (menstCard) {
+      const hasMenstData =
+        getCheckedValues('menstCiclo').length > 0 ||
+        getCheckedValues('menstCantidad').length > 0 ||
+        getCheckedValues('menstColor').length > 0 ||
+        getCheckedValues('menstOtros').length > 0 ||
+        Boolean(document.getElementById('menstObs')?.value.trim());
+      menstCard.hidden = sexoVal === 'Masculino' && !hasMenstData;
+    }
+  }
+
+  function prepareForPrint() {
+    if (bodyMap) {
+      const bmData = bodyMap.getData();
+      const hasMarks = (bmData?.pins?.length || 0) > 0 || (bmData?.strokes?.length || 0) > 0;
+      const printImg = document.getElementById('printCompositeBodyMap');
+      if (printImg) {
+        if (hasMarks) {
+          const composite = bodyMap.renderCompositeDataUrl();
+          if (composite) printImg.src = composite;
+          printImg.hidden = false;
+        } else {
+          printImg.hidden = true;
+        }
+      }
+    }
+
+    if (signaturePad) {
+      const sig = signaturePad.getData();
+      const printSigImg = document.getElementById('printSignatureImg');
+      if (printSigImg && signatureWrap) {
+        if (sig && sig.hasSignature && sig.dataUrl) {
+          printSigImg.src = sig.dataUrl;
+          signatureWrap.classList.add('has-print-sig');
+        } else {
+          printSigImg.removeAttribute('src');
+          signatureWrap.classList.remove('has-print-sig');
+        }
+      }
+    }
+
+    // Marcar tarjetas de síntomas totalmente vacías para que el PDF solo imprima hallazgos positivos
+    document.querySelectorAll('#tab-3 .symptom-card').forEach((card) => {
+      if (card.hidden) {
+        card.classList.add('print-empty-card');
+        return;
+      }
+      const hasChecked = card.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked').length > 0;
+      const hasText = Array.from(card.querySelectorAll('input[type="text"], textarea')).some((el) => Boolean(el.value.trim()));
+      card.classList.toggle('print-empty-card', !hasChecked && !hasText);
+    });
+
+    // Actualizar visibilidad de filas de seguimiento vacías
+    Array.from(sessionsTbody.querySelectorAll('.session-row')).forEach((tr, idx) => {
+      updateSessionRowEmptyFlag(tr, idx);
+    });
   }
 
   // ==================== SERIALIZACIÓN COMPLETA DE LA FICHA ====================
@@ -1046,18 +1174,20 @@
       id: currentRecordId,
       createdAt: currentCreatedAt,
       clinica: 'Centro Salud Vida Sana Austral',
-      version: '2.0',
+      version: '2.1',
       datosPersonales: {
         nombre: document.getElementById('nombre').value.trim(),
         rut: document.getElementById('rut').value.trim(),
         fechaNacimiento: document.getElementById('fechaNacimiento').value,
         edad: document.getElementById('edad').value.trim(),
+        sexo: document.getElementById('sexo')?.value || '',
         ocupacion: document.getElementById('ocupacion').value.trim(),
         fechaIngreso: document.getElementById('fechaIngreso').value,
         telefono: document.getElementById('telefono').value.trim(),
         correo: document.getElementById('correo').value.trim(),
         motivoConsulta: document.getElementById('motivoConsulta').value.trim(),
         fotoPaciente: patientPhotoDataUrl,
+        alertasClinicas: getCheckedValues('alertasClinicas'),
         antecedentesPersonales: document.getElementById('antecedentesPersonales').value.trim(),
         medicamentos: document.getElementById('medicamentos').value.trim(),
         historialFamiliar: document.getElementById('historialFamiliar').value.trim(),
@@ -1157,6 +1287,10 @@
     document.getElementById('edad').value = dp.edad || '';
     if (dp.fechaNacimiento) recalculateAge();
     else edadAutoHint.textContent = '';
+
+    const sexoEl = document.getElementById('sexo');
+    if (sexoEl) sexoEl.value = dp.sexo || '';
+    setCheckedValues('alertasClinicas', dp.alertasClinicas);
 
     document.getElementById('ocupacion').value = dp.ocupacion || '';
     document.getElementById('fechaIngreso').value = dp.fechaIngreso || '';
@@ -1271,6 +1405,7 @@
 
     currentRecordLabel.textContent = dp.nombre || (currentRecordId ? 'Paciente sin nombre' : 'Nueva Ficha');
     window._updateSignatureCaption?.();
+    syncClinicalAlertsAndSexUI();
     refreshSyndromeSuggestions();
     markClean();
   }
@@ -1378,12 +1513,23 @@
   function bindActions() {
     form.addEventListener('input', (e) => {
       if (e.target === rutInput || e.target === nombreInput || e.target === fechaNacInput || e.target === nivelDolorInput) return;
+      syncClinicalAlertsAndSexUI();
       refreshSyndromeSuggestions();
       markDirty();
     });
     form.addEventListener('change', () => {
+      syncClinicalAlertsAndSexUI();
       refreshSyndromeSuggestions();
       markDirty();
+    });
+
+    const synStripLink = document.querySelector('#syndromeLiveStrip a[href="#syndromeAnalysisCard"]');
+    synStripLink?.addEventListener('click', (e) => {
+      const target = document.getElementById('syndromeAnalysisCard');
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
 
     document.getElementById('btnSaveTop').addEventListener('click', handleSave);
@@ -1462,14 +1608,8 @@
     });
 
     document.getElementById('btnPrintPdf').addEventListener('click', () => {
-      if (bodyMap) {
-        const composite = bodyMap.renderCompositeDataUrl();
-        const printImg = document.getElementById('printCompositeBodyMap');
-        if (composite && printImg) {
-          printImg.src = composite;
-        }
-      }
-      setTimeout(() => window.print(), 120);
+      prepareForPrint();
+      setTimeout(() => window.print(), 140);
     });
 
     const copyPulseBtn = document.getElementById('btnCopyPulseSummary');
