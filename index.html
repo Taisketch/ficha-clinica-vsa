@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=22" />
+  <link rel="stylesheet" href="css/styles.css?v=23" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -220,9 +220,9 @@
             </div>
           </div>
 
-          <!-- Antecedentes y Hábitos -->
+          <!-- Antecedentes Médicos -->
           <div class="clinical-card">
-            <h3 class="clinical-card-title">Antecedentes Médicos y Hábitos</h3>
+            <h3 class="clinical-card-title">Antecedentes Médicos</h3>
 
             <div class="red-flags-box">
               <div class="red-flags-head">
@@ -232,6 +232,9 @@
               <div class="chips-wrap">
                 <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Embarazo / Sospecha" /><span>Embarazo / Sospecha</span></label>
                 <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Marcapasos / Implante eléctrico" /><span>Marcapasos / Implante eléctrico</span></label>
+                <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Prótesis / Órtesis" /><span>Prótesis / Órtesis</span></label>
+                <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Neoplasia maligna / Cáncer" /><span>Neoplasia maligna / Cáncer</span></label>
+                <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Infección" /><span>Infección</span></label>
                 <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Anticoagulantes / Coagulación" /><span>Anticoagulantes / Coagulación</span></label>
                 <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Lipotimia / Desmayos previos" /><span>Lipotimia / Desmayos previos</span></label>
                 <label class="chip-option"><input type="checkbox" name="alertasClinicas" value="Epilepsia / Convulsiones" /><span>Epilepsia / Convulsiones</span></label>
@@ -242,7 +245,7 @@
             <div class="fields-grid-2">
               <div class="form-group field-span-full">
                 <label class="field-label" for="antecedentesPersonales">Antecedentes personales (mórbidos, cirugías, alergias)</label>
-                <textarea id="antecedentesPersonales" name="antecedentesPersonales" rows="2" placeholder="HTA, diabetes, hipotiroidismo, cirugías previas, alergias, marcapasos, embarazo..."></textarea>
+                <textarea id="antecedentesPersonales" name="antecedentesPersonales" rows="2" placeholder="HTA, diabetes, hipotiroidismo, cirugías previas, prótesis, alergias, marcapasos, embarazo..."></textarea>
               </div>
               <div class="form-group">
                 <label class="field-label" for="medicamentos">Medicamentos de uso habitual</label>
@@ -255,31 +258,6 @@
               <div class="form-group field-span-full">
                 <label class="field-label" for="otrosAntecedentes">Otros antecedentes relevantes</label>
                 <textarea id="otrosAntecedentes" name="otrosAntecedentes" rows="2" placeholder="Exámenes recientes, terapias previas, observaciones adicionales..."></textarea>
-              </div>
-            </div>
-
-            <div class="habits-row" style="margin-top: 1rem;">
-              <div class="form-group">
-                <label class="field-label" for="deporte">Deporte / Actividad Física</label>
-                <input type="text" id="deporte" name="deporte" placeholder="Tipo de actividad y frecuencia semanal" />
-              </div>
-
-              <div class="form-group">
-                <label class="field-label">Tabaco (Fuma)</label>
-                <div class="chips-wrap">
-                  <label class="chip-option"><input type="radio" name="fuma" value="Sí" /><span>Sí</span></label>
-                  <label class="chip-option"><input type="radio" name="fuma" value="No" /><span>No</span></label>
-                  <label class="chip-option"><input type="radio" name="fuma" value="Ocasional" /><span>Ocasional</span></label>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="field-label">Alcohol</label>
-                <div class="chips-wrap">
-                  <label class="chip-option"><input type="radio" name="alcohol" value="Sí" /><span>Sí</span></label>
-                  <label class="chip-option"><input type="radio" name="alcohol" value="No" /><span>No</span></label>
-                  <label class="chip-option"><input type="radio" name="alcohol" value="Social" /><span>Social</span></label>
-                </div>
               </div>
             </div>
           </div>
@@ -1532,13 +1510,13 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js?v=22"></script>
-  <script src="js/db.js?v=22"></script>
-  <script src="js/signature.js?v=22"></script>
-  <script src="js/bodymap.js?v=22"></script>
-  <script src="js/pulse-analyzer.js?v=22"></script>
-  <script src="js/syndromes.js?v=22"></script>
-  <script src="js/acupoints.js?v=22"></script>
-  <script src="js/app.js?v=22"></script>
+  <script src="js/rut.js?v=23"></script>
+  <script src="js/db.js?v=23"></script>
+  <script src="js/signature.js?v=23"></script>
+  <script src="js/bodymap.js?v=23"></script>
+  <script src="js/pulse-analyzer.js?v=23"></script>
+  <script src="js/syndromes.js?v=23"></script>
+  <script src="js/acupoints.js?v=23"></script>
+  <script src="js/app.js?v=23"></script>
 </body>
 </html>

@@ -1062,6 +1062,9 @@
   const CLINICAL_ALERT_NOTES = {
     'Embarazo / Sospecha': 'Evitar IG-4, B-6, V-60, V-67, VB-21, abdomen bajo y región lumbosacra',
     'Marcapasos / Implante eléctrico': 'NO aplicar electroacupuntura',
+    'Prótesis / Órtesis': 'Precaución en zona protésica y evitar electroacupuntura sobre implante metálico',
+    'Neoplasia maligna / Cáncer': 'NO puncionar sobre área tumoral o linfedema; evitar estímulo térmico/circulatorio local',
+    'Infección': 'NO puncionar ni aplicar ventosas o moxa sobre tejidos infectados o cuadro infeccioso activo',
     'Anticoagulantes / Coagulación': 'Precaución con punción profunda, sangría y ventosas intensas',
     'Lipotimia / Desmayos previos': 'Puncionar en decúbito supino con estímulo suave',
     'Epilepsia / Convulsiones': 'Supervisión continua y evitar sobreestimulación',
@@ -1192,9 +1195,6 @@
         medicamentos: document.getElementById('medicamentos').value.trim(),
         historialFamiliar: document.getElementById('historialFamiliar').value.trim(),
         otrosAntecedentes: document.getElementById('otrosAntecedentes').value.trim(),
-        deporte: document.getElementById('deporte').value.trim(),
-        fuma: getRadioValue('fuma'),
-        alcohol: getRadioValue('alcohol'),
         consentimientoAceptado: document.getElementById('consentimientoAceptado').checked,
         firmaDigital: signaturePad ? signaturePad.getData() : null
       },
@@ -1302,9 +1302,6 @@
     document.getElementById('medicamentos').value = dp.medicamentos || '';
     document.getElementById('historialFamiliar').value = dp.historialFamiliar || '';
     document.getElementById('otrosAntecedentes').value = dp.otrosAntecedentes || '';
-    document.getElementById('deporte').value = dp.deporte || '';
-    setRadioValue('fuma', dp.fuma || '');
-    setRadioValue('alcohol', dp.alcohol || '');
     document.getElementById('consentimientoAceptado').checked = Boolean(dp.consentimientoAceptado);
 
     const lp = rec?.lenguaPulso || {};
