@@ -1267,8 +1267,7 @@
       zonasDolor: {
         mapaCorporal: bodyMap ? bodyMap.getData() : { pins: [], strokes: [] },
         nivelDolor: parseInt(nivelDolorInput.value, 10) || 0,
-        descripcionDolor: document.getElementById('descripcionDolor').value.trim(),
-        diagnosticoMtc: document.getElementById('diagnosticoMtc').value.trim()
+        descripcionDolor: document.getElementById('descripcionDolor').value.trim()
       },
       tratamiento: treatmentCtrl ? treatmentCtrl.getData() : null,
       seguimiento: collectSessionsData()
@@ -1391,7 +1390,6 @@
     nivelDolorInput.value = zd.nivelDolor !== undefined ? zd.nivelDolor : 5;
     window._updateEvaUI?.();
     document.getElementById('descripcionDolor').value = zd.descripcionDolor || '';
-    document.getElementById('diagnosticoMtc').value = zd.diagnosticoMtc || '';
 
     if (treatmentCtrl) {
       treatmentCtrl.setData(rec?.tratamiento || null);
@@ -1758,7 +1756,6 @@
     const signalsBadge = document.getElementById('syndromeSignalsBadge');
     const eightBox = document.getElementById('eightPrinciplesBox');
     const resultsContainer = document.getElementById('syndromeResultsContainer');
-    const tab4Quick = document.getElementById('tab4QuickSyndromes');
 
     if (!resultsContainer) return;
 
@@ -1768,7 +1765,6 @@
     if (analysis.totalSignals === 0) {
       stripSummary.innerHTML = 'Seleccione síntomas (y opcionalmente lengua/pulso) para obtener posibles síndromes MTC en tiempo real.';
       eightBox.hidden = true;
-      tab4Quick.hidden = true;
       resultsContainer.innerHTML = `
         <div class="syndrome-empty-state">
           Marque al menos <strong>2 o 3 síntomas</strong> del paciente arriba para visualizar los posibles síndromes en Medicina Tradicional China, sus principios terapéuticos y puntos sugeridos.
@@ -1792,7 +1788,6 @@
 
     if (analysis.topSyndromes.length === 0) {
       stripSummary.innerHTML = `<strong>${analysis.totalSignals} hallazgos marcados</strong> — agregue algún síntoma o parámetro de lengua/pulso adicional para perfilar un síndrome específico.`;
-      tab4Quick.hidden = true;
       resultsContainer.innerHTML = `
         <div class="syndrome-empty-state">
           Se detectan <strong>${analysis.totalSignals}</strong> hallazgos aislados, pero aún faltan signos acompañantes para confirmar un patrón sindrómico específico. Continúe marcando síntomas o parámetros de lengua/pulso.
@@ -1834,7 +1829,7 @@
         </div>
         <div class="no-print" style="display:flex; justify-content:flex-end; margin-top:auto; padding-top:0.2rem;">
           <button type="button" class="btn btn-secondary btn-sm btn-apply-syndrome ${treatmentCtrl?.hasManualSyndrome(syn.id) ? 'added' : ''}">
-            ${treatmentCtrl?.hasManualSyndrome(syn.id) ? '✓ En Diagnóstico y Tratamiento' : '+ Usar en Diagnóstico y Tratamiento'}
+            ${treatmentCtrl?.hasManualSyndrome(syn.id) ? '✓ En 5. Tratamiento' : '+ Usar en Tratamiento'}
           </button>
         </div>
       `;
@@ -1845,43 +1840,18 @@
 
       resultsContainer.appendChild(card);
     });
-
-    // Botones rápidos en Pestaña 4 junto al cuadro de Diagnóstico MTC
-    tab4Quick.hidden = false;
-    tab4Quick.innerHTML = '<span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">Sugeridos por síntomas:</span>';
-    analysis.topSyndromes.slice(0, 3).forEach((syn) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'quick-syn-btn';
-      btn.textContent = `+ ${syn.nombre} (${syn.confidencePct}%)`;
-      btn.addEventListener('click', () => applySyndromeToDiagnosisField(syn));
-      tab4Quick.appendChild(btn);
-    });
   }
 
   function applySyndromeToDiagnosisField(syn) {
-    const diagArea = document.getElementById('diagnosticoMtc');
     const newlySentToTreat = treatmentCtrl ? treatmentCtrl.addManualSyndrome(syn.id) : false;
-
-    let addedToText = false;
-    if (diagArea && !diagArea.value.includes(syn.nombre)) {
-      const block =
-        `• Síndrome: ${syn.nombre} (${syn.pinyin})\n` +
-        `  Principio terapéutico: ${syn.principio}\n` +
-        `  Puntos base sugeridos: ${syn.puntos}`;
-      diagArea.value = diagArea.value.trim()
-        ? `${diagArea.value.trim()}\n\n${block}`
-        : block;
-      addedToText = true;
-    }
 
     refreshSyndromeSuggestions();
     markDirty();
 
-    if (newlySentToTreat || addedToText) {
-      showToast(`✓ "${syn.nombre}" pasado a Diagnóstico y a 5. Tratamiento`);
+    if (newlySentToTreat) {
+      showToast(`✓ "${syn.nombre}" pasado a 5. Tratamiento`);
     } else {
-      showToast(`"${syn.nombre}" ya está activo en Diagnóstico y en 5. Tratamiento`);
+      showToast(`"${syn.nombre}" ya está activo en 5. Tratamiento`);
     }
   }
 

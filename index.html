@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=23" />
+  <link rel="stylesheet" href="css/styles.css?v=24" />
 </head>
 <body>
   <!-- ==================== ENCABEZADO CLÍNICA ==================== -->
@@ -1270,20 +1270,11 @@
             </div>
           </div>
 
-          <!-- Descripción de Dolor y Síndrome MTC -->
+          <!-- Descripción clínica de Zonas de Dolor (ancho completo) -->
           <div class="clinical-card" style="margin-top:1.2rem; margin-bottom:0;">
-            <div class="fields-grid-2">
-              <div class="form-group">
-                <label class="field-label" for="descripcionDolor">Descripción clínica de Zonas de Dolor</label>
-                <textarea id="descripcionDolor" rows="4" placeholder="Describa ubicación, carácter del dolor, irradiación, horario, factores que agravan o alivian (frío, calor, presión, movimiento)..."></textarea>
-              </div>
-              <div class="form-group">
-                <div class="form-label-row">
-                  <label class="field-label" for="diagnosticoMtc">Diferenciación de Síndromes (Bian Zheng) y Plan Terapéutico</label>
-                </div>
-                <div id="tab4QuickSyndromes" class="quick-syndrome-chips no-print" hidden></div>
-                <textarea id="diagnosticoMtc" rows="4" placeholder="Síndrome MTC, meridianos afectados, principio de tratamiento y selección base de puntos / técnicas (acupuntura, moxa, electro, ventosas, kinesiología)..."></textarea>
-              </div>
+            <div class="form-group" style="margin:0;">
+              <label class="field-label" for="descripcionDolor">Descripción clínica de Zonas de Dolor</label>
+              <textarea id="descripcionDolor" rows="4" placeholder="Describa ubicación, carácter del dolor, irradiación, horario, factores que agravan o alivian (frío, calor, presión, movimiento)..."></textarea>
             </div>
           </div>
         </section>
@@ -1439,9 +1430,6 @@
             </div>
 
             <div class="treat-bottom-actions">
-              <button type="button" class="btn btn-outline btn-sm" id="btnCopyTreatToDiag">
-                + Copiar resumen a Diagnóstico MTC (Pestaña 4)
-              </button>
               <button type="button" class="btn btn-primary btn-sm" id="btnSendTreatToSession">
                 Pasar Fórmula a Próxima Sesión (6. Seguimiento) →
               </button>
@@ -1510,13 +1498,13 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Módulos JavaScript -->
-  <script src="js/rut.js?v=23"></script>
-  <script src="js/db.js?v=23"></script>
-  <script src="js/signature.js?v=23"></script>
-  <script src="js/bodymap.js?v=23"></script>
-  <script src="js/pulse-analyzer.js?v=23"></script>
-  <script src="js/syndromes.js?v=23"></script>
-  <script src="js/acupoints.js?v=23"></script>
-  <script src="js/app.js?v=23"></script>
+  <script src="js/rut.js?v=24"></script>
+  <script src="js/db.js?v=24"></script>
+  <script src="js/signature.js?v=24"></script>
+  <script src="js/bodymap.js?v=24"></script>
+  <script src="js/pulse-analyzer.js?v=24"></script>
+  <script src="js/syndromes.js?v=24"></script>
+  <script src="js/acupoints.js?v=24"></script>
+  <script src="js/app.js?v=24"></script>
 </body>
 </html>
